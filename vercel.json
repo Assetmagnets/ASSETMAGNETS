@@ -1,0 +1,26 @@
+{
+    "outputDirectory": "dist",
+    "functions": {
+        "api/**/*.js": {
+            "maxDuration": 10
+        }
+    },
+    "rewrites": [
+        {
+            "source": "/sitemap.xml",
+            "destination": "/api/sitemap.xml"
+        },
+        {
+            "source": "/api/health",
+            "destination": "/api/health"
+        },
+        {
+            "source": "/api/(.*)",
+            "destination": "/api/index"
+        },
+        {
+            "source": "/((?!api/|.*\\..*).*)",
+            "destination": "/index.html"
+        }
+    ]
+}

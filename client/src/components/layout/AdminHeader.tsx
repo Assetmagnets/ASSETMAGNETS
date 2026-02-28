@@ -1,0 +1,189 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Menu,
+  Bell,
+  User,
+  ChevronDown
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+
+interface AdminHeaderProps {
+  onMenuClick: () => void;
+}
+
+export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
+  const { user, logout } = useAuth();
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  // References for clicking outside to close dropdowns
+  const notificationRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  // 1. STATE: Notification Data
+  const [notifications, setNotifications] = useState([
+    { id: 1, message: 'New user registration', time: '2 min ago', unread: true },
+    { id: 2, message: 'Course completion alert', time: '5 min ago', unread: true },
+    { id: 3, message: 'System backup completed', time: '1 hour ago', unread: false },
+  ]);
+
+  // 2. LOGIC: Calculate unread count
+  const unreadCount = notifications.filter(n => n.unread).length;
+
+  // 3. ACTIONS: Mark as read functions
+  const markAsRead = (id: number) => {
+    setNotifications(prev => prev.map(n => 
+      n.id === id ? { ...n, unread: false } : n
+    ));
+  };
+
+  const markAllAsRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+  };
+
+  const handleLogout = () => {
+    logout();
+    window.location.href = '/';
+  };
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setShowProfileDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm shadow-sm border-b border-gray-200 dark:border-gray-700">
+      
+      {/* Fixed height h-16 for alignment */}
+      <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        
+        {/* --- LEFT SIDE: Menu Only --- */}
+        <div className="flex items-center">
+          <button
+            onClick={onMenuClick}
+            className="lg:hidden p-2 -ml-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200"
+          >
+            <span className="sr-only">Open sidebar</span>
+            <Menu className="h-6 w-6" />
+          </button>
+        </div>
+
+        {/* --- RIGHT SIDE: Notifications & Profile --- */}
+        <div className="flex items-center gap-2 sm:gap-4">
+          
+          {/* Notifications */}
+          <div className="relative" ref={notificationRef}>
+            <button
+              onClick={() => setShowNotifications(!showNotifications)}
+              className="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200 relative focus:outline-none group"
+            >
+              <Bell className="w-5 h-5" />
+              
+              {/* Red Dot Logic */}
+              {unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 ring-2 ring-white dark:ring-gray-800"></span>
+                </span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <div 
+                className="absolute -right-14 sm:right-0 mt-3 w-[85vw] sm:w-80 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 z-50 overflow-hidden ring-1 ring-black ring-opacity-5 animate-fade-in-down"
+              >
+                <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
+                  {unreadCount > 0 ? (
+                    <span className="text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full dark:bg-orange-900/30 dark:text-orange-300">
+                      {unreadCount} New
+                    </span>
+                  ) : (
+                    <span className="text-xs text-gray-500">No new</span>
+                  )}
+                </div>
+                
+                <div className="max-h-[300px] overflow-y-auto">
+                  {notifications.map((notification) => (
+                    <div
+                      key={notification.id}
+                      onClick={() => markAsRead(notification.id)}
+                      className={`p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer ${
+                        notification.unread ? 'bg-orange-50/50 dark:bg-orange-900/10' : ''
+                      }`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <p className={`text-sm ${notification.unread ? 'font-semibold text-gray-900 dark:text-white' : 'font-medium text-gray-600 dark:text-gray-300'}`}>
+                            {notification.message}
+                        </p>
+                        {notification.unread && <div className="w-2 h-2 bg-orange-500 rounded-full mt-1.5 flex-shrink-0"></div>}
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center">
+                        <span className="w-1.5 h-1.5 bg-gray-300 rounded-full mr-2"></span>
+                        {notification.time}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="p-3 bg-gray-50 dark:bg-gray-800/50 text-center border-t border-gray-200 dark:border-gray-700">
+                  <button 
+                    onClick={markAllAsRead} 
+                    className="text-xs font-medium text-orange-600 hover:text-orange-700 dark:text-orange-400 hover:underline"
+                  >
+                    Mark all as read
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Vertical Divider */}
+          <div className="h-8 w-px bg-gray-200 dark:bg-gray-700 mx-1 hidden sm:block"></div>
+
+          {/* Profile Dropdown */}
+          <div className="relative ml-1" ref={profileRef}>
+            <button
+              onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+              className="flex items-center gap-3 p-1.5 pr-3 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-200 border border-transparent hover:border-gray-200 dark:hover:border-gray-600"
+            >
+              {/* Generic User Icon */}
+              <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-md ring-2 ring-white dark:ring-gray-800">
+                <User className="w-4 h-4 text-white" />
+              </div>
+              
+              <div className="hidden md:flex flex-col items-start">
+                <p className="text-sm font-semibold text-gray-700 dark:text-gray-200 leading-none">
+                  {user?.name || 'Admin User'}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {user?.role || 'Administrator'}
+                </p>
+              </div>
+              
+              <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${showProfileDropdown ? 'rotate-180' : ''}`} />
+            </button>
+            
+            {showProfileDropdown && (
+                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50 animate-fade-in-down">
+                    <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center">
+                        Log Out
+                    </button>
+                </div>
+            )}
+          </div>
+
+        </div>
+      </div>
+    </header>
+  );
+}

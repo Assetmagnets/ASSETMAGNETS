@@ -1,0 +1,335 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Service {
+  id               String        @id @default(uuid())
+  title            String
+  description      String
+  features         String[]
+  category         String
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  shortDescription String        @map("short_description")
+  icon             String?
+  basicPrice       Float?        @map("basic_price")
+  premiumPrice     Float?        @map("premium_price")
+  enterprisePrice  Float?        @map("enterprise_price")
+  popularity       Int?          @default(0)
+  clients          Int?          @default(0)
+  rating           Float?        @default(0)
+  status           ServiceStatus @default(ACTIVE)
+
+  @@map("services")
+}
+
+model ContactMessage {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @db.VarChar(255)
+  email     String    @db.VarChar(255)
+  subject   String?   @db.VarChar(255)
+  message   String
+  createdAt DateTime? @default(now()) @db.Timestamp(6)
+
+  @@map("contact_messages")
+}
+
+model ContactInfo {
+  id       String      @id @default(uuid())
+  type     ContactType
+  title    String
+  value    String
+  icon     String
+  isActive Boolean     @default(true)
+  order    Int         @default(0)
+
+  @@map("contact_info")
+}
+
+model GlobalOffice {
+  id             String   @id @default(uuid())
+  name           String
+  address        String
+  city           String
+  country        String
+  phone          String
+  email          String
+  timezone       String
+  isHeadquarters Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  latitude       Float?
+  longitude      Float?
+  workingHours   String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("global_offices")
+}
+
+model FAQ {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+  category  String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  tags      String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
+model User {
+  id              String             @id @default(uuid())
+  email           String             @unique
+  name            String
+  passwordHash    String             @map("password_hash")
+  role            UserRole           @default(STUDENT)
+  avatar          String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @default(now()) @updatedAt
+  phone           String?            @db.VarChar(20)
+  company         String?            @db.VarChar(255)
+  isApproved      Boolean?           @default(true) @map("is_approved")
+  enrollments     CourseEnrollment[]
+  courses         Course[]
+  jobApplications JobApplication[]
+  notifications   Notification[]
+
+  @@map("users")
+}
+
+model Course {
+  id               String             @id @default(dbgenerated("gen_random_uuid()"))
+  title            String
+  description      String
+  shortDescription String             @map("short_description")
+  thumbnail        String?
+  price            Float
+  discountPrice    Float?             @map("discount_price")
+  duration         String
+  level            CourseLevel
+  category         String
+  instructorId     String?            @map("instructor_id")
+  rating           Float              @default(0)
+  reviewCount      Int                @default(0) @map("review_count")
+  enrollmentCount  Int                @default(0) @map("enrollment_count")
+  isPublished      Boolean            @default(false) @map("is_published")
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @default(now()) @updatedAt
+  enrollments      CourseEnrollment[]
+  modules          CourseModule[]
+  instructor       User?              @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  @@map("courses")
+}
+
+model CourseModule {
+  id          String   @id @default(uuid())
+  courseId    String   @map("course_id")
+  title       String
+  description String
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@map("course_modules")
+}
+
+model Lesson {
+  id          String       @id @default(uuid())
+  moduleId    String       @map("module_id")
+  title       String
+  description String
+  videoUrl    String?      @map("video_url")
+  duration    Int
+  order       Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  module      CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@map("lessons")
+}
+
+model CourseEnrollment {
+  id          String    @id @default(dbgenerated("gen_random_uuid()"))
+  courseId    String    @map("course_id")
+  studentId   String    @map("student_id")
+  enrolledAt  DateTime  @default(now()) @map("enrolled_at")
+  progress    Float     @default(0)
+  completedAt DateTime? @map("completed_at")
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student     User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, studentId])
+  @@map("course_enrollments")
+}
+
+model Job {
+  id               String           @id @default(dbgenerated("gen_random_uuid()"))
+  title            String
+  description      String
+  requirements     String[]
+  responsibilities String[]
+  location         String
+  type             JobType
+  salaryMin        Int?             @map("salary_min")
+  salaryMax        Int?             @map("salary_max")
+  salaryCurrency   String           @default("INR") @map("salary_currency")
+  category         String
+  department       String
+  experience       String
+  deadline         DateTime?
+  isActive         Boolean          @default(true) @map("is_active")
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @updatedAt
+  applications     JobApplication[]
+
+  @@map("jobs")
+}
+
+model JobApplication {
+  id          String            @id @default(dbgenerated("gen_random_uuid()"))
+  jobId       String            @map("job_id")
+  applicantId String            @map("applicant_id")
+  resumeUrl   String?           @map("resume_url")
+  coverLetter String?           @map("cover_letter")
+  status      ApplicationStatus @default(PENDING)
+  applied_at  DateTime          @default(now())
+  updatedAt   DateTime          @default(now()) @updatedAt
+  applicant   User              @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  job         Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("job_applications")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  title     String
+  message   String
+  type      NotificationType @default(INFO)
+  isRead    Boolean          @default(false) @map("is_read")
+  actionUrl String?          @map("action_url")
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum ContactPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ContactType {
+  ADDRESS
+  PHONE
+  EMAIL
+  HOURS
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+enum ServiceStatus {
+  ACTIVE
+  INACTIVE
+  DRAFT
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  REMOTE
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  INSTRUCTOR
+  STUDENT
+  APPLICANT
+}
+
+model BlogPost {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String?  @unique
+  content     String   @db.Text
+  excerpt     String
+  author      String
+  category    String
+  image       String?  @db.Text
+  readTime    String
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("blog_posts")
+}
+
+model Product {
+  id           String        @id @default(uuid())
+  name         String
+  tagline      String        // Short catchy description
+  description  String        @db.Text
+  icon         String?       // Emoji or icon class
+  image        String?       // Product image/screenshot URL
+  features     String[]      // Key product features
+  category     String?       // e.g., "Software", "SaaS", "Tool"
+  price        Float?        // Optional pricing
+  priceLabel   String?       @map("price_label") // e.g., "Free", "Contact Us", "$99/month"
+  demoUrl      String?       @map("demo_url") // Link to demo/trial
+  learnMoreUrl String?       @map("learn_more_url") // Link to detailed page
+  status       ProductStatus @default(ACTIVE)
+  displayOrder Int           @default(0) @map("display_order") // For manual ordering
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@map("products")
+}
+
+enum ProductStatus {
+  ACTIVE
+  COMING_SOON
+  INACTIVE
+}
+
