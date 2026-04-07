@@ -206,7 +206,7 @@ export default function HomePage() {
             <div className="text-center group">
               <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                 <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
-                  25+
+                  15+
                 </div>
                 <div className="text-gray-600 font-medium">
                   AI Projects Completed

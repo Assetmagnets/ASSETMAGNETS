@@ -268,7 +268,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
               { number: "100+", label: "Businesses Transformed", icon: Globe },
-              { number: "5+", label: "Countries Served", icon: Users },
+              { number: "3+", label: "Countries Served", icon: Users },
               { number: "99%", label: "Client Satisfaction", icon: Heart },
               { number: "24/7", label: "AI-Powered Support", icon: Zap }
             ].map((stat, index) => {
@@ -348,30 +348,30 @@ export default function AboutPage() {
             </div>
 
             <div className="animate-fade-in-up animation-delay-400">
-              <Card className="p-8 bg-white dark:bg-gray-700 shadow-xl border-0 relative overflow-hidden">
+              <Card className="p-8 bg-white dark:bg-gray-700 shadow-xl border-0 relative overflow-hidden h-full flex flex-col justify-center">
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-amber-500/10"></div>
                 <div className="relative">
                   <div className="text-center mb-6">
-                    <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-glow">
-                      <Star className="w-10 h-10 text-white" />
+                    <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 hover:scale-110 transition-transform duration-300 shadow-lg">
+                      <Zap className="w-10 h-10 text-white" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                      Award-Winning Innovation
+                      The ASSETMAGNETS Edge
                     </h3>
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                      <span className="text-gray-700 dark:text-gray-300">AI Innovation Award 2023</span>
-                      <Star className="w-5 h-5 text-orange-500" />
+                    <div className="flex items-start space-x-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-orange-100 dark:border-gray-600">
+                      <CheckCircle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">Rapid Digital Deployment Frameworks</p>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                      <span className="text-gray-700 dark:text-gray-300">Best AI Company 2022</span>
-                      <Star className="w-5 h-5 text-orange-500" />
+                    <div className="flex items-start space-x-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-orange-100 dark:border-gray-600">
+                      <CheckCircle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">Enterprise Data Security & Compliance</p>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                      <span className="text-gray-700 dark:text-gray-300">Tech Excellence Award</span>
-                      <Star className="w-5 h-5 text-orange-500" />
+                    <div className="flex items-start space-x-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-orange-100 dark:border-gray-600">
+                      <CheckCircle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm text-gray-700 dark:text-gray-300 font-medium">Highly Scalable Architecture Patterns</p>
                     </div>
                   </div>
                 </div>

@@ -516,8 +516,8 @@ export default function CareerPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
-              { number: "200+", label: "Team Members", icon: Users },
-              { number: "50+", label: "Countries", icon: Globe },
+              { number: "10+", label: "Team Members", icon: Users },
+              { number: "3+", label: "Countries", icon: Globe },
               { number: "4.9/5", label: "Employee Rating", icon: Star },
               { number: "95%", label: "Retention Rate", icon: Award }
             ].map((stat, index) => {
