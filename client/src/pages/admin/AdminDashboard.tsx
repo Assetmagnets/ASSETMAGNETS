@@ -118,6 +118,34 @@ export default function AdminDashboard() {
     }
   };
 
+  // --- View PDF Handler ---
+  const handleViewPdf = (base64String: string | undefined) => {
+    if (!base64String) return;
+    try {
+      if (base64String.startsWith('data:')) {
+        const base64Data = base64String.split(',')[1];
+        if (!base64Data) throw new Error("Invalid base64 string");
+        
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+        
+        const fileURL = URL.createObjectURL(blob);
+        window.open(fileURL, '_blank');
+      } else {
+        // Fallback for regular URLs
+        window.open(base64String, '_blank');
+      }
+    } catch (e) {
+      console.error("Error displaying PDF:", e);
+      window.open(base64String, '_blank');
+    }
+  };
+
   // --- Data Fetching Logic ---
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -358,14 +386,19 @@ export default function AdminDashboard() {
                           by {activity.user} • {new Date(activity.timestamp).toLocaleString()}
                         </p>
                         {activity.type === 'application' && activity.resumeUrl && (
-                          <div className="mt-1">
+                          <div className="mt-2 flex space-x-4">
+                            <button
+                              onClick={() => handleViewPdf(activity.resumeUrl)}
+                              className="text-xs text-orange-600 hover:text-orange-700 underline flex items-center"
+                            >
+                              <Eye className="w-3 h-3 mr-1" /> View Resume
+                            </button>
                             <a
                               href={activity.resumeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs text-orange-600 hover:text-orange-700 underline"
+                              download={`Resume_${activity.user.replace(/\s+/g, '_')}.pdf`}
+                              className="text-xs text-blue-600 hover:text-blue-700 underline flex items-center"
                             >
-                              View Resume (Google Drive)
+                              <Download className="w-3 h-3 mr-1" /> Download
                             </a>
                           </div>
                         )}

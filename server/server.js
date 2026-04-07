@@ -83,6 +83,72 @@ import authenticateUser from './middleware/authenticateUser.js';
 import authorizeRole from './middleware/authorizeRole.js';
 import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
 
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Configure Multer for local storage
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        const uploadDir = path.join(__dirname, 'uploads');
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        cb(null, uploadDir);
+    },
+    filename: function (req, file, cb) {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, uniqueSuffix + path.extname(file.originalname));
+    }
+});
+
+const fileFilter = (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('Only image files are allowed!'), false);
+    }
+};
+
+const upload = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: { fileSize: 2 * 1024 * 1024, files: 1 }
+});
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+const storageMemory = multer.memoryStorage();
+const uploadMemory = multer({
+    storage: storageMemory,
+    fileFilter: fileFilter,
+    limits: { fileSize: 2 * 1024 * 1024 }
+});
+
+const documentFilter = (req, file, cb) => {
+    const allowedTypes = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('Only PDF and Word documents are allowed!'), false);
+    }
+};
+
+const uploadDocumentMemory = multer({
+    storage: storageMemory,
+    fileFilter: documentFilter,
+    limits: { fileSize: 5 * 1024 * 1024 }
+});
+
 // Helper: Standardize API Response
 const apiResponse = (res, success, message, data = null, status = 200) => {
     return res.status(status).json({ success, message, data });
@@ -363,10 +429,23 @@ app.get('/api/admin/recent-activity', authenticateUser, authorizeRole('ADMIN'), 
     }
 });
 
-app.post('/api/job-applications', authenticateUser, validate(jobApplicationSchema), async (req, res) => {
+app.post('/api/job-applications', authenticateUser, uploadDocumentMemory.single('resume'), async (req, res) => {
     try {
-        const { jobId, resumeUrl, coverLetter } = req.body;
-        if (!jobId || !resumeUrl || !coverLetter) return apiResponse(res, false, 'Missing required fields', null, 400);
+        const { jobId, coverLetter } = req.body;
+        
+        if (!jobId || !coverLetter) {
+            return apiResponse(res, false, 'Missing required fields: jobId and coverLetter are required', null, 400);
+        }
+
+        let resumeUrl = null;
+
+        if (req.file) {
+            // Convert buffer to Base64 data URI for DB storage (Serverless compatible)
+            const b64 = req.file.buffer.toString('base64');
+            resumeUrl = `data:${req.file.mimetype};base64,${b64}`;
+        } else {
+            return apiResponse(res, false, 'Resume file is required', null, 400);
+        }
 
         const app = await prisma.jobApplication.create({
             data: {
@@ -376,7 +455,7 @@ app.post('/api/job-applications', authenticateUser, validate(jobApplicationSchem
                 coverLetter
             }
         });
-        apiResponse(res, true, 'Application submitted', app, 201);
+        apiResponse(res, true, 'Application submitted successfully', app, 201);
     } catch (error) {
         console.error('Job application error:', error);
         apiResponse(res, false, 'Internal server error', null, 500);
@@ -772,67 +851,6 @@ app.delete('/api/faqs/:id', async (req, res) => {
     // ==========================================
     // ... (FAQ routes)
 });
-
-// ==========================================
-// BLOG ROUTES SETUP
-// ==========================================
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Configure Multer for local storage
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const uploadDir = path.join(__dirname, 'uploads');
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        cb(null, uploadDir);
-    },
-    filename: function (req, file, cb) {
-        // Unique filename: timestamp-originalName
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
-    }
-});
-
-// File filter for images
-const fileFilter = (req, file, cb) => {
-    // Accept images only
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-    } else {
-        cb(new Error('Only image files are allowed!'), false);
-    }
-};
-
-const upload = multer({
-    storage: storage,
-    fileFilter: fileFilter,
-    limits: {
-        fileSize: 2 * 1024 * 1024, // 2MB limit (Reduced from 10MB)
-        files: 1
-    }
-});
-
-// Serve uploaded files statically
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-// Configure Multer for Memory Storage (better for Vercel/Serverless)
-const storageMemory = multer.memoryStorage();
-const uploadMemory = multer({
-    storage: storageMemory,
-    fileFilter: fileFilter,
-    limits: {
-        fileSize: 2 * 1024 * 1024 // 2MB limit (Reduced from 10MB)
-    }
-});
-
 
 // ==========================================
 // BLOG ROUTES

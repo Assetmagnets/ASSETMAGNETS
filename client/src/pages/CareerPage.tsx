@@ -162,19 +162,7 @@ export default function CareerPage() {
       role: "R&D Project Manager",
       image: "👨‍💻",
       quote: "Transforming ideas into scalable AI solutions through research and execution.",
-    },
-    {
-      name: "Ms. Suhana Sahoo",
-      role: "Sales Executive",
-      image: "👩‍🔬",
-      quote: "Building strong client relationships and delivering value-driven solutions.",
-    },
-    {
-      name: "Mr. Debasis Mohanty",
-      role: "Software Development Engineer (SDE)",
-      image: "👨‍💼",
-      quote: "Engineering reliable, efficient, and impactful software solutions.",
-    },
+    }
   ];
 
   const scrollToPositions = () => {
@@ -495,7 +483,7 @@ export default function CareerPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 max-w-4xl mx-auto gap-8">
             {team.map((member, index) => (
               <div key={index} className="group animate-fade-in-up" style={{ animationDelay: `{index * 150}ms` }}>
                 <Card className="p-8 text-center h-full bg-gray-280 dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 border-0 relative overflow-hidden">
