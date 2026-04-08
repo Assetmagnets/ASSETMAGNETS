@@ -3,7 +3,7 @@
     "private": true,
     "scripts": {
         "build": "node scripts/build.cjs",
-        "postinstall": "prisma generate --schema=./server/prisma/schema.prisma"
+        "postinstall": "npx prisma generate --schema=./server/prisma/schema.prisma"
     },
     "type": "module",
     "engines": {
