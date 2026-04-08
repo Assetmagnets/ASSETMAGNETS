@@ -265,6 +265,65 @@ class HttpClient {
       method: 'DELETE',
     });
   }
+
+  // Testimonials API methods
+  async getTestimonials(): Promise<any[]> {
+    return this.request<any[]>('/testimonials?isAdmin=true');
+  }
+
+  async getPublicTestimonials(): Promise<any[]> {
+    return this.request<any[]>('/testimonials');
+  }
+
+  async getTestimonial(id: string): Promise<any> {
+    return this.request<any>(`/testimonials/${id}`);
+  }
+
+  async createTestimonial(data: any): Promise<any> {
+    return this.request<any>('/testimonials', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateTestimonial(id: string, data: any): Promise<any> {
+    return this.request<any>(`/testimonials/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteTestimonial(id: string): Promise<void> {
+    return this.request<void>(`/testimonials/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async uploadTestimonialLogo(file: File): Promise<{ success: boolean; logoUrl: string }> {
+    const formData = new FormData();
+    formData.append('logo', file);
+
+    const token = typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null;
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    // Do NOT set Content-Type — the browser sets it with the correct boundary for FormData
+    const response = await fetch('/api/testimonials/upload-logo', {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      console.error('Upload failed:', response.status, data);
+      throw new Error(data?.message || `Upload failed with status ${response.status}`);
+    }
+
+    return data;
+  }
 }
 
 export const httpClient = new HttpClient();
@@ -460,6 +519,37 @@ export class DatabaseServiceHTTP {
 
   async getJobs(): Promise<any[]> {
     return await httpClient.getJobs();
+  }
+
+  // Testimonials wrapper
+  async getTestimonials(): Promise<any[]> {
+    return await httpClient.getTestimonials();
+  }
+
+  async getPublicTestimonials(): Promise<any[]> {
+    return await httpClient.getPublicTestimonials();
+  }
+
+  async createTestimonial(data: any): Promise<any> {
+    return await httpClient.createTestimonial(data);
+  }
+
+  async updateTestimonial(id: string, data: any): Promise<any> {
+    return await httpClient.updateTestimonial(id, data);
+  }
+
+  async deleteTestimonial(id: string): Promise<boolean> {
+    try {
+      await httpClient.deleteTestimonial(id);
+      return true;
+    } catch (error: any) {
+      console.error('Error deleting testimonial:', error);
+      throw error; // Passing original error through to UI
+    }
+  }
+
+  async uploadTestimonialLogo(file: File): Promise<{ success: boolean; logoUrl: string }> {
+    return await httpClient.uploadTestimonialLogo(file);
   }
 
   async initializeDefaultData(): Promise<void> {

@@ -36,6 +36,7 @@ import AdminUsers from '../../pages/admin/AdminUsers';
 import AdminAnalytics from '../../pages/admin/AdminAnalytics';
 import AdminSettings from '../../pages/admin/AdminSettings';
 import AdminProducts from '../../pages/admin/AdminProducts';
+import AdminTestimonials from '../../pages/admin/AdminTestimonials';
 import ApplyJob from '../../pages/ApplyJob';
 
 // --- PROTECTED ROUTE (Unchanged) ---
@@ -114,7 +115,6 @@ export default function AppRouter() {
             </ErrorBoundary>
           } />
           <Route path="products" element={<ProductsPage />} />
-          <Route path="products" element={<ProductsPage />} />
           <Route path="courses" element={<CoursesPage />} />
           {/* <Route path="courses/:id" element={<CourseDetailPage />} /> */}
           <Route path="career" element={<CareerPage />} />
@@ -179,6 +179,7 @@ export default function AppRouter() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="settings" element={<AdminSettings />} />
+          <Route path="testimonials" element={<AdminTestimonials />} />
         </Route>
 
         {/* 404 Route */}

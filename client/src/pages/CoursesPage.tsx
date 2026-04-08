@@ -218,7 +218,11 @@ export default function CoursesPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 py-24">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-          <div className="absolute top-20 left-10 w-16 h-16 bg-orange-200 rounded-full opacity-20 animate-float"></div>
+          {/* Animated floating elements */}
+          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
+          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
+          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
+          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">

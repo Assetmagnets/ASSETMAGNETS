@@ -58,35 +58,35 @@ export default function ProductsPage() {
             </div>
 
             {/* Hero Section */}
-            <section className="relative pt-20 pb-32 overflow-hidden">
-                {/* Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-b from-orange-600/5 via-transparent to-transparent"></div>
-
-                {/* Grid Pattern */}
-                <div className="absolute inset-0 opacity-[0.02]" style={{
-                    backgroundImage: 'linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)',
-                    backgroundSize: '50px 50px'
-                }}></div>
+            <section className="relative pt-20 pb-32 overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+                <div className="absolute inset-0">
+                    <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
+                    {/* Animated floating elements */}
+                    <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
+                    <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
+                    <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
+                    <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+                </div>
 
                 <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center max-w-4xl mx-auto">
                         {/* Premium Badge */}
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-orange-500/20 to-amber-500/20 border border-orange-500/30 backdrop-blur-sm mb-8">
-                            <Sparkles className="w-4 h-4 text-orange-400" />
-                            <span className="text-sm font-medium text-orange-300">Enterprise Solutions by ASSETMAGNETS</span>
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 text-orange-800 border border-orange-200 shadow-sm mb-8">
+                            <Sparkles className="w-4 h-4 text-orange-600" />
+                            <span className="text-sm font-medium text-orange-800">Enterprise Solutions by ASSETMAGNETS</span>
                         </div>
 
                         {/* Main Heading */}
                         <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold mb-8 leading-tight">
-                            <span className="text-white">Powerful </span>
-                            <span className="bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">Products</span>
+                            <span className="text-gray-900">Powerful </span>
+                            <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">Products</span>
                             <br />
-                            <span className="text-white">Built for </span>
-                            <span className="bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">Success</span>
+                            <span className="text-gray-900">Built for </span>
+                            <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">Success</span>
                         </h1>
 
                         {/* Subtitle */}
-                        <p className="text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
+                        <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto leading-relaxed">
                             Discover our cutting-edge enterprise solutions that drive innovation,
                             accelerate growth, and transform businesses across industries.
                         </p>
@@ -94,23 +94,21 @@ export default function ProductsPage() {
                         {/* Stats Row */}
                         <div className="flex flex-wrap justify-center gap-8 sm:gap-16">
                             <div className="text-center">
-                                <div className="text-3xl sm:text-4xl font-bold text-white mb-1">50+</div>
+                                <div className="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">50+</div>
                                 <div className="text-sm text-gray-500">Happy Clients</div>
                             </div>
                             <div className="text-center">
-                                <div className="text-3xl sm:text-4xl font-bold text-white mb-1">99.9%</div>
+                                <div className="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">99.9%</div>
                                 <div className="text-sm text-gray-500">Uptime</div>
                             </div>
                             <div className="text-center">
-                                <div className="text-3xl sm:text-4xl font-bold text-white mb-1">24/7</div>
+                                <div className="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">24/7</div>
                                 <div className="text-sm text-gray-500">Support</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Decorative Bottom Wave */}
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-gray-900 to-transparent"></div>
             </section>
 
             {/* Products Section */}

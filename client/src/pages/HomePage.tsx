@@ -1,9 +1,68 @@
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Zap, Shield } from 'lucide-react';
+import { ArrowRight, Sparkles, Zap, Shield, Globe, Database, Brain, Rocket, Monitor, Cloud, Star, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import SEO from '../components/common/SEO';
 
 export default function HomePage() {
+  const clientLogos = [
+    { name: 'TechFlow', icon: Zap },
+    { name: 'GlobalNet', icon: Globe },
+    { name: 'Securitas', icon: Shield },
+    { name: 'InnovateAI', icon: Brain },
+    { name: 'DataSync', icon: Database },
+    { name: 'CloudScale', icon: Cloud },
+    { name: 'SysMonitor', icon: Monitor },
+    { name: 'AeroSpace', icon: Rocket },
+  ];
+
+
+
+  const [testimonials, setTestimonials] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        const { databaseService } = await import('../services/httpClient');
+        const data = await databaseService.getPublicTestimonials();
+        const apiTestimonials = Array.isArray(data) ? data : (data as any)?.data || [];
+        
+        // If API returns no testimonials, we can fallback to empty or keep the UI gracefully empty
+        if (apiTestimonials.length > 0) {
+          setTestimonials(apiTestimonials);
+        } else {
+          // Hardcoded fallback just in case database is empty
+          setTestimonials([
+            {
+              name: "Rajesh Kumar",
+              company: "TechFlow Solutions",
+              logoUrl: "Zap",
+              text: '"ASSETMAGNETS has completely transformed how we manage operations. Our efficiency improved by 40%, and the AI integration was seamless. Best investment we made!"',
+              rating: 5
+            },
+            {
+              name: "Priya Sharma",
+              company: "GlobalNet Enterprise",
+              logoUrl: "Globe",
+              text: '"The data analytics dashboard helps me understand trends perfectly. We\'ve increased our revenue by 25% since switching to their platform. Highly recommended!"',
+              rating: 5
+            },
+            {
+              name: "Mohammed Ali",
+              company: "InnovateAI Tech",
+              logoUrl: "Brain",
+              text: '"No more operational mix-ups! The precision of their tools changed everything. Our team loves it, and our overall accuracy is now 99%. Thank you ASSETMAGNETS team!"',
+              rating: 5
+            }
+          ]);
+        }
+      } catch (error) {
+        console.error("Error fetching testimonials", error);
+      }
+    };
+    fetchTestimonials();
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <SEO
@@ -31,8 +90,21 @@ export default function HomePage() {
         ]}
       />
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-200 via-amber-50 to-yellow-50">
-        <div className="absolute inset-0 bg-white/50"></div>
+      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50">
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
+          {/* Animated floating elements */}
+          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
+          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
+          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
+          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+          
+          {/* Watermark Logo (Request 3) */}
+          <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none select-none">
+            <span className="text-[40rem] font-black tracking-tighter leading-none">AM</span>
+          </div>
+        </div>
         {/* Reduced padding from py-24 to py-12/16 to pull content up */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
           <div className="text-center">
@@ -89,6 +161,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+
 
       {/* Features Section */}
       <section className="py-24 bg-white dark:bg-gray-900 transition-colors du  ration-300">
@@ -179,27 +253,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-24 bg-gradient-to-br dark:bg-gray-800">
+      {/* Combined Stats & Testimonials Section */}
+      <section className="py-24 bg-[#0f172a] relative overflow-hidden">
+        <style>{`
+          @keyframes infiniteScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+          .animate-testimonial-carousel {
+            display: flex;
+            width: max-content;
+            animation: infiniteScroll 40s linear infinite;
+          }
+          .animate-testimonial-carousel:hover {
+            animation-play-state: paused;
+          }
+        `}</style>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          {/* STATS PART */}
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 text-shadow">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 text-shadow">
               Trusted by Industry Leaders
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed">
               Our AI solutions have helped thousands of companies achieve remarkable results.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-24 pb-20 border-b border-gray-800">
             <div className="text-center group">
               <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                 <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
                   100+
                 </div>
-                <div className="text-gray-600 font-medium">
-                  Happy Customers
-                </div>
+                <div className="text-gray-600 font-medium">Happy Customers</div>
               </div>
             </div>
 
@@ -208,9 +297,7 @@ export default function HomePage() {
                 <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
                   15+
                 </div>
-                <div className="text-gray-600 font-medium">
-                  AI Projects Completed
-                </div>
+                <div className="text-gray-600 font-medium">AI Projects Completed</div>
               </div>
             </div>
 
@@ -219,9 +306,7 @@ export default function HomePage() {
                 <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
                   99%
                 </div>
-                <div className="text-gray-600 font-medium">
-                  Client Satisfaction
-                </div>
+                <div className="text-gray-600 font-medium">Client Satisfaction</div>
               </div>
             </div>
 
@@ -230,11 +315,90 @@ export default function HomePage() {
                 <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
                   3+
                 </div>
-                <div className="text-gray-600 font-medium">
-                  Countries Served
-                </div>
+                <div className="text-gray-600 font-medium">Countries Served</div>
               </div>
             </div>
+          </div>
+
+          {/* TESTIMONIALS PART */}
+          <div className="text-center mb-16">
+            
+            <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
+              What Our Partners Say
+            </h2>
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+              Real reviews from business owners who transformed their operations with ASSETMAGNETS
+            </p>
+          </div>
+        </div>
+
+        {/* TESTIMONIAL CAROUSEL */}
+        <div className="relative w-full overflow-hidden pb-12">
+          {/* Navigation Arrows for visual match to screenshot */}
+          <button className="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full border border-gray-700 bg-[#1e293b]/80 backdrop-blur items-center justify-center text-gray-400 hover:text-white hover:border-orange-500 z-20">
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button className="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full border border-gray-700 bg-[#1e293b]/80 backdrop-blur items-center justify-center text-gray-400 hover:text-white hover:border-orange-500 z-20">
+            <ChevronRight className="w-6 h-6" />
+          </button>
+
+          {/* Dark fade overlays for ends of marquee */}
+          <div className="absolute inset-y-0 left-0 w-16 md:w-48 bg-gradient-to-r from-[#0f172a] to-transparent z-10 pointer-events-none"></div>
+          <div className="absolute inset-y-0 right-0 w-16 md:w-48 bg-gradient-to-l from-[#0f172a] to-transparent z-10 pointer-events-none"></div>
+
+          <div className="animate-testimonial-carousel hover:pause  ">
+            {/* Duplicating the array multiple times to ensure seamless infinite looping */}
+            {testimonials.length > 0 && [...testimonials, ...testimonials, ...testimonials, ...testimonials].map((testimonial, idx) => {
+              return (
+                <div key={idx} className="w-[350px] shrink-0 mx-4 bg-[#1e293b] rounded-2xl p-8 border border-gray-700/50 hover:border-orange-500/30 transition-all duration-300">
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="relative">
+                      <div className="w-14 h-14 bg-gradient-to-br from-gray-700 to-gray-800 rounded-full flex items-center justify-center border-2 border-gray-600 shadow-inner overflow-hidden">
+                        {testimonial.logoUrl ? (
+                          <img src={testimonial.logoUrl} alt={testimonial.company} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-xl font-bold text-orange-400">
+                            {(testimonial.company || testimonial.name || '?').charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-[#1e293b]">
+                        <Check className="w-3 h-3 text-white stroke-[3]" />
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="text-white font-semibold text-lg leading-snug">{testimonial.name}</h4>
+                      <p className="text-gray-400 text-sm whitespace-nowrap overflow-hidden text-ellipsis w-40">{testimonial.company}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1 mb-5">
+                    {[...Array(5)].map((_, i) => {
+                      const fillValue = Math.min(Math.max(testimonial.rating - i, 0), 1);
+                      return (
+                        <div key={`star-${idx}-${i}`} className="relative w-4 h-4 shadow-sm">
+                          <Star className="absolute inset-0 text-gray-600 w-4 h-4" />
+                          <div className="absolute inset-0 overflow-hidden" style={{ width: `${fillValue * 100}%` }}>
+                            <Star className="text-orange-500 fill-orange-500 w-4 h-4 transition-all duration-500" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-gray-300 leading-relaxed text-[15px] italic">
+                    {testimonial.text}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Pagination Dots */}
+          <div className="flex justify-center items-center gap-2 mt-12">
+            <div className="w-8 h-2 rounded-full bg-orange-500"></div>
+            <div className="w-2 h-2 rounded-full bg-gray-600 cursor-pointer hover:bg-gray-400 transition-colors"></div>
+            <div className="w-2 h-2 rounded-full bg-gray-600 cursor-pointer hover:bg-gray-400 transition-colors"></div>
+            <div className="w-2 h-2 rounded-full bg-gray-600 cursor-pointer hover:bg-gray-400 transition-colors"></div>
+            <div className="w-2 h-2 rounded-full bg-gray-600 cursor-pointer hover:bg-gray-400 transition-colors"></div>
           </div>
         </div>
       </section>

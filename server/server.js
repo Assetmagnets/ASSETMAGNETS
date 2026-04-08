@@ -82,6 +82,8 @@ import rateLimit from 'express-rate-limit';
 import authenticateUser from './middleware/authenticateUser.js';
 import authorizeRole from './middleware/authorizeRole.js';
 import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import { uploadToCloudinary } from './utils/cloudinary.js';
 
 import multer from 'multer';
 import path from 'path';
@@ -1438,6 +1440,57 @@ app.delete('/api/products/:id', authenticateUser, authorizeRole('ADMIN'), async 
         apiResponse(res, false, 'Failed to delete product', error.message, 500);
     }
 });
+
+// Testimonial logo upload
+app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN'), (req, res) => {
+    // We use memory storage for Vercel compatibility
+    uploadMemory.single('logo')(req, res, async (err) => {
+        if (err) {
+            console.error('Upload error:', err);
+            return res.status(400).json({ success: false, message: err.message || 'File upload error' });
+        }
+        
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No file uploaded. Make sure the form field name is "logo".' });
+        }
+        
+        try {
+            // Check if Cloudinary is configured
+            const isCloudinaryConfigured = process.env.CLOUDINARY_URL || process.env.CLOUDINARY_CLOUD_NAME;
+            
+            if (isCloudinaryConfigured) {
+                console.log('☁️ Uploading to Cloudinary...');
+                const result = await uploadToCloudinary(req.file.buffer);
+                console.log('✅ Cloudinary upload successful:', result.secure_url);
+                return res.json({ success: true, logoUrl: result.secure_url });
+            } else {
+                // Fallback to local storage ONLY if not on Vercel
+                // Note: On Vercel this will succeed but the file will disappear later
+                console.warn('⚠️ Cloudinary not configured. Falling back to ephemeral local storage.');
+                
+                const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+                const filename = uniqueSuffix + path.extname(req.file.originalname);
+                const uploadDir = path.join(__dirname, 'uploads');
+                
+                if (!fs.existsSync(uploadDir)) {
+                    fs.mkdirSync(uploadDir, { recursive: true });
+                }
+                
+                const filePath = path.join(uploadDir, filename);
+                fs.writeFileSync(filePath, req.file.buffer);
+                
+                const logoUrl = `/uploads/${filename}`;
+                res.json({ success: true, logoUrl });
+            }
+        } catch (error) {
+            console.error('❌ Upload failure:', error);
+            res.status(500).json({ success: false, message: 'Failed to process upload', error: error.message });
+        }
+    });
+});
+
+// Testimonials API
+app.use('/api/testimonials', testimonialRoutes);
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });

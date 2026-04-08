@@ -38,6 +38,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: 'Products', href: '/admin/products', icon: Package },
     { name: 'Blog', href: '/admin/blog', icon: Edit2 },
     { name: 'Services', href: '/admin/services', icon: Wrench },
+    { name: 'Testimonials', href: '/admin/testimonials', icon: Users },
     { name: 'Contact', href: '/admin/contact', icon: MessageSquare },
     { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
     { name: 'Settings', href: '/admin/settings', icon: Settings },

@@ -125,7 +125,7 @@ export default function Header() {
               </div>
             ) : (
               <div className="relative" ref={desktopDropdownRef}>
-                <Button size="sm" onClick={() => setShowRegisterDropdown(!showRegisterDropdown)} className="bg-gradient-to-r from-orange-600 to-orange-800 text-white">
+                <Button size="sm" onClick={() => setShowRegisterDropdown(!showRegisterDropdown)}>
                   Get Started <ChevronDown className="w-3 h-3 ml-1" />
                 </Button>
                 {showRegisterDropdown && <DropdownContent />}
@@ -136,7 +136,7 @@ export default function Header() {
           <div className="flex md:hidden items-center gap-2">
             {!isAuthenticated && (
               <div className="relative" ref={mobileDropdownRef}>
-                <Button size="sm" onClick={() => setShowRegisterDropdown(!showRegisterDropdown)} className="text-xs px-3 bg-orange-600 text-white">
+                <Button size="sm" onClick={() => setShowRegisterDropdown(!showRegisterDropdown)} className="text-xs px-3">
                   Get Started
                 </Button>
                 {showRegisterDropdown && <DropdownContent />}
