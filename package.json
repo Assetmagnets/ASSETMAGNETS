@@ -2,8 +2,7 @@
     "name": "assetmagnets-root",
     "private": true,
     "scripts": {
-        "build": "node scripts/build.cjs",
-        "postinstall": "npx prisma generate --schema=./server/prisma/schema.prisma"
+        "build": "node scripts/build.cjs"
     },
     "type": "module",
     "engines": {

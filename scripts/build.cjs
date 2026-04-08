@@ -9,6 +9,15 @@ const rootDistDir = path.join(rootDir, 'dist');
 
 console.log('🚀 Starting Vercel Build Script...');
 
+// 0. Generate Prisma Client
+console.log('🛡️ Generating Prisma Client...');
+try {
+    execSync('npx prisma generate --schema=./server/prisma/schema.prisma', { stdio: 'inherit' });
+} catch (error) {
+    console.error('❌ Prisma generation failed!');
+    process.exit(1);
+}
+
 // 1. Build Client
 console.log('📦 Building Client...');
 try {
