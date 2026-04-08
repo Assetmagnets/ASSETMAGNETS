@@ -1,5 +1,12 @@
 import app from '../server/index.js';
 
+// Disable Vercel's default body parser so Express handles it with our custom 10mb limit
+export const config = {
+    api: {
+        bodyParser: false,
+    },
+};
+
 export default async function handler(req, res) {
     console.log('Incoming Request:', req.method, req.url);
 

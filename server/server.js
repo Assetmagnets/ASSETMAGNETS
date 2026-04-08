@@ -73,7 +73,8 @@ const apiLimiter = rateLimit({
 
 app.use('/api/', apiLimiter); // Apply global limit
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -83,7 +84,7 @@ import authenticateUser from './middleware/authenticateUser.js';
 import authorizeRole from './middleware/authorizeRole.js';
 import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
-import { uploadToCloudinary } from './utils/cloudinary.js';
+// Cloudinary import removed — logos now stored as Base64 in database
 
 import multer from 'multer';
 import path from 'path';
