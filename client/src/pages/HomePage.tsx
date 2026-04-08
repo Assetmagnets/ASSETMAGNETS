@@ -27,35 +27,7 @@ export default function HomePage() {
         const data = await databaseService.getPublicTestimonials();
         const apiTestimonials = Array.isArray(data) ? data : (data as any)?.data || [];
         
-        // If API returns no testimonials, we can fallback to empty or keep the UI gracefully empty
-        if (apiTestimonials.length > 0) {
-          setTestimonials(apiTestimonials);
-        } else {
-          // Hardcoded fallback just in case database is empty
-          setTestimonials([
-            {
-              name: "Rajesh Kumar",
-              company: "TechFlow Solutions",
-              logoUrl: "Zap",
-              text: '"ASSETMAGNETS has completely transformed how we manage operations. Our efficiency improved by 40%, and the AI integration was seamless. Best investment we made!"',
-              rating: 5
-            },
-            {
-              name: "Priya Sharma",
-              company: "GlobalNet Enterprise",
-              logoUrl: "Globe",
-              text: '"The data analytics dashboard helps me understand trends perfectly. We\'ve increased our revenue by 25% since switching to their platform. Highly recommended!"',
-              rating: 5
-            },
-            {
-              name: "Mohammed Ali",
-              company: "InnovateAI Tech",
-              logoUrl: "Brain",
-              text: '"No more operational mix-ups! The precision of their tools changed everything. Our team loves it, and our overall accuracy is now 99%. Thank you ASSETMAGNETS team!"',
-              rating: 5
-            }
-          ]);
-        }
+        setTestimonials(apiTestimonials);
       } catch (error) {
         console.error("Error fetching testimonials", error);
       }
@@ -320,7 +292,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* TESTIMONIALS PART */}
+          {/* TESTIMONIALS PART - Only shown when testimonials exist in database */}
+          {testimonials.length > 0 && (
           <div className="text-center mb-16">
             
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
@@ -330,9 +303,11 @@ export default function HomePage() {
               Real reviews from business owners who transformed their operations with ASSETMAGNETS
             </p>
           </div>
+          )}
         </div>
 
-        {/* TESTIMONIAL CAROUSEL */}
+        {/* TESTIMONIAL CAROUSEL - Only shown when testimonials exist */}
+        {testimonials.length > 0 && (
         <div className="relative w-full overflow-hidden pb-12">
           {/* Navigation Arrows for visual match to screenshot */}
           <button className="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full border border-gray-700 bg-[#1e293b]/80 backdrop-blur items-center justify-center text-gray-400 hover:text-white hover:border-orange-500 z-20">
@@ -348,7 +323,7 @@ export default function HomePage() {
 
           <div className="animate-testimonial-carousel hover:pause  ">
             {/* Duplicating the array multiple times to ensure seamless infinite looping */}
-            {testimonials.length > 0 && [...testimonials, ...testimonials, ...testimonials, ...testimonials].map((testimonial, idx) => {
+            {[...testimonials, ...testimonials, ...testimonials, ...testimonials].map((testimonial, idx) => {
               return (
                 <div key={idx} className="w-[350px] shrink-0 mx-4 bg-[#1e293b] rounded-2xl p-8 border border-gray-700/50 hover:border-orange-500/30 transition-all duration-300">
                   <div className="flex items-center gap-4 mb-6">
@@ -401,6 +376,7 @@ export default function HomePage() {
             <div className="w-2 h-2 rounded-full bg-gray-600 cursor-pointer hover:bg-gray-400 transition-colors"></div>
           </div>
         </div>
+        )}
       </section>
 
       {/* CTA Section */}

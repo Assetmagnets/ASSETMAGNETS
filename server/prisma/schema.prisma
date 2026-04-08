@@ -339,7 +339,7 @@ model Testimonial {
   company   String
   text      String   @db.Text
   rating    Float    @default(5)
-  logoUrl   String?
+  logoUrl   String?  @db.Text
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

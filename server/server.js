@@ -1441,9 +1441,8 @@ app.delete('/api/products/:id', authenticateUser, authorizeRole('ADMIN'), async 
     }
 });
 
-// Testimonial logo upload
+// Testimonial logo upload — stores as Base64 in database (Vercel compatible, no external service needed)
 app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN'), (req, res) => {
-    // We use memory storage for Vercel compatibility
     uploadMemory.single('logo')(req, res, async (err) => {
         if (err) {
             console.error('Upload error:', err);
@@ -1455,33 +1454,12 @@ app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN
         }
         
         try {
-            // Check if Cloudinary is configured
-            const isCloudinaryConfigured = process.env.CLOUDINARY_URL || process.env.CLOUDINARY_CLOUD_NAME;
+            // Convert buffer to Base64 data URI for direct DB storage
+            const b64 = req.file.buffer.toString('base64');
+            const logoUrl = `data:${req.file.mimetype};base64,${b64}`;
             
-            if (isCloudinaryConfigured) {
-                console.log('☁️ Uploading to Cloudinary...');
-                const result = await uploadToCloudinary(req.file.buffer);
-                console.log('✅ Cloudinary upload successful:', result.secure_url);
-                return res.json({ success: true, logoUrl: result.secure_url });
-            } else {
-                // Fallback to local storage ONLY if not on Vercel
-                // Note: On Vercel this will succeed but the file will disappear later
-                console.warn('⚠️ Cloudinary not configured. Falling back to ephemeral local storage.');
-                
-                const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-                const filename = uniqueSuffix + path.extname(req.file.originalname);
-                const uploadDir = path.join(__dirname, 'uploads');
-                
-                if (!fs.existsSync(uploadDir)) {
-                    fs.mkdirSync(uploadDir, { recursive: true });
-                }
-                
-                const filePath = path.join(uploadDir, filename);
-                fs.writeFileSync(filePath, req.file.buffer);
-                
-                const logoUrl = `/uploads/${filename}`;
-                res.json({ success: true, logoUrl });
-            }
+            console.log('✅ Logo converted to Base64 for DB storage');
+            res.json({ success: true, logoUrl });
         } catch (error) {
             console.error('❌ Upload failure:', error);
             res.status(500).json({ success: false, message: 'Failed to process upload', error: error.message });
