@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, User, ChevronDown, GraduationCap, UserCheck, Shield } from 'lucide-react';
+import { Menu, X, User, ChevronDown, GraduationCap, UserCheck, Shield, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { ThemeToggle, Button } from '../ui';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showRegisterDropdown, setShowRegisterDropdown] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false); // NEW
   const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
 
@@ -19,13 +20,19 @@ export default function Header() {
 
   const desktopDropdownRef = useRef<HTMLDivElement>(null);
   const mobileDropdownRef = useRef<HTMLDivElement>(null);
+  const profileDropdownRef = useRef<HTMLDivElement>(null); // NEW
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const outsideDesktop = desktopDropdownRef.current && !desktopDropdownRef.current.contains(event.target as Node);
       const outsideMobile = mobileDropdownRef.current && !mobileDropdownRef.current.contains(event.target as Node);
+      const outsideProfile = profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node); // NEW
+      
       if (outsideDesktop && outsideMobile) {
         setShowRegisterDropdown(false);
+      }
+      if (outsideProfile) {
+        setShowProfileDropdown(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -35,6 +42,7 @@ export default function Header() {
   useEffect(() => {
     setIsMenuOpen(false);
     setShowRegisterDropdown(false);
+    setShowProfileDropdown(false); // NEW
   }, [location.pathname]);
 
   const navigation = [
@@ -78,6 +86,27 @@ export default function Header() {
     </div>
   );
 
+  const UserDropdown = () => (
+    <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-100 dark:border-gray-700 z-50 animate-fade-in-up mt-3">
+      <div className="p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 rounded-t-xl">
+        <div className="font-semibold text-gray-900 dark:text-white truncate">{user?.name}</div>
+        <div className="text-sm text-gray-500 truncate">{user?.email}</div>
+      </div>
+      <div className="p-2 space-y-1">
+        <Link to={user?.role === 'ADMIN' ? '/admin' : '/dashboard'} className="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+          <LayoutDashboard className="w-4 h-4 mr-3 text-gray-400" />
+          Dashboard
+        </Link>
+      </div>
+      <div className="p-2 border-t border-gray-100 dark:border-gray-700">
+        <button onClick={logout} className="w-full flex items-center px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors">
+          <LogOut className="w-4 h-4 mr-3" />
+          Logout
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <header className="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -111,17 +140,20 @@ export default function Header() {
           <div className="hidden md:flex items-center space-x-4">
             <ThemeToggle />
             {isAuthenticated ? (
-              <div className="flex items-center space-x-3">
-                {/* FIXED PATH: Changed /admin to /admin/dashboard */}
-                <Link to={user?.role === 'ADMIN' ? '/admin' : '/dashboard'}>
-                  <Button variant="ghost" size="sm">
-                    <User className="w-4 h-4 mr-2" />
+              <div className="relative" ref={profileDropdownRef}>
+                <button 
+                  onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                  className="flex items-center space-x-2 p-1.5 pr-3 rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors bg-white dark:bg-gray-800"
+                >
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center text-white font-bold shadow-sm">
+                    {user?.name?.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[120px] truncate">
                     {user?.name}
-                  </Button>
-                </Link>
-                <Button variant="ghost" size="sm" onClick={logout} className="text-red-600 hover:text-red-700">
-                  Logout
-                </Button>
+                  </span>
+                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                </button>
+                {showProfileDropdown && <UserDropdown />}
               </div>
             ) : (
               <div className="relative" ref={desktopDropdownRef}>
@@ -166,17 +198,21 @@ export default function Header() {
                 <ThemeToggle />
               </div>
               {isAuthenticated && (
-                <div className="space-y-3 pt-2">
-                  {/* FIXED PATH: Changed /admin to /admin/dashboard */}
-                  <Link to={user?.role === 'ADMIN' ? '/admin' : '/dashboard'} className="block">
-                    <Button variant="outline" className="w-full justify-start">
-                      <User className="w-4 h-4 mr-2" />
-                      {user?.name}
-                    </Button>
+                <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <div className="px-3 py-3 mb-2 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                    <div className="font-semibold text-gray-900 dark:text-white truncate">{user?.name}</div>
+                    <div className="text-sm text-gray-500 truncate">{user?.email}</div>
+                  </div>
+                  
+                  <Link to={user?.role === 'ADMIN' ? '/admin' : '/dashboard'} className="flex items-center px-3 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <LayoutDashboard className="w-5 h-5 mr-3 text-gray-400" />
+                    Dashboard
                   </Link>
-                  <Button variant="ghost" onClick={logout} className="w-full justify-start text-red-600">
+                  
+                  <button onClick={logout} className="w-full flex items-center px-3 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg">
+                    <LogOut className="w-5 h-5 mr-3" />
                     Logout
-                  </Button>
+                  </button>
                 </div>
               )}
             </div>

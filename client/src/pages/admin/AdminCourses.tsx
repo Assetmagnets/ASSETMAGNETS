@@ -54,7 +54,10 @@ export default function AdminCourses() {
     level: 'Beginner',
     duration: '',
     price: '',
-    is_published: true
+    is_published: true,
+    enrollment_count: '',
+    rating: '',
+    review_count: ''
   });
 
   /* =====================
@@ -109,6 +112,9 @@ export default function AdminCourses() {
         duration: courseFormData.duration,
         price: parseFloat(courseFormData.price) || 0,
         is_published: courseFormData.is_published,
+        enrollment_count: parseInt(courseFormData.enrollment_count) || 0,
+        rating: parseFloat(courseFormData.rating) || 0,
+        review_count: parseInt(courseFormData.review_count) || 0,
         thumbnail: null,
         discount_price: null,
         instructor_id: null
@@ -167,7 +173,10 @@ export default function AdminCourses() {
       level: 'BEGINNER',
       duration: '',
       price: '',
-      is_published: true
+      is_published: true,
+      enrollment_count: '',
+      rating: '',
+      review_count: ''
     });
     setSelectedCourse(null);
   };
@@ -181,7 +190,10 @@ export default function AdminCourses() {
       level: course.level,
       duration: course.duration,
       price: course.price.toString(),
-      is_published: course.is_published
+      is_published: course.is_published,
+      enrollment_count: course.enrollment_count.toString(),
+      rating: course.rating.toString(),
+      review_count: (course as any).reviewCount?.toString() || '0'
     });
     setShowEditModal(true);
   };
@@ -245,6 +257,42 @@ export default function AdminCourses() {
     } catch (error) {
       console.error('Error fetching applicants:', error);
       alert(`Error fetching applicants: ${error instanceof Error ? error.message : 'Network error'}`);
+    }
+  };
+
+  const handleUpdateProgress = async (enrollmentId: string, progress: number) => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      const response = await fetch(`${API_BASE_URL}/api/admin/enrollments/${enrollmentId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ progress })
+      });
+      
+      let result;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.indexOf("application/json") !== -1) {
+        result = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Server returned non-JSON response (${response.status}): ${text.substring(0, 100)}... Please make sure the server was restarted.`);
+      }
+
+      if (response.ok && result?.success) {
+        setApplicants(prev => prev.map(app => 
+          app.id === enrollmentId 
+            ? { ...app, progress } 
+            : app
+        ));
+      } else {
+        alert(`Failed to update progress: ${result?.message || 'Unknown error'}`);
+      }
+    } catch (error: any) {
+      console.error('Error updating progress:', error);
+      alert(`Error updating progress: ${error.message || 'Network Error / Server not restarted'}`);
     }
   };
 
@@ -448,6 +496,41 @@ export default function AdminCourses() {
               />
             </div>
           </div>
+
+          <div className="grid grid-cols-3 gap-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+            <h4 className="col-span-3 text-xs font-bold uppercase text-gray-500 mb-1">Initial Social Proof</h4>
+            <div>
+              <label className="block text-xs font-medium mb-1 dark:text-white">Enrollments</label>
+              <input
+                type="number"
+                className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white text-sm"
+                value={courseFormData.enrollment_count}
+                onChange={e => setCourseFormData({ ...courseFormData, enrollment_count: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1 dark:text-white">Rating (0-5)</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white text-sm"
+                value={courseFormData.rating}
+                onChange={e => setCourseFormData({ ...courseFormData, rating: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1 dark:text-white">Review Count</label>
+              <input
+                type="number"
+                className="w-full p-2 border rounded dark:bg-gray-800 dark:text-white text-sm"
+                value={courseFormData.review_count}
+                onChange={e => setCourseFormData({ ...courseFormData, review_count: e.target.value })}
+              />
+            </div>
+          </div>
+
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -489,7 +572,7 @@ export default function AdminCourses() {
       </Modal>
 
       {/* View Applicants Modal */}
-      <Modal isOpen={showApplicantsModal} onClose={() => setShowApplicantsModal(false)} title="Course Applicants">
+      <Modal isOpen={showApplicantsModal} onClose={() => setShowApplicantsModal(false)} title="Course Applicants" size="xl">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-700">
@@ -525,10 +608,23 @@ export default function AdminCourses() {
                       {app.courseTitle}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700 max-w-[100px]">
-                        <div className="bg-blue-600 h-2.5 rounded-full" style={{ width: `${app.progress || 0}%` }}></div>
+                      <div className="flex flex-col gap-2">
+                        <select
+                          className="text-xs border rounded p-1 dark:bg-gray-700 dark:text-white dark:border-gray-600 max-w-[120px]"
+                          value={app.progress === 100 ? '100' : app.progress > 0 ? '50' : '0'}
+                          onChange={(e) => handleUpdateProgress(app.id, Number(e.target.value))}
+                        >
+                          <option value="0">Not Started</option>
+                          <option value="50">Continuing</option>
+                          <option value="100">Completed</option>
+                        </select>
+                        <div className="w-full bg-gray-200 rounded-full h-1.5 dark:bg-gray-700 max-w-[120px]">
+                          <div 
+                            className={`h-1.5 rounded-full ${app.progress === 100 ? 'bg-green-500' : app.progress > 0 ? 'bg-blue-500' : 'bg-gray-400'}`} 
+                            style={{ width: `${app.progress || 0}%` }}
+                          ></div>
+                        </div>
                       </div>
-                      <span className="text-xs text-gray-500 mt-1 inline-block">{app.progress || 0}%</span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
                       {new Date(app.enrolledAt).toLocaleDateString()}

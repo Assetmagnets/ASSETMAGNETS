@@ -49,7 +49,7 @@ export default function CoursesPage() {
   // --- NEW: ENROLLMENT STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [targetCourse, setTargetCourse] = useState<Course | null>(null);
-  const [formData, setFormData] = useState({ name: '', email: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '' });
   const [status, setStatus] = useState({ loading: false, msg: '', type: '' });
   const navigate = useNavigate();
   /* =====================
@@ -115,6 +115,8 @@ export default function CoursesPage() {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
           courseId: targetCourse.id
         })
       });
@@ -129,7 +131,7 @@ export default function CoursesPage() {
       // Close modal automatically after 2 seconds
       setTimeout(() => {
         setIsModalOpen(false);
-        setFormData({ name: '', email: '' }); // Reset form
+        setFormData({ name: '', email: '', phone: '', company: '' }); // Reset form
       }, 2000);
 
     } catch (error: any) {
@@ -428,6 +430,32 @@ export default function CoursesPage() {
                     value={formData.email}
                     onChange={handleFormChange}
                     placeholder="Enter your email address"
+                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contact Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    value={formData.phone}
+                    onChange={handleFormChange}
+                    placeholder="Enter your contact number"
+                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Company / Organization</label>
+                  <input
+                    type="text"
+                    name="company"
+                    required
+                    value={formData.company}
+                    onChange={handleFormChange}
+                    placeholder="Enter your company or college name"
                     className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
                   />
                 </div>

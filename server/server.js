@@ -152,10 +152,54 @@ const uploadDocumentMemory = multer({
     limits: { fileSize: 5 * 1024 * 1024 }
 });
 
-// Helper: Standardize API Response
+// ==========================================
+// 🚀 IN-MEMORY CACHE FOR HIGH PERFORMANCE
+// ==========================================
+// Resolves slow load times from free-tier Database Cold Starts
+const cacheStore = new Map();
+
+// Helper: Standardize API Response & auto-invalidate cache on data changes
 const apiResponse = (res, success, message, data = null, status = 200) => {
+    // If successful mutation, clear the public API cache so new data shows immediately
+    if (success && res.req && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(res.req.method)) {
+        console.log(`🧹 [CACHE CLEAR] Mutation detected via ${res.req.method} ${res.req.originalUrl}`);
+        cacheStore.clear();
+    }
     return res.status(status).json({ success, message, data });
 };
+
+// Global Caching Middleware for Public GET routes
+app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    
+    // Bypass cache for admin, auth, and user-specific dynamic routes
+    const excludePatterns = ['/admin', '/auth', '/my-courses', '/enrollments', '/user', '/sitemap.xml', '/test'];
+    if (excludePatterns.some(pattern => req.path.includes(pattern))) {
+        return next();
+    }
+
+    const durationInSeconds = 300; // Cache data for 5 minutes
+    const key = req.originalUrl || req.url;
+    const cachedItem = cacheStore.get(key);
+    
+    // Cache Hit! Return instantly from RAM
+    if (cachedItem && cachedItem.expiry > Date.now()) {
+        console.log(`⚡ [CACHE HIT] Returning instantly for: ${key}`);
+        return res.status(200).json(cachedItem.data);
+    }
+    
+    // Cache Miss! Fetch from Database and intercept the json response format to save it
+    console.log(`🐌 [CACHE MISS] Querying Database for:  ${key}`);
+    const originalJson = res.json;
+    res.json = function(data) {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+            cacheStore.set(key, { data, expiry: Date.now() + (durationInSeconds * 1000) });
+        }
+        return originalJson.call(this, data);
+    };
+    
+    next();
+});
 
 app.get('/api/test', (req, res) => {
     res.json({ message: 'API is working' });
@@ -362,13 +406,37 @@ app.get('/api/admin/enrollments', authenticateUser, authorizeRole('ADMIN'), asyn
     }
 });
 
+app.put('/api/admin/enrollments/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const { progress } = req.body;
+        
+        let completedAt = null;
+        if (progress === 100) {
+            completedAt = new Date();
+        }
+
+        const enrollment = await prisma.courseEnrollment.update({
+            where: { id: req.params.id },
+            data: { 
+                progress: parseFloat(progress),
+                completedAt: completedAt
+            }
+        });
+
+        apiResponse(res, true, 'Enrollment updated successfully', enrollment);
+    } catch (error) {
+        console.error('Update enrollment error:', error);
+        apiResponse(res, false, 'Failed to update enrollment', null, 500);
+    }
+});
+
 app.get('/api/admin/stats', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const [
             usersCount, coursesCount, jobsCount,
             revenueResult, newUsersCount, activeJobsCount,
             completedCoursesCount, pendingAppsCount,
-            totalAppsCount
+            totalAppsCount, enrollmentSum
         ] = await Promise.all([
             prisma.user.count(),
             prisma.course.count(),
@@ -378,7 +446,8 @@ app.get('/api/admin/stats', authenticateUser, authorizeRole('ADMIN'), async (req
             prisma.job.count({ where: { isActive: true } }),
             prisma.courseEnrollment.count({ where: { completedAt: { not: null } } }),
             prisma.jobApplication.count({ where: { status: 'PENDING' } }),
-            prisma.jobApplication.count()
+            prisma.jobApplication.count(),
+            prisma.course.aggregate({ _sum: { enrollmentCount: true } })
         ]);
 
         const totalRevenue = revenueResult.reduce((acc, curr) => acc + (curr.course?.price || 0), 0);
@@ -387,7 +456,8 @@ app.get('/api/admin/stats', authenticateUser, authorizeRole('ADMIN'), async (req
             totalUsers: usersCount, totalCourses: coursesCount, totalJobs: jobsCount,
             totalRevenue, newUsersThisMonth: newUsersCount, activeJobs: activeJobsCount,
             completedCourses: completedCoursesCount, pendingApplications: pendingAppsCount,
-            totalApplications: totalAppsCount
+            totalApplications: totalAppsCount,
+            totalEnrollments: enrollmentSum._sum.enrollmentCount || 0
         };
         apiResponse(res, true, 'Stats fetched', stats);
     } catch (error) {
@@ -1033,12 +1103,22 @@ app.get('/api/courses', async (req, res) => {
 
 app.post('/api/enroll', authenticateUser, async (req, res) => {
     try {
-        const { courseId } = req.body;
+        const { courseId, name, phone, company } = req.body;
         const studentId = req.user.userId;
 
         if (!courseId) {
             return apiResponse(res, false, 'Course ID is required', null, 400);
         }
+
+        // Update User profile with enrollment details
+        await prisma.user.update({
+            where: { id: studentId },
+            data: {
+                name: name || undefined,
+                phone: phone || undefined,
+                company: company || undefined
+            }
+        });
 
         // Check if already enrolled
         const existingEnrollment = await prisma.courseEnrollment.findUnique({
@@ -1082,7 +1162,8 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
     try {
         const {
             title, description, shortDescription, price,
-            duration, level, category, thumbnail, discountPrice
+            duration, level, category, thumbnail, discountPrice,
+            enrollment_count, rating, review_count
         } = req.body;
 
         if (!title || !description || !price || !category) {
@@ -1101,6 +1182,9 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
                 thumbnail,
                 discountPrice: discountPrice ? parseFloat(discountPrice) : null,
                 instructorId: req.user.userId, // Admin as instructor by default
+                enrollmentCount: enrollment_count ? parseInt(enrollment_count) : 0,
+                rating: rating ? parseFloat(rating) : 0,
+                reviewCount: review_count ? parseInt(review_count) : 0,
                 isPublished: true
             }
         });
@@ -1116,7 +1200,7 @@ app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req
         const { id } = req.params;
         const {
             title, description, price, duration, level, category, is_published,
-            discount_price
+            discount_price, enrollment_count, rating, review_count
         } = req.body;
 
         const course = await prisma.course.update({
@@ -1129,7 +1213,10 @@ app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req
                 level,
                 category,
                 isPublished: is_published,
-                discountPrice: discount_price ? parseFloat(discount_price) : null
+                discountPrice: discount_price ? parseFloat(discount_price) : null,
+                enrollmentCount: enrollment_count !== undefined ? parseInt(enrollment_count) : undefined,
+                rating: rating !== undefined ? parseFloat(rating) : undefined,
+                reviewCount: review_count !== undefined ? parseInt(review_count) : undefined
             }
         });
 
@@ -1154,6 +1241,153 @@ app.delete('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (
             return apiResponse(res, false, 'Cannot delete course because it has enrollments.', null, 400);
         }
         apiResponse(res, false, 'Failed to delete course', error.message, 500);
+    }
+});
+
+app.get('/api/courses/my-courses', authenticateUser, async (req, res) => {
+    try {
+        const studentId = req.user.userId;
+        const enrollments = await prisma.courseEnrollment.findMany({
+            where: { studentId },
+            include: {
+                course: {
+                    include: {
+                        reviews: {
+                            where: { studentId }
+                        }
+                    }
+                }
+            }
+        });
+
+        const formatted = enrollments.map(e => ({
+            id: e.course.id,
+            title: e.course.title,
+            description: e.course.description,
+            thumbnail: e.course.thumbnail,
+            progress: e.progress,
+            completedAt: e.completedAt,
+            hasReviewed: e.course.reviews.length > 0
+        }));
+
+        apiResponse(res, true, 'My courses fetched', formatted);
+    } catch (error) {
+        console.error('Error fetching my courses:', error);
+        apiResponse(res, false, 'Failed to fetch your courses', error.message, 500);
+    }
+});
+
+app.post('/api/courses/:id/complete', authenticateUser, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const studentId = req.user.userId;
+
+        const enrollment = await prisma.courseEnrollment.update({
+            where: {
+                courseId_studentId: {
+                    courseId: id,
+                    studentId
+                }
+            },
+            data: {
+                progress: 100,
+                completedAt: new Date()
+            }
+        });
+
+        apiResponse(res, true, 'Course marked as completed', enrollment);
+    } catch (error) {
+        console.error('Error completing course:', error);
+        apiResponse(res, false, 'Failed to mark course as completed', error.message, 500);
+    }
+});
+
+app.post('/api/courses/:id/start', authenticateUser, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const studentId = req.user.userId;
+
+        const enrollment = await prisma.courseEnrollment.update({
+            where: {
+                courseId_studentId: {
+                    courseId: id,
+                    studentId
+                }
+            },
+            data: {
+                progress: 10
+            }
+        });
+
+        apiResponse(res, true, 'Course started', enrollment);
+    } catch (error) {
+        console.error('Error starting course:', error);
+        apiResponse(res, false, 'Failed to start course', error.message, 500);
+    }
+});
+
+app.post('/api/courses/:id/review', authenticateUser, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { rating, comment } = req.body;
+        const studentId = req.user.userId;
+
+        if (!rating || rating < 1 || rating > 5) {
+            return apiResponse(res, false, 'Valid rating (1-5) is required', null, 400);
+        }
+
+        // Check enrollment and completion
+        const enrollment = await prisma.courseEnrollment.findUnique({
+            where: { courseId_studentId: { courseId: id, studentId } }
+        });
+
+        if (!enrollment || !enrollment.completedAt) {
+            return apiResponse(res, false, 'You must complete the course before leaving a review', null, 403);
+        }
+
+        // Check if already reviewed
+        const existingReview = await prisma.courseReview.findUnique({
+            where: { courseId_studentId: { courseId: id, studentId } }
+        });
+
+        if (existingReview) {
+            return apiResponse(res, false, 'You have already reviewed this course', null, 400);
+        }
+
+        // Create review
+        const review = await prisma.$transaction(async (tx) => {
+            const newReview = await tx.courseReview.create({
+                data: {
+                    courseId: id,
+                    studentId,
+                    rating: parseFloat(rating),
+                    comment
+                }
+            });
+
+            // Update course stats
+            const course = await tx.course.findUnique({ where: { id } });
+            const oldRating = course.rating || 0;
+            const oldCount = course.reviewCount || 0;
+            
+            const newCount = oldCount + 1;
+            const newAvgRating = ((oldRating * oldCount) + parseFloat(rating)) / newCount;
+
+            await tx.course.update({
+                where: { id },
+                data: {
+                    reviewCount: newCount,
+                    rating: newAvgRating
+                }
+            });
+
+            return newReview;
+        });
+
+        apiResponse(res, true, 'Review submitted successfully', review, 201);
+    } catch (error) {
+        console.error('Error submitting review:', error);
+        apiResponse(res, false, 'Failed to submit review', error.message, 500);
     }
 });
 
@@ -1509,12 +1743,32 @@ if (process.env.NODE_ENV !== 'production' || process.argv[1] === fileURLToPath(i
     server.on('error', (error) => {
         console.error('❌ Server failed to start:', error);
     });
+
+    // ==========================================
+    // 🔥 AUTO WAKE-UP & HEARTBEAT FOR FREE TIERS
+    // ==========================================
+    // This prevents Prisma and the free-tier DB from sleeping, 
+    // eliminating the 5-second cold start for the very first visitor.
+    
+    // 1. Initial immediate DB connection to wake it up on boot
+    setTimeout(async () => {
+        try {
+            console.log("🔋 Waking up database to prevent cold start on first request...");
+            await prisma.user.findFirst();
+            console.log("✅ Database is warm and ready!");
+        } catch(e) {}
+    }, 1000);
+
+    // 2. Keep process and DB alive with a heartbeat every 4 minutes
+    setInterval(async () => { 
+        try {
+            await prisma.user.findFirst();
+            // Optional: you can log this if you want, but it might clutter the console
+            // console.log("💓 DB Heartbeat - keeping free tier awake");
+        } catch(e) {}
+    }, 4 * 60 * 1000); 
+
 }
-
-
-
-// Keep process alive hack for potential Node environment issues
-setInterval(() => { }, 30000);
 
 // Graceful shutdown
 

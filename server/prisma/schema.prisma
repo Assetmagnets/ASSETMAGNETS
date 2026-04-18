@@ -103,6 +103,7 @@ model User {
   courses         Course[]
   jobApplications JobApplication[]
   notifications   Notification[]
+  reviews         CourseReview[]
 
   @@map("users")
 }
@@ -128,6 +129,7 @@ model Course {
   enrollments      CourseEnrollment[]
   modules          CourseModule[]
   instructor       User?              @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+  reviews          CourseReview[]
 
   @@map("courses")
 }
@@ -345,5 +347,19 @@ model Testimonial {
   updatedAt DateTime @updatedAt
 
   @@map("testimonials")
+}
+
+model CourseReview {
+  id        String   @id @default(uuid())
+  courseId  String   @map("course_id")
+  studentId String   @map("student_id")
+  rating    Float
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, studentId])
+  @@map("course_reviews")
 }
 

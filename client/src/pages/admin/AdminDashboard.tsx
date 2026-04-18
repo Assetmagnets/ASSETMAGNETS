@@ -30,7 +30,8 @@ interface DashboardStats {
   activeJobs: number;
   completedCourses: number;
   pendingApplications: number;
-  totalApplications: number; // Add new field
+  totalApplications: number;
+  totalEnrollments: number;
 }
 
 interface RecentActivity {
@@ -55,7 +56,8 @@ export default function AdminDashboard() {
     activeJobs: 0,
     completedCourses: 0,
     pendingApplications: 0,
-    totalApplications: 0
+    totalApplications: 0,
+    totalEnrollments: 0
   });
 
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
@@ -178,7 +180,8 @@ export default function AdminDashboard() {
               activeJobs: Number(statsResult.data.activeJobs) || 0,
               completedCourses: Number(statsResult.data.completedCourses) || 0,
               pendingApplications: Number(statsResult.data.pendingApplications) || 0,
-              totalApplications: Number(statsResult.data.totalApplications) || 0
+              totalApplications: Number(statsResult.data.totalApplications) || 0,
+              totalEnrollments: Number(statsResult.data.totalEnrollments) || 0
             });
           }
         }
@@ -242,12 +245,18 @@ export default function AdminDashboard() {
       changeType: 'positive' as const
     },
     {
-      title: 'Total Applications',
-      value: stats.totalApplications.toLocaleString(),
       change: `${stats.pendingApplications} pending`,
       icon: Briefcase,
       color: 'from-teal-500 to-teal-600',
       changeType: 'neutral' as const
+    },
+    {
+      title: 'Total Enrollments',
+      value: stats.totalEnrollments.toLocaleString(),
+      change: 'Social Proof + Real',
+      icon: Users,
+      color: 'from-orange-600 to-orange-800',
+      changeType: 'positive' as const
     }
   ];
 

@@ -71,11 +71,8 @@ export default function HomePage() {
           <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
           <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
           
-          {/* Watermark Logo (Request 3) */}
+          {/* Watermark Logo removed */}
           <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none select-none">
-            <span className="text-[40rem] font-black tracking-tighter leading-none">AM</span>
-          </div>
         </div>
         {/* Reduced padding from py-24 to py-12/16 to pull content up */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
