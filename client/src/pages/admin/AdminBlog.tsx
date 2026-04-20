@@ -361,7 +361,6 @@ export default function AdminBlog() {
                 </div>
             )}
             
-
             {/* Modal */}
             {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-md animate-in fade-in duration-300">
