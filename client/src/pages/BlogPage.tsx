@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, User, ArrowRight, Tag, Clock } from 'lucide-react';
+import { Calendar, User, ArrowRight, Tag, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, Button } from '../components/ui';
 import SEO from '../components/common/SEO';
 import { API_BASE_URL } from '../config';
@@ -37,6 +37,8 @@ const getImageUrl = (imagePath: string | null | undefined): string => {
 export default function BlogPage() {
     const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const POSTS_PER_PAGE = 9;
 
     useEffect(() => {
         const fetchBlogs = async () => {
@@ -63,6 +65,18 @@ export default function BlogPage() {
 
         fetchBlogs();
     }, []);
+
+    // Pagination logic
+    const totalPages = Math.ceil(blogPosts.length / POSTS_PER_PAGE);
+    const paginatedPosts = blogPosts.slice(
+        (currentPage - 1) * POSTS_PER_PAGE,
+        currentPage * POSTS_PER_PAGE
+    );
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -121,19 +135,19 @@ export default function BlogPage() {
                         </div>
                     ) : (
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {blogPosts.map((post, index) => (
-                                <div key={post.id} className="group animate-fade-in-up" style={{ animationDelay: `${index * 100}ms` }}>
+                            {paginatedPosts.map((post, index) => (
+                                <div key={post.id} className="group animate-fade-in-up" style={{ animationDelay: `${index * 80}ms` }}>
                                     <Card className="h-full bg-white dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-500 border-0 flex flex-col relative overflow-hidden">
 
                                         {/* Subtle Gradient Overlay on Hover (like CoursesPage) */}
                                         <div className={`absolute inset-0 bg-gradient-to-br from-orange-600 to-orange-400 opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
 
                                         {/* Image */}
-                                        <div className="relative h-48 overflow-hidden rounded-t-xl">
+                                        <div className="relative h-52 overflow-hidden rounded-t-xl bg-gray-100 dark:bg-gray-800">
                                             <img
                                                 src={getImageUrl(post.image)}
                                                 alt={post.title}
-                                                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                                                className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500"
                                             />
                                             <div className="absolute top-4 left-4">
                                                 <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-orange-800 shadow-md backdrop-blur-sm">
@@ -185,11 +199,44 @@ export default function BlogPage() {
                         </div>
                     )}
 
-                    <div className="mt-16 text-center animate-fade-in-up animation-delay-600">
-                        <Button size="lg" className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg px-8">
-                            Load More Articles
-                        </Button>
-                    </div>
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && (
+                        <div className="mt-16 flex items-center justify-center gap-2">
+                            <button
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-500 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                            >
+                                <ChevronLeft className="w-5 h-5" />
+                            </button>
+
+                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                                <button
+                                    key={page}
+                                    onClick={() => handlePageChange(page)}
+                                    className={`w-11 h-11 rounded-xl font-bold text-sm transition-all ${
+                                        currentPage === page
+                                            ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/30'
+                                            : 'border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200'
+                                    }`}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+
+                            <button
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                                className="p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-500 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                            >
+                                <ChevronRight className="w-5 h-5" />
+                            </button>
+
+                            <span className="ml-4 text-sm text-gray-400 font-medium">
+                                Page {currentPage} of {totalPages}
+                            </span>
+                        </div>
+                    )}
                 </div>
             </section>
         </div>

@@ -1,15 +1,28 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, User, ChevronDown, GraduationCap, UserCheck, Shield, LogOut, LayoutDashboard, Settings } from 'lucide-react';
+import { Menu, X, User, ChevronDown, GraduationCap, UserCheck, Shield, LogOut, LayoutDashboard, Settings, ArrowRight, Package } from 'lucide-react';
 import { ThemeToggle, Button } from '../ui';
 import { useAuth } from '../../context/AuthContext';
+import { API_BASE_URL } from '../../config';
+
+interface NavProduct {
+  id: string;
+  name: string;
+  tagline: string;
+  icon: string;
+  image?: string;
+  status: string;
+}
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showRegisterDropdown, setShowRegisterDropdown] = useState(false);
-  const [showProfileDropdown, setShowProfileDropdown] = useState(false); // NEW
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showProductsDropdown, setShowProductsDropdown] = useState(false);
+  const [navProducts, setNavProducts] = useState<NavProduct[]>([]);
   const { isAuthenticated, user, logout } = useAuth();
   const location = useLocation();
+  const productsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // DEBUG LOG: Run this to see what the Header thinks the user role is
   useEffect(() => {
@@ -23,10 +36,22 @@ export default function Header() {
   const profileDropdownRef = useRef<HTMLDivElement>(null); // NEW
 
   useEffect(() => {
+    const fetchNavProducts = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/products`);
+        const json = await res.json();
+        const data = Array.isArray(json) ? json : json.data || [];
+        setNavProducts(data.slice(0, 6));
+      } catch (e) { console.error('Nav products fetch error:', e); }
+    };
+    fetchNavProducts();
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const outsideDesktop = desktopDropdownRef.current && !desktopDropdownRef.current.contains(event.target as Node);
       const outsideMobile = mobileDropdownRef.current && !mobileDropdownRef.current.contains(event.target as Node);
-      const outsideProfile = profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node); // NEW
+      const outsideProfile = profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node);
       
       if (outsideDesktop && outsideMobile) {
         setShowRegisterDropdown(false);
@@ -42,7 +67,8 @@ export default function Header() {
   useEffect(() => {
     setIsMenuOpen(false);
     setShowRegisterDropdown(false);
-    setShowProfileDropdown(false); // NEW
+    setShowProfileDropdown(false);
+    setShowProductsDropdown(false);
   }, [location.pathname]);
 
   const navigation = [
@@ -124,16 +150,88 @@ export default function Header() {
 
           <nav className="hidden md:flex items-center space-x-4 lg:space-x-8">
             {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={`text-sm font-medium transition-colors duration-200 ${isActive(item.href)
-                  ? 'text-orange-600 dark:text-orange-400'
-                  : 'text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400'
+              item.name === 'Products' ? (
+                <div 
+                  key={item.name}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (productsTimeoutRef.current) clearTimeout(productsTimeoutRef.current);
+                    setShowProductsDropdown(true);
+                  }}
+                  onMouseLeave={() => {
+                    productsTimeoutRef.current = setTimeout(() => setShowProductsDropdown(false), 200);
+                  }}
+                >
+                  <Link
+                    to={item.href}
+                    className={`text-sm font-medium transition-colors duration-200 flex items-center gap-1 ${isActive(item.href)
+                      ? 'text-orange-600 dark:text-orange-400'
+                      : 'text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400'
+                    }`}
+                  >
+                    {item.name}
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showProductsDropdown ? 'rotate-180' : ''}`} />
+                  </Link>
+
+                  {showProductsDropdown && (
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[420px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 z-50 animate-fade-in-up overflow-hidden">
+                      <div className="p-2">
+                        {navProducts.length === 0 ? (
+                          <div className="p-6 text-center text-sm text-gray-400">Loading products...</div>
+                        ) : (
+                          navProducts.map((product) => (
+                            <Link
+                              key={product.id}
+                              to="/products"
+                              className="flex items-start gap-4 p-3 rounded-xl hover:bg-orange-50 dark:hover:bg-gray-700/50 transition-colors group/item"
+                            >
+                              <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center shrink-0 group-hover/item:scale-110 transition-transform overflow-hidden">
+                                {product.image ? (
+                                  <img 
+                                    src={(product.image.startsWith('http') || product.image.startsWith('data:')) ? product.image : `${API_BASE_URL}${product.image}`}
+                                    alt={product.name}
+                                    className="w-full h-full object-contain p-1"
+                                  />
+                                ) : (
+                                  <Package className="w-5 h-5 text-orange-500" />
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-semibold text-gray-900 dark:text-white truncate">{product.name}</span>
+                                  {product.status === 'COMING_SOON' && (
+                                    <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-blue-100 text-blue-600 rounded-full">Soon</span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{product.tagline}</p>
+                              </div>
+                            </Link>
+                          ))
+                        )}
+                      </div>
+                      <div className="border-t border-gray-100 dark:border-gray-700 p-3">
+                        <Link
+                          to="/products"
+                          className="flex items-center justify-center gap-2 w-full py-2.5 text-sm font-semibold text-orange-600 hover:bg-orange-50 dark:hover:bg-gray-700/50 rounded-xl transition-colors"
+                        >
+                          View All Products <ArrowRight className="w-4 h-4" />
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`text-sm font-medium transition-colors duration-200 ${isActive(item.href)
+                    ? 'text-orange-600 dark:text-orange-400'
+                    : 'text-gray-700 dark:text-gray-300 hover:text-orange-600 dark:hover:text-orange-400'
                   }`}
-              >
-                {item.name}
-              </Link>
+                >
+                  {item.name}
+                </Link>
+              )
             ))}
           </nav>
 

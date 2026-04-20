@@ -127,11 +127,13 @@ export default function BlogDetailPage() {
                 </Link>
 
                 <article className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
-                    <img
-                        src={getImageUrl(blog.image)}
-                        alt={blog.title}
-                        className="w-full h-64 md:h-96 object-cover"
-                    />
+                    <div className="bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+                        <img
+                            src={getImageUrl(blog.image)}
+                            alt={blog.title}
+                            className="w-full max-h-[500px] object-contain"
+                        />
+                    </div>
 
                     <div className="p-6 md:p-10">
                         <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">
