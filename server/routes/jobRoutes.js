@@ -1,16 +1,19 @@
-const express = require('express');
-const { getJobs, getJob, createJob, applyJob } = require('../controllers/jobController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+import express from 'express';
+import { getJobs, getJob, createJob, updateJob, deleteJob, applyJob } from '../controllers/jobController.js';
+import authenticateUser from '../middleware/authenticateUser.js';
+import authorizeRole from '../middleware/authorizeRole.js';
+
 const router = express.Router();
 
 router.get('/', getJobs);
 router.get('/:id', getJob);
 
-// Admin only
-router.post('/', protect, authorize('ADMIN'), createJob);
+// Public applications
+router.post('/apply/:id', applyJob);
 
-// Applicant/Student can apply
-// Note: We might allow students to apply too, so restrict to APPLICANT or STUDENT
-router.post('/apply', protect, applyJob);
+// Admin only operations
+router.post('/', authenticateUser, authorizeRole('ADMIN'), createJob);
+router.put('/:id', authenticateUser, authorizeRole('ADMIN'), updateJob);
+router.delete('/:id', authenticateUser, authorizeRole('ADMIN'), deleteJob);
 
-module.exports = router;
+export default router;

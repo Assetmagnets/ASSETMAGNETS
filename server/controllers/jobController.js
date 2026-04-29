@@ -53,7 +53,7 @@ const createJob = async (req, res) => {
 const applyJob = async (req, res) => {
     try {
         const { jobId, resumeUrl } = req.body;
-        const userId = req.user.id; // From jwt
+        const userId = req.user.userId; // From authenticateUser middleware
 
         const existingApplication = await prisma.jobApplication.findFirst({
             where: {
@@ -82,4 +82,26 @@ const applyJob = async (req, res) => {
     }
 };
 
-export { getJobs, getJob, createJob, applyJob };
+const updateJob = async (req, res) => {
+    try {
+        const { title, description, department, location, type, experience, salaryMin, salaryMax } = req.body;
+        const job = await prisma.job.update({
+            where: { id: req.params.id },
+            data: { title, description, department, location, type, experience, salaryMin, salaryMax }
+        });
+        res.json(job);
+    } catch (error) {
+        res.status(500).json({ message: 'Error updating job' });
+    }
+};
+
+const deleteJob = async (req, res) => {
+    try {
+        await prisma.job.delete({ where: { id: req.params.id } });
+        res.json({ message: 'Job deleted' });
+    } catch (error) {
+        res.status(500).json({ message: 'Error deleting job' });
+    }
+};
+
+export { getJobs, getJob, createJob, applyJob, updateJob, deleteJob };

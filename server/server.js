@@ -2,6 +2,30 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import prisma from './config/prisma.js';
+import helmet from 'helmet';
+import multer from 'multer';
+import { fileURLToPath } from 'url';
+import path from 'path';
+import fs from 'fs';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
+import rateLimit from 'express-rate-limit';
+import authenticateUser from './middleware/authenticateUser.js';
+import authorizeRole from './middleware/authorizeRole.js';
+import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
+import authRoutes from './routes/authRoutes.js';
+import blogRoutes from './routes/blogRoutes.js';
+import courseRoutes from './routes/courseRoutes.js';
+import jobRoutes from './routes/jobRoutes.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+
+// Chatbot imports
+import chatRoutes from './chatbot/routes/chat.js';
+import { initModel } from './chatbot/services/embedding.js';
+import { loadVectorStore } from './chatbot/services/vectorStore.js';
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -75,21 +99,6 @@ app.use('/api/', apiLimiter); // Apply global limit
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
-
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import authenticateUser from './middleware/authenticateUser.js';
-import authorizeRole from './middleware/authorizeRole.js';
-import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
-import testimonialRoutes from './routes/testimonialRoutes.js';
-// Cloudinary import removed — logos now stored as Base64 in database
-
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -171,7 +180,7 @@ const apiResponse = (res, success, message, data = null, status = 200) => {
 // Global Caching Middleware for Public GET routes
 app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
-    
+
     // Bypass cache for admin, auth, and user-specific dynamic routes
     const excludePatterns = ['/admin', '/auth', '/my-courses', '/enrollments', '/user', '/sitemap.xml', '/test'];
     if (excludePatterns.some(pattern => req.path.includes(pattern))) {
@@ -181,23 +190,23 @@ app.use((req, res, next) => {
     const durationInSeconds = 300; // Cache data for 5 minutes
     const key = req.originalUrl || req.url;
     const cachedItem = cacheStore.get(key);
-    
+
     // Cache Hit! Return instantly from RAM
     if (cachedItem && cachedItem.expiry > Date.now()) {
         console.log(`⚡ [CACHE HIT] Returning instantly for: ${key}`);
         return res.status(200).json(cachedItem.data);
     }
-    
+
     // Cache Miss! Fetch from Database and intercept the json response format to save it
     console.log(`🐌 [CACHE MISS] Querying Database for:  ${key}`);
     const originalJson = res.json;
-    res.json = function(data) {
+    res.json = function (data) {
         if (res.statusCode >= 200 && res.statusCode < 300) {
             cacheStore.set(key, { data, expiry: Date.now() + (durationInSeconds * 1000) });
         }
         return originalJson.call(this, data);
     };
-    
+
     next();
 });
 
@@ -409,7 +418,7 @@ app.get('/api/admin/enrollments', authenticateUser, authorizeRole('ADMIN'), asyn
 app.put('/api/admin/enrollments/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const { progress } = req.body;
-        
+
         let completedAt = null;
         if (progress === 100) {
             completedAt = new Date();
@@ -417,7 +426,7 @@ app.put('/api/admin/enrollments/:id', authenticateUser, authorizeRole('ADMIN'), 
 
         const enrollment = await prisma.courseEnrollment.update({
             where: { id: req.params.id },
-            data: { 
+            data: {
                 progress: parseFloat(progress),
                 completedAt: completedAt
             }
@@ -505,7 +514,7 @@ app.get('/api/admin/recent-activity', authenticateUser, authorizeRole('ADMIN'), 
 app.post('/api/job-applications', authenticateUser, uploadDocumentMemory.single('resume'), async (req, res) => {
     try {
         const { jobId, coverLetter } = req.body;
-        
+
         if (!jobId || !coverLetter) {
             return apiResponse(res, false, 'Missing required fields: jobId and coverLetter are required', null, 400);
         }
@@ -1369,7 +1378,7 @@ app.post('/api/courses/:id/review', authenticateUser, async (req, res) => {
             const course = await tx.course.findUnique({ where: { id } });
             const oldRating = course.rating || 0;
             const oldCount = course.reviewCount || 0;
-            
+
             const newCount = oldCount + 1;
             const newAvgRating = ((oldRating * oldCount) + parseFloat(rating)) / newCount;
 
@@ -1683,16 +1692,16 @@ app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN
             console.error('Upload error:', err);
             return res.status(400).json({ success: false, message: err.message || 'File upload error' });
         }
-        
+
         if (!req.file) {
             return res.status(400).json({ success: false, message: 'No file uploaded. Make sure the form field name is "logo".' });
         }
-        
+
         try {
             // Convert buffer to Base64 data URI for direct DB storage
             const b64 = req.file.buffer.toString('base64');
             const logoUrl = `data:${req.file.mimetype};base64,${b64}`;
-            
+
             console.log('✅ Logo converted to Base64 for DB storage');
             res.json({ success: true, logoUrl });
         } catch (error) {
@@ -1705,8 +1714,15 @@ app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN
 // Testimonials API
 app.use('/api/testimonials', testimonialRoutes);
 
+// Chatbot API
+app.use('/api', chatRoutes);
+
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'OK', timestamp: new Date().toISOString() });
+    res.json({
+        status: 'OK',
+        timestamp: new Date().toISOString(),
+        chatbot: { chunks: require ? 'loaded' : 'n/a' }
+    });
 });
 
 // Error handling middleware
@@ -1749,24 +1765,36 @@ if (process.env.NODE_ENV !== 'production' || process.argv[1] === fileURLToPath(i
     // ==========================================
     // This prevents Prisma and the free-tier DB from sleeping, 
     // eliminating the 5-second cold start for the very first visitor.
-    
+
     // 1. Initial immediate DB connection to wake it up on boot
     setTimeout(async () => {
         try {
             console.log("🔋 Waking up database to prevent cold start on first request...");
             await prisma.user.findFirst();
             console.log("✅ Database is warm and ready!");
-        } catch(e) {}
+        } catch (e) { }
     }, 1000);
 
     // 2. Keep process and DB alive with a heartbeat every 4 minutes
-    setInterval(async () => { 
+    setInterval(async () => {
         try {
             await prisma.user.findFirst();
             // Optional: you can log this if you want, but it might clutter the console
             // console.log("💓 DB Heartbeat - keeping free tier awake");
-        } catch(e) {}
-    }, 4 * 60 * 1000); 
+        } catch (e) { }
+    }, 4 * 60 * 1000);
+
+    // 3. Initialize AI Chatbot Models
+    setTimeout(async () => {
+        try {
+            console.log("🤖 Loading AI Chatbot models...");
+            await initModel();
+            loadVectorStore();
+            console.log("✅ AI Chatbot is ready!");
+        } catch (e) {
+            console.error("❌ Chatbot init failed:", e.message);
+        }
+    }, 2000);
 
 }
 

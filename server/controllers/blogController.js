@@ -3,10 +3,11 @@ import prisma from '../config/prisma.js';
 const getBlogs = async (req, res) => {
     try {
         const blogs = await prisma.blogPost.findMany({
-            include: { author: { select: { name: true } } }
+            orderBy: { createdAt: 'desc' }
         });
         res.json(blogs);
     } catch (error) {
+        console.error('Error fetching blogs:', error);
         res.status(500).json({ message: 'Error fetching blogs' });
     }
 };
@@ -14,8 +15,7 @@ const getBlogs = async (req, res) => {
 const getBlog = async (req, res) => {
     try {
         const blog = await prisma.blogPost.findUnique({
-            where: { id: req.params.id },
-            include: { author: { select: { name: true } } }
+            where: { id: req.params.id }
         });
         if (!blog) return res.status(404).json({ message: 'Blog not found' });
         res.json(blog);
@@ -26,29 +26,35 @@ const getBlog = async (req, res) => {
 
 const createBlog = async (req, res) => {
     try {
-        const { title, content, imageUrl } = req.body;
-        // Assuming req.user.id is populated by protect middleware
+        const { title, content, excerpt, category, image, readTime, isPublished } = req.body;
+        // Use the authenticated user's name as the author string
+        const authorName = req.user.name || 'Admin';
+
         const blog = await prisma.blogPost.create({
             data: {
                 title,
                 content,
-                imageUrl,
-                authorId: req.user.id
+                excerpt: excerpt || title.substring(0, 150) + '...',
+                author: authorName,
+                category: category || 'General',
+                image,
+                readTime: readTime || '5 min read',
+                isPublished: isPublished !== undefined ? isPublished : true
             }
         });
         res.status(201).json(blog);
     } catch (error) {
-        console.error(error);
+        console.error('Error creating blog:', error);
         res.status(500).json({ message: 'Error creating blog' });
     }
 };
 
 const updateBlog = async (req, res) => {
     try {
-        const { title, content, imageUrl } = req.body;
+        const { title, content, excerpt, category, image, readTime, isPublished } = req.body;
         const blog = await prisma.blogPost.update({
             where: { id: req.params.id },
-            data: { title, content, imageUrl }
+            data: { title, content, excerpt, category, image, readTime, isPublished }
         });
         res.json(blog);
     } catch (error) {

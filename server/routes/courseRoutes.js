@@ -1,15 +1,19 @@
-const express = require('express');
-const { getCourses, getCourse, createCourse, updateCourse, deleteCourse } = require('../controllers/courseController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+import express from 'express';
+import { getCourses, getCourse, createCourse, updateCourse, deleteCourse, enrollCourse } from '../controllers/courseController.js';
+import authenticateUser from '../middleware/authenticateUser.js';
+import authorizeRole from '../middleware/authorizeRole.js';
+
 const router = express.Router();
 
-// Public: Get all courses
 router.get('/', getCourses);
 router.get('/:id', getCourse);
 
-// Admin only: Create, Update, Delete
-router.post('/', protect, authorize('ADMIN'), createCourse);
-router.put('/:id', protect, authorize('ADMIN'), updateCourse);
-router.delete('/:id', protect, authorize('ADMIN'), deleteCourse);
+// Student/Authenticated operations
+router.post('/enroll/:id', authenticateUser, enrollCourse);
 
-module.exports = router;
+// Admin only operations
+router.post('/', authenticateUser, authorizeRole('ADMIN'), createCourse);
+router.put('/:id', authenticateUser, authorizeRole('ADMIN'), updateCourse);
+router.delete('/:id', authenticateUser, authorizeRole('ADMIN'), deleteCourse);
+
+export default router;

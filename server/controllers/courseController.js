@@ -94,4 +94,61 @@ const deleteCourse = async (req, res) => {
     }
 };
 
-export { getCourses, getCourse, createCourse, updateCourse, deleteCourse };
+const enrollCourse = async (req, res) => {
+    try {
+        const { id: courseId } = req.params;
+        const studentId = req.user.userId; // Provided by authenticateUser middleware
+
+        // 1. Check if course exists
+        const course = await prisma.course.findUnique({
+            where: { id: courseId }
+        });
+
+        if (!course) {
+            return res.status(404).json({ message: 'Course not found' });
+        }
+
+        // 2. Check if already enrolled
+        const existingEnrollment = await prisma.courseEnrollment.findUnique({
+            where: {
+                courseId_studentId: {
+                    courseId,
+                    studentId
+                }
+            }
+        });
+
+        if (existingEnrollment) {
+            return res.status(400).json({ message: 'You are already enrolled in this course' });
+        }
+
+        // 3. Create enrollment and update count
+        const enrollment = await prisma.$transaction([
+            prisma.courseEnrollment.create({
+                data: {
+                    courseId,
+                    studentId
+                }
+            }),
+            prisma.course.update({
+                where: { id: courseId },
+                data: {
+                    enrollmentCount: {
+                        increment: 1
+                    }
+                }
+            })
+        ]);
+
+        res.status(201).json({ 
+            success: true, 
+            message: 'Successfully enrolled in course',
+            enrollment: enrollment[0] 
+        });
+    } catch (error) {
+        console.error('Error enrolling in course:', error);
+        res.status(500).json({ message: 'Error enrolling in course' });
+    }
+};
+
+export { getCourses, getCourse, createCourse, updateCourse, deleteCourse, enrollCourse };

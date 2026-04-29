@@ -1,10 +1,16 @@
-const express = require('express');
-const { getUsers, updateUserRole } = require('../controllers/userController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+import express from 'express';
+import { getUsers, getUser, updateUser, deleteUser } from '../controllers/userController.js';
+import authenticateUser from '../middleware/authenticateUser.js';
+import authorizeRole from '../middleware/authorizeRole.js';
+
 const router = express.Router();
 
 // Admin only
-router.get('/', protect, authorize('ADMIN'), getUsers);
-router.put('/:id/role', protect, authorize('ADMIN'), updateUserRole);
+router.get('/', authenticateUser, authorizeRole('ADMIN'), getUsers);
+router.get('/:id', authenticateUser, authorizeRole('ADMIN'), getUser);
 
-module.exports = router;
+// Self or Admin
+router.put('/:id', authenticateUser, updateUser);
+router.delete('/:id', authenticateUser, authorizeRole('ADMIN'), deleteUser);
+
+export default router;
