@@ -398,25 +398,130 @@
 }
 
 /* ============================================
-   Export Button (in header)
+   Header Action Buttons (TTS, Export, Settings)
    ============================================ */
 
-.chat-export-btn {
+.chat-header-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.chat-header-btn {
   background: none;
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 16px;
+  padding: 6px 8px;
   cursor: pointer;
   transition: var(--transition);
   color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.chat-export-btn:hover {
+.chat-header-btn:hover {
   background: var(--bg-input);
   border-color: var(--primary);
+  color: var(--text-primary);
   transform: scale(1.05);
+}
+
+/* Voice toggle — highlighted when active */
+.tts-toggle-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(249, 115, 22, 0.1);
+}
+
+/* Stop speaking button — red accent */
+.tts-stop-btn {
+  border-color: #ef4444;
+  color: #ef4444;
+  animation: pulse-dot 0.8s infinite;
+}
+
+.tts-stop-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+/* ============================================
+   TTS Settings Panel (Speed & Pitch sliders)
+   ============================================ */
+
+.tts-settings-panel {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, var(--bg-card), #1a2536);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeInDown 0.25s ease-out;
+  flex-shrink: 0;
+}
+
+.tts-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tts-setting-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 42px;
+}
+
+.tts-setting-row input[type="range"] {
+  flex: 1;
+  height: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-input);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Slider thumb styling */
+.tts-setting-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: 2px solid var(--bg-dark);
+  box-shadow: 0 0 6px var(--primary-glow);
+  transition: transform 0.15s ease;
+}
+
+.tts-setting-row input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.tts-setting-row input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  border: 2px solid var(--bg-dark);
+  box-shadow: 0 0 6px var(--primary-glow);
+}
+
+.tts-setting-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 30px;
+  text-align: right;
+  font-family: 'Courier New', monospace;
 }
 
 /* ============================================
