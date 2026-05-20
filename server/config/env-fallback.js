@@ -8,6 +8,9 @@ if (!process.env.DATABASE_URL) {
     } else if (process.env.POSTGRES_URL) {
         process.env.DATABASE_URL = process.env.POSTGRES_URL;
         console.log("Mapped POSTGRES_URL to DATABASE_URL");
+    } else if (process.env.DIRECT_URL) {
+        process.env.DATABASE_URL = process.env.DIRECT_URL;
+        console.log("Mapped DIRECT_URL to DATABASE_URL");
     }
 }
 
