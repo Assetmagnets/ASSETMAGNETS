@@ -68,7 +68,7 @@ app.use(cors({
         // Previously used endsWith('assetmagnets.com') which allowed malicious-assetmagnets.com
         try {
             const url = new URL(origin);
-            if (url.hostname === 'assetmagnets.com' || url.hostname.endsWith('.assetmagnets.com')) {
+            if (url.hostname === 'assetmagnets.com' || url.hostname.endsWith('.assetmagnets.com') || url.hostname.endsWith('.vercel.app')) {
                 return callback(null, true);
             }
         } catch (e) {
