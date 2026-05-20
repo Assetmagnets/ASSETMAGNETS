@@ -245,6 +245,28 @@ app.get('/api/test', (req, res) => {
     res.json({ message: 'API is working' });
 });
 
+app.get('/api/db-test', async (req, res) => {
+    try {
+        await prisma.$connect();
+        const coursesCount = await prisma.course.count();
+        res.status(200).json({ 
+            success: true, 
+            message: "Database connected perfectly!", 
+            coursesCount,
+            DATABASE_URL_SET: !!process.env.DATABASE_URL 
+        });
+    } catch (error) {
+        res.status(500).json({ 
+            success: false, 
+            message: "Database connection failed", 
+            errorName: error.name,
+            errorMessage: error.message,
+            stack: error.stack,
+            DATABASE_URL_SET: !!process.env.DATABASE_URL
+        });
+    }
+});
+
 app.get('/api/sitemap.xml', async (req, res) => {
     try {
         const baseUrl = 'https://assetmagnets.com'; // Or from ENV
