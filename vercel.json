@@ -3,10 +3,7 @@
     "functions": {
         "api/**/*.js": {
             "maxDuration": 30,
-            "includeFiles": [
-                "node_modules/.prisma/client/**/*",
-                "server/prisma/schema.prisma"
-            ]
+            "includeFiles": "{node_modules/.prisma/client/**/*,server/prisma/schema.prisma}"
         }
     },
     "rewrites": [
