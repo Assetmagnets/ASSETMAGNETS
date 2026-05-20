@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import './config/env-fallback.js';
 import express from 'express';
 import cors from 'cors';
 import prisma from './config/prisma.js';
@@ -253,7 +254,13 @@ app.get('/api/db-test', async (req, res) => {
             success: true, 
             message: "Database connected perfectly!", 
             coursesCount,
-            DATABASE_URL_SET: !!process.env.DATABASE_URL 
+            envStatus: {
+                DATABASE_URL_SET: !!process.env.DATABASE_URL,
+                DIRECT_URL_SET: !!process.env.DIRECT_URL,
+                POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
+                POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
+                POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
+            }
         });
     } catch (error) {
         res.status(500).json({ 
@@ -262,7 +269,13 @@ app.get('/api/db-test', async (req, res) => {
             errorName: error.name,
             errorMessage: error.message,
             stack: error.stack,
-            DATABASE_URL_SET: !!process.env.DATABASE_URL
+            envStatus: {
+                DATABASE_URL_SET: !!process.env.DATABASE_URL,
+                DIRECT_URL_SET: !!process.env.DIRECT_URL,
+                POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
+                POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
+                POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
+            }
         });
     }
 });
