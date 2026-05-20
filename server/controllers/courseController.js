@@ -85,7 +85,7 @@ const updateCourse = async (req, res) => {
     }
 };
 
-const deleteCourse = async (req, res) => {
+const deleteCourse = async (req, res) => {        
     try {
         await prisma.course.delete({ where: { id: req.params.id } });
         res.json({ message: 'Course deleted' });

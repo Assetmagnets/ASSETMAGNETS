@@ -139,9 +139,7 @@ export default function Header() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center flex-shrink-0">
             <Link to="/" className="flex items-center space-x-2 sm:space-x-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-lg flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-base sm:text-lg">AM</span>
-              </div>
+              <img src="/Assetmagnet_logo.png" className="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-lg shadow-lg" alt="ASSETMAGNETS Logo" />
               <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent truncate">
                 ASSETMAGNETS
               </span>

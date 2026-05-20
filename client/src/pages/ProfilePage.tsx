@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Card, Button } from '../components/ui';
-import { User, Mail, Shield, Calendar, Phone, Briefcase, Camera, Edit2, Lock, Save, X } from 'lucide-react';
+import { User, Mail, Shield, Calendar, Phone, Briefcase, Camera, Edit2, Lock, Save, X, BookOpen, Clock, CheckCircle } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
 export default function ProfilePage() {
@@ -15,26 +15,83 @@ export default function ProfilePage() {
     company: user?.company || '',
   });
 
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const token = localStorage.getItem('auth_token');
+        if (!token) return;
+        const res = await fetch(`${API_BASE_URL}/api/courses/my-courses`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          setEnrolledCourses(data.data);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingCourses(false);
+      }
+    };
+    if (user) {
+      fetchCourses();
+    }
+  }, [user]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setAvatarFile(e.target.files[0]);
+      setAvatarPreview(URL.createObjectURL(e.target.files[0]));
+      // Automatically trigger edit mode if they change avatar
+      setIsEditing(true);
+    }
+  };
+
   const handleSave = async () => {
-    setIsEditing(false);
-    // Future: implement API update endpoint
-    /*
-      await fetch(`${API_BASE_URL}/api/auth/profile`, ...)
-    */
-    // For now, we update local context directly 
-    updateUser({
-      name: formData.name,
-      phone: formData.phone,
-      company: formData.company
-    });
+    try {
+      const token = localStorage.getItem('auth_token');
+      const formDataToSend = new FormData();
+      formDataToSend.append('name', formData.name);
+      formDataToSend.append('phone', formData.phone);
+      formDataToSend.append('company', formData.company);
+      if (avatarFile) {
+        formDataToSend.append('avatar', avatarFile);
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formDataToSend
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        updateUser(data.data);
+        setIsEditing(false);
+      } else {
+        alert(data.message || 'Failed to update profile');
+      }
+    } catch (error) {
+      console.error('Profile update error', error);
+      alert('Failed to update profile due to a network error.');
+    }
   };
 
   const cancelEdit = () => {
     setIsEditing(false);
+    setAvatarFile(null);
+    setAvatarPreview(null);
     setFormData({
       name: user?.name || '',
       phone: user?.phone || '',
@@ -68,8 +125,8 @@ export default function ProfilePage() {
             <div className="relative group">
               <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-orange-400 to-orange-600 p-1 shadow-inner shadow-orange-900/20 transform hover:-translate-y-2 transition-transform duration-300">
                 <div className="w-full h-full rounded-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden">
-                  {user.avatar ? (
-                    <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  {avatarPreview || user.avatar ? (
+                    <img src={avatarPreview || user.avatar} alt={user.name} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-500 to-orange-700">
                       {user.name.charAt(0).toUpperCase()}
@@ -77,12 +134,13 @@ export default function ProfilePage() {
                   )}
                 </div>
               </div>
-              <button 
-                className="absolute bottom-2 right-2 p-2 bg-gray-900 text-white rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-orange-600"
+              <label 
+                className="absolute bottom-2 right-2 p-2 bg-gray-900 text-white rounded-xl shadow-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity hover:bg-orange-600"
                 title="Change Avatar"
               >
                 <Camera className="w-4 h-4" />
-              </button>
+                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+              </label>
             </div>
 
             {/* Profile Info Header */}
@@ -195,6 +253,60 @@ export default function ProfilePage() {
                 </div>
               </div>
             </Card>
+
+            {/* My Enrolled Courses Section */}
+            <Card className="p-8 bg-white dark:bg-gray-800 border-0 shadow-lg rounded-3xl">
+              <h2 className="text-xl font-bold dark:text-white mb-6 flex items-center">
+                <BookOpen className="w-5 h-5 mr-3 text-orange-500" />
+                My Enrolled Courses
+              </h2>
+              
+              {loadingCourses ? (
+                 <div className="flex justify-center py-8">
+                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+                 </div>
+              ) : enrolledCourses.length === 0 ? (
+                 <div className="text-center py-8 bg-gray-50 dark:bg-gray-700/30 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
+                   <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                   <p className="text-gray-500 dark:text-gray-400">You haven't enrolled in any courses yet.</p>
+                   <Button variant="outline" className="mt-4 border-orange-200 text-orange-600 hover:bg-orange-50" onClick={() => window.location.href = '/courses'}>
+                     Explore Courses
+                   </Button>
+                 </div>
+              ) : (
+                 <div className="space-y-4">
+                   {enrolledCourses.map((course) => (
+                     <div key={course.id} className="flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-100 dark:border-gray-700 hover:border-orange-300 transition-colors">
+                        <div className="flex items-center gap-4 w-full sm:w-auto mb-4 sm:mb-0">
+                          <div className="w-16 h-16 rounded-xl bg-orange-100 dark:bg-gray-800 flex items-center justify-center shrink-0">
+                            {course.thumbnail ? (
+                              <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover rounded-xl" />
+                            ) : (
+                              <BookOpen className="w-8 h-8 text-orange-500" />
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-gray-900 dark:text-white text-lg">{course.title}</h3>
+                            <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mt-1">
+                              <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-1" /> Enrolled {new Date(course.completedAt || Date.now()).toLocaleDateString()}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="w-full sm:w-auto flex flex-col items-end">
+                           <div className="flex items-center gap-2 mb-1">
+                              <span className="text-sm font-bold text-gray-700 dark:text-gray-300">{course.progress}%</span>
+                              {course.progress === 100 && <CheckCircle className="w-4 h-4 text-green-500" />}
+                           </div>
+                           <div className="w-full sm:w-32 h-2 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
+                             <div className="h-full bg-orange-500 rounded-full" style={{ width: `${course.progress}%` }}></div>
+                           </div>
+                        </div>
+                     </div>
+                   ))}
+                 </div>
+              )}
+            </Card>
+
           </div>
 
           {/* Sidebar / Security Column */}

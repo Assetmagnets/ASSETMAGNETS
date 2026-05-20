@@ -24,6 +24,7 @@ interface Course {
   enrollment_count: number;
   is_published: boolean;
   instructor_name?: string;
+  paymentUrl?: string;
   createdAt: string;
 }
 
@@ -57,7 +58,8 @@ export default function AdminCourses() {
     is_published: true,
     enrollment_count: '',
     rating: '',
-    review_count: ''
+    review_count: '',
+    paymentUrl: ''
   });
 
   const fetchCourses = async () => {
@@ -79,6 +81,7 @@ export default function AdminCourses() {
         rating: parseFloat(c.rating) || 0,
         enrollment_count: c.enrollmentCount !== undefined ? Number(c.enrollmentCount) : (Number(c.enrollment_count) || 0),
         is_published: c.isPublished !== undefined ? c.isPublished : !!c.is_published,
+        paymentUrl: c.paymentUrl || c.payment_url || '',
         createdAt: c.createdAt || c.createdat || new Date().toISOString()
       }));
 
@@ -107,6 +110,7 @@ export default function AdminCourses() {
         enrollment_count: parseInt(courseFormData.enrollment_count) || 0,
         rating: parseFloat(courseFormData.rating) || 0,
         review_count: parseInt(courseFormData.review_count) || 0,
+        paymentUrl: courseFormData.paymentUrl || undefined,
         thumbnail: null,
         discount_price: null,
         instructor_id: null
@@ -159,7 +163,8 @@ export default function AdminCourses() {
       is_published: true,
       enrollment_count: '',
       rating: '',
-      review_count: ''
+      review_count: '',
+      paymentUrl: ''
     });
     setSelectedCourse(null);
   };
@@ -176,7 +181,8 @@ export default function AdminCourses() {
       is_published: course.is_published,
       enrollment_count: course.enrollment_count.toString(),
       rating: course.rating.toString(),
-      review_count: (course as any).reviewCount?.toString() || '0'
+      review_count: (course as any).reviewCount?.toString() || '0',
+      paymentUrl: course.paymentUrl || ''
     });
     setShowEditModal(true);
   };
@@ -545,6 +551,17 @@ export default function AdminCourses() {
                 value={courseFormData.duration}
                 onChange={e => setCourseFormData({ ...courseFormData, duration: e.target.value })}
               />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest">Razorpay Payment Link (Optional)</label>
+              <input
+                type="url"
+                placeholder="e.g. https://rzp.io/l/xyz123"
+                className="w-full px-5 py-4 border-gray-100 dark:border-gray-700 rounded-2xl dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 border focus:border-transparent outline-none transition-all font-medium text-blue-600 dark:text-blue-400"
+                value={courseFormData.paymentUrl}
+                onChange={e => setCourseFormData({ ...courseFormData, paymentUrl: e.target.value })}
+              />
+              <p className="text-[10px] text-gray-500 mt-2">Paste the static payment link generated from your Razorpay Dashboard here. Students will be redirected to this link when they click "Enroll".</p>
             </div>
           </div>
 

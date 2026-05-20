@@ -9,7 +9,7 @@ router.get('/', getJobs);
 router.get('/:id', getJob);
 
 // Public applications
-router.post('/apply/:id', applyJob);
+router.post('/apply/:id', authenticateUser, applyJob);
 
 // Admin only operations
 router.post('/', authenticateUser, authorizeRole('ADMIN'), createJob);

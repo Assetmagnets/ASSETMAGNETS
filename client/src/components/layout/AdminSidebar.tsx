@@ -74,9 +74,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
         {/* Header */}
         <div className="flex items-center justify-between h-16 px-4 bg-gray-800">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-700 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">AM</span>
-            </div>
+            <img src="/Assetmagnet_logo.png" className="w-8 h-8 object-contain rounded-lg shadow-lg" alt="ASSETMAGNETS Logo" />
             <h1 className="text-white text-lg font-semibold">Admin Panel</h1>
           </div>
           <button

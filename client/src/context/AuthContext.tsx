@@ -64,7 +64,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   /* ---------- LOGIN ---------- */
   const login = async (email: string, password: string) => {
-    setAuthState(prev => ({ ...prev, isLoading: true }));
+    // NOTE: Do NOT set global isLoading here — LoginPage has its own local loading state.
+    // Setting global isLoading causes PublicRoute to unmount LoginPage, losing error messages.
 
     try {
       const { user, token } = await authService.login(email, password);
@@ -79,14 +80,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { user, token };
 
     } catch (error) {
-      setAuthState(prev => ({ ...prev, isLoading: false }));
       throw error;
     }
   };
 
   /* ---------- REGISTER (CORRECT & FINAL) ---------- */
   const register = async (data: RegisterPayload) => {
-    setAuthState(prev => ({ ...prev, isLoading: true }));
+    // NOTE: Do NOT set global isLoading here — RegisterPage has its own local loading state.
 
     try {
       const result = await authService.register(data);
@@ -95,20 +95,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error('Invalid register response');
       }
 
-      // Do NOT set isAuthenticated - user will be redirected to login
-      setAuthState(prev => ({
-        ...prev,
-        isLoading: false
-      }));
-
       return result;
 
     } catch (error) {
-      setAuthState(prev => ({
-        ...prev,
-        isLoading: false,
-        isAuthenticated: false
-      }));
       throw error;
     }
   };

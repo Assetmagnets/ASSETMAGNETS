@@ -248,6 +248,7 @@ export default function ChatWindow() {
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let botReply = '';
+      let fullRawJsonBuffer = '';
 
       if (reader) {
         // Add empty bot message that we'll fill token by token
@@ -274,18 +275,49 @@ export default function ChatWindow() {
                 throw new Error(data.error);
               }
 
-              if (data.done) continue;
+              if (data.done) {
+                if (data.metadata?.needsHumanHandoff) {
+                  console.log("Human handoff requested based on topics:", data.metadata.topics);
+                }
+                continue;
+              }
 
-              if (data.token) {
-                botReply += data.token;
-                setMessages((prev) => {
-                  const updated = [...prev];
-                  updated[updated.length - 1] = {
-                    role: 'assistant',
-                    content: botReply,
-                  };
-                  return updated;
-                });
+              if (data.rawJsonToken) {
+                fullRawJsonBuffer += data.rawJsonToken;
+                
+                let answerStartIdx = fullRawJsonBuffer.indexOf('"answer"');
+                if (answerStartIdx !== -1) {
+                    let colonIdx = fullRawJsonBuffer.indexOf(':', answerStartIdx);
+                    if (colonIdx !== -1) {
+                        let quoteIdx = fullRawJsonBuffer.indexOf('"', colonIdx);
+                        if (quoteIdx !== -1) {
+                            let rawContent = fullRawJsonBuffer.substring(quoteIdx + 1);
+                            let endQuoteIdx = -1;
+                            for (let i = 0; i < rawContent.length; i++) {
+                                if (rawContent[i] === '"' && (i === 0 || rawContent[i-1] !== '\\')) {
+                                    endQuoteIdx = i;
+                                    break;
+                                }
+                            }
+                            if (endQuoteIdx !== -1) {
+                                rawContent = rawContent.substring(0, endQuoteIdx);
+                            } else if (rawContent.endsWith('\\')) {
+                                rawContent = rawContent.slice(0, -1);
+                            }
+                            
+                            botReply = rawContent.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+                            
+                            setMessages((prev) => {
+                              const updated = [...prev];
+                              updated[updated.length - 1] = {
+                                role: 'assistant',
+                                content: botReply,
+                              };
+                              return updated;
+                            });
+                        }
+                    }
+                }
               }
             } catch (parseErr) {
               if (parseErr instanceof Error && parseErr.message !== 'Unexpected end of JSON input') {

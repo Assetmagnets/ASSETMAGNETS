@@ -67,6 +67,15 @@ function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
   return <>{children}</>;
 }
 
+// --- DASHBOARD INDEX ROUTE ---
+function DashboardIndex() {
+  const { user } = useAuth();
+  if (user?.role === 'APPLICANT') {
+    return <Navigate to="/dashboard/profile" replace />;
+  }
+  return <StudentDashboard />;
+}
+
 // --- PUBLIC ROUTE (FIXED LOGIC) ---
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -91,7 +100,7 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
       case 'STUDENT':
         // 2. FIX: Students go to Dashboard (not /courses)
-        return <Navigate to="/courses" replace />;
+        return <Navigate to="/dashboard" replace />;
 
       default:
         return <Navigate to="/" replace />;
@@ -149,12 +158,8 @@ export default function AppRouter() {
             </ProtectedRoute>
           }
         >
-          {/* Only Students should see the Course Dashboard */}
-          <Route index element={
-            <ProtectedRoute requiredRole={['STUDENT']}>
-              <StudentDashboard />
-            </ProtectedRoute>
-          } />
+          {/* Dashboard Index handles role specific components */}
+          <Route index element={<DashboardIndex />} />
 
           {/* Both can see Profile */}
           <Route path="profile" element={<ProfilePage />} />

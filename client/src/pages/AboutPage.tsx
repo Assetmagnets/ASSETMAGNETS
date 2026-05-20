@@ -53,12 +53,7 @@ export default function AboutPage() {
             </div>
 
             <div className="flex justify-center mb-8 animate-slide-up">
-              <div className="relative">
-                <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center shadow-2xl animate-glow">
-                  <span className="text-white font-bold text-4xl">AM</span>
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 rounded-2xl opacity-20 animate-pulse"></div>
-              </div>
+              <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
             </div>
 
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up animation-delay-200">

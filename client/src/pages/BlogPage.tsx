@@ -102,9 +102,7 @@ export default function BlogPage() {
                     </div>
 
                     <div className="flex justify-center w-full mb-8">
-                        <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center shadow-2xl animate-glow">
-                            <span className="text-white font-bold text-4xl">AM</span>
-                        </div>
+                        <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
                     </div>
 
                     <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">

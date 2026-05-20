@@ -111,9 +111,7 @@ export default function LoginPage() {
           {/* Header */}
           <div className="text-center animate-fade-in">
             <div className="flex justify-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center shadow-2xl animate-glow">
-                <span className="text-white font-bold text-2xl">AM</span>
-              </div>
+              <img src="/Assetmagnet_logo.png" className="w-16 h-16 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
             </div>
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
               Welcome Back

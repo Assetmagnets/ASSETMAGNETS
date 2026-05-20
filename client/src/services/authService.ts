@@ -46,7 +46,8 @@ export const authService = {
       return { user, token };
 
     } catch (error: any) {
-      throw new Error(error.message || 'Login failed');
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed';
+      throw new Error(errorMessage);
     }
   },
 

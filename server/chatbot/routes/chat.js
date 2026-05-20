@@ -1,18 +1,12 @@
 import { Router } from 'express';
 import { getContextForQuery, getChunkCount } from '../services/vectorStore.js';
-import { generateAnswer, generateAnswerStream } from '../services/llm.js';
+import { generateAnswer, generateAnswerStream, chatResponseSchema } from '../services/llm.js';
 import { detectTargetPage } from '../services/queryEnhancer.js';
 import { validateChatInput } from '../middleware/validate.js';
 import { chatRateLimiter, groqLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
-/**
- * Build context for the LLM.
- * Since the knowledge base is small, we send ALL website content as context
- * and let the LLM find the relevant information. This is simpler, more
- * reliable, and works perfectly on Vercel serverless.
- */
 function buildContext(rawMessage) {
     const targetPage = detectTargetPage(rawMessage);
     const { context, sources } = getContextForQuery(targetPage);
@@ -32,8 +26,19 @@ router.post('/chat', chatRateLimiter, validateChatInput, async (req, res, next) 
     try {
         const { cleanMessage, originalMessage, chatHistory } = req;
         const { context, sources } = buildContext(cleanMessage);
-        const reply = await generateAnswer(context, originalMessage || cleanMessage, chatHistory);
-        res.json({ reply, sources });
+        
+        // generateAnswer now returns a Zod-validated JSON object
+        const structuredData = await generateAnswer(context, originalMessage || cleanMessage, chatHistory);
+        
+        res.json({ 
+            reply: structuredData.answer, 
+            sources,
+            metadata: {
+                topics: structuredData.topicsDetected,
+                confidence: structuredData.confidence,
+                needsHumanHandoff: structuredData.needsHumanHandoff
+            }
+        });
     } catch (err) {
         console.error('API Error:', err.message);
         next(err);
@@ -52,14 +57,34 @@ router.post('/chat/stream', chatRateLimiter, validateChatInput, async (req, res,
 
         const stream = await generateAnswerStream(context, originalMessage || cleanMessage, chatHistory);
 
+        let fullJsonString = '';
+
         for await (const chunk of stream) {
             const token = chunk.choices[0]?.delta?.content || '';
             if (token) {
-                res.write(`data: ${JSON.stringify({ token })}\n\n`);
+                fullJsonString += token;
+                // We stream the raw JSON string chunks to the client.
+                // The client will use regex to extract the "answer" field for the typing effect.
+                res.write(`data: ${JSON.stringify({ rawJsonToken: token })}\n\n`);
             }
         }
 
-        res.write(`data: ${JSON.stringify({ done: true, sources })}\n\n`);
+        // At the end of the stream, try to parse and validate the complete JSON
+        let metadata = {};
+        try {
+            const parsed = JSON.parse(fullJsonString);
+            const validated = chatResponseSchema.parse(parsed);
+            metadata = {
+                topics: validated.topicsDetected,
+                confidence: validated.confidence,
+                needsHumanHandoff: validated.needsHumanHandoff
+            };
+        } catch (e) {
+            console.warn('⚠️ Stream finished but resulted in invalid JSON:', e.message);
+            // We still send done: true even if metadata extraction fails
+        }
+
+        res.write(`data: ${JSON.stringify({ done: true, sources, metadata })}\n\n`);
         res.end();
     } catch (err) {
         console.error('Stream Error:', err.message);
@@ -91,7 +116,7 @@ router.get('/chat-health', (req, res) => {
         chunks: getChunkCount(),
         uptime: Math.floor(process.uptime()),
         timestamp: new Date().toISOString(),
-        mode: 'full-context (Vercel-compatible)',
+        mode: 'full-context (Structured JSON)',
         groqApi: {
             used: groqStatus.used,
             limit: groqStatus.limit,

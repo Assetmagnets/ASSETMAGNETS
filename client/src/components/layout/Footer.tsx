@@ -10,9 +10,7 @@ export default function Footer() {
           {/* Company Info */}
           <div className="md:col-span-2 space-y-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
-                <span className="text-white font-bold text-base">AM</span>
-              </div>
+              <img src="/Assetmagnet_logo.png" className="w-10 h-10 object-contain rounded-xl shadow-lg shadow-orange-500/20" alt="ASSETMAGNETS Logo" />
               <span className="text-2xl font-bold tracking-tight text-white">
                 ASSET<span className="text-orange-400">MAGNETS</span>
               </span>

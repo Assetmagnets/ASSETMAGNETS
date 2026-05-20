@@ -34,10 +34,13 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_data');
-      window.location.href = '/login';
+      // Token expired or invalid — redirect to login only if not already there
+      const isLoginPage = window.location.pathname === '/login';
+      if (!isLoginPage) {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user_data');
+        window.location.href = '/login';
+      }
     }
 
     // Handle network errors
@@ -46,8 +49,16 @@ apiClient.interceptors.response.use(
       return Promise.reject(new Error('Network error. Please check your connection.'));
     }
 
-    // Handle API errors - FIXED: accessing the error property correctly
-    const message = error.response?.data?.error || error.response?.data?.message || 'An error occurred';
+    // Handle validation errors (Zod) — extract the first specific field error
+    const resData = error.response?.data;
+    if (resData?.errors && Array.isArray(resData.errors) && resData.errors.length > 0) {
+      const firstError = resData.errors[0];
+      const fieldMessage = firstError.message || 'Validation error';
+      return Promise.reject(new Error(fieldMessage));
+    }
+
+    // Handle API errors — extract readable message
+    const message = resData?.message || resData?.error || 'An error occurred';
     return Promise.reject(new Error(message));
   }
 );

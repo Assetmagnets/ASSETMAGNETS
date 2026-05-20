@@ -37,6 +37,7 @@ interface Course {
   rating: number;
   enrollmentCount: number;
   isPublished: boolean;
+  paymentUrl?: string;
 }
 
 export default function CoursesPage() {
@@ -104,35 +105,119 @@ export default function CoursesPage() {
     setStatus({ loading: true, msg: '', type: '' });
 
     try {
-      // POST request to your backend
       const token = localStorage.getItem('auth_token');
-      const res = await fetch(`${API_BASE_URL}/api/enroll`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          company: formData.company,
-          courseId: targetCourse.id
-        })
+      const price = targetCourse.discountPrice ? targetCourse.discountPrice : targetCourse.price;
+
+      if (price === 0) {
+        // --- FREE COURSE ENROLLMENT ---
+        const res = await fetch(`${API_BASE_URL}/api/enroll`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            company: formData.company,
+            courseId: targetCourse.id
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok && !data.success) throw new Error(data.error || data.message || 'Enrollment failed');
+
+        setStatus({ loading: false, msg: 'Enrollment Successful!', type: 'success' });
+        setTimeout(() => {
+          setIsModalOpen(false);
+          setFormData({ name: '', email: '', phone: '', company: '' });
+        }, 2000);
+        return;
+      }
+
+      // --- PAID COURSE ENROLLMENT (RAZORPAY SDK) ---
+      
+      // 1. Load Razorpay Script dynamically
+      const loadRazorpay = () => new Promise((resolve) => {
+         const script = document.createElement('script');
+         script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+         script.onload = () => resolve(true);
+         script.onerror = () => resolve(false);
+         document.body.appendChild(script);
       });
+      
+      const isLoaded = await loadRazorpay();
+      if (!isLoaded) throw new Error('Razorpay SDK failed to load. Check your connection.');
 
-      const data = await res.json();
+      // 2. Create Order via Backend
+      const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
+         method: 'POST',
+         headers: {
+             'Content-Type': 'application/json',
+             'Authorization': `Bearer ${token}`
+         },
+         body: JSON.stringify({ courseId: targetCourse.id })
+      });
+      
+      const orderData = await orderRes.json();
+      if (!orderData.success) throw new Error(orderData.message || 'Failed to create payment order');
 
-      if (!res.ok) throw new Error(data.error || 'Enrollment failed');
+      // 3. Open Checkout Popup
+      const options = {
+          key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_change_me',
+          amount: orderData.order.amount,
+          currency: orderData.order.currency,
+          name: "ASSETMAGNETS",
+          description: `Enroll in ${targetCourse.title}`,
+          order_id: orderData.order.id,
+          handler: async function (response: any) {
+              try {
+                  setStatus({ loading: true, msg: 'Verifying payment and enrolling...', type: 'info' });
+                  
+                  // 4. Verify Payment and Enroll
+                  const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
+                      method: 'POST',
+                      headers: {
+                          'Content-Type': 'application/json',
+                          'Authorization': `Bearer ${token}`
+                      },
+                      body: JSON.stringify({
+                          razorpay_order_id: response.razorpay_order_id,
+                          razorpay_payment_id: response.razorpay_payment_id,
+                          razorpay_signature: response.razorpay_signature,
+                          courseId: targetCourse.id
+                      })
+                  });
+                  
+                  const verifyData = await verifyRes.json();
+                  if (verifyData.success) {
+                      setStatus({ loading: false, msg: 'Payment Successful! You are automatically enrolled.', type: 'success' });
+                      setTimeout(() => { setIsModalOpen(false); }, 3000);
+                  } else {
+                      setStatus({ loading: false, msg: verifyData.message || 'Payment Verification Failed', type: 'error' });
+                  }
+              } catch (verifyErr: any) {
+                  setStatus({ loading: false, msg: verifyErr.message || 'Verification Error', type: 'error' });
+              }
+          },
+          prefill: {
+              name: formData.name,
+              email: formData.email,
+              contact: formData.phone
+          },
+          theme: {
+              color: "#ea580c"
+          }
+      };
 
-      // Success
-      setStatus({ loading: false, msg: 'Enrollment Successful!', type: 'success' });
-
-      // Close modal automatically after 2 seconds
-      setTimeout(() => {
-        setIsModalOpen(false);
-        setFormData({ name: '', email: '', phone: '', company: '' }); // Reset form
-      }, 2000);
+      const rzp1 = new (window as any).Razorpay(options);
+      rzp1.on('payment.failed', function (response: any) {
+          setStatus({ loading: false, msg: response.error.description || 'Payment Failed', type: 'error' });
+      });
+      rzp1.open();
+      
+      setStatus({ loading: false, msg: 'Please complete the payment in the popup...', type: 'info' });
 
     } catch (error: any) {
       setStatus({ loading: false, msg: error.message, type: 'error' });
@@ -234,9 +319,7 @@ export default function CoursesPage() {
           </div>
 
           <div className="flex justify-center w-full mb-8">
-            <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center shadow-2xl animate-glow">
-              <span className="text-white font-bold text-4xl">AM</span>
-            </div>
+            <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
           </div>
 
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
@@ -473,7 +556,11 @@ export default function CoursesPage() {
                   disabled={status.loading}
                   className="w-full bg-gradient-to-r from-orange-600 to-orange-800 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transform active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {status.loading ? 'Processing...' : 'Confirm Enrollment'}
+                  {status.loading ? 'Processing...' : (
+                    targetCourse && (targetCourse.discountPrice || targetCourse.price) 
+                      ? `Pay ₹${targetCourse.discountPrice || targetCourse.price} & Enroll` 
+                      : 'Enroll for Free'
+                  )}
                 </button>
               </form>
             </div>

@@ -20,6 +20,7 @@ import courseRoutes from './routes/courseRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 
 // Chatbot imports
 import chatRoutes from './chatbot/routes/chat.js';
@@ -39,9 +40,10 @@ app.use(helmet({
         directives: {
             defaultSrc: ["'self'"],
             styleSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline needed for some styled-components/dynamic styles
-            scriptSrc: ["'self'"],
+            scriptSrc: ["'self'", "https://checkout.razorpay.com"],
             imgSrc: ["'self'", "data:", "https:", "blob:"],
-            connectSrc: ["'self'", "https://assetmagnets.com", "https://www.assetmagnets.com", "http://localhost:5173", "http://localhost:5000"],
+            connectSrc: ["'self'", "https://assetmagnets.com", "https://www.assetmagnets.com", "http://localhost:5173", "http://localhost:5000", "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
+            frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
         },
     },
 }));
@@ -56,19 +58,21 @@ app.use(cors({
         // Allow requests with no origin (like mobile apps or curl requests)
         if (!origin) return callback(null, true);
 
-        // Allow localhost & keys in allowedOrigins
+        // Allow localhost & keys in allowedOrigins (strict equality)
         if (allowedOrigins.indexOf(origin) !== -1) {
             return callback(null, true);
         }
 
-        // Allow Vercel preview deployments (e.g., https://assetmagnets-git-main-user.vercel.app)
-        if (origin.endsWith('.vercel.app')) {
-            return callback(null, true);
-        }
-
-        // Allow custom domain and subdomains
-        if (origin.endsWith('assetmagnets.com')) {
-            return callback(null, true);
+        // 🛡️ SECURITY FIX: Strict subdomain matching to prevent domain spoofing
+        // Only allow exact subdomains of assetmagnets.com (e.g. app.assetmagnets.com)
+        // Previously used endsWith('assetmagnets.com') which allowed malicious-assetmagnets.com
+        try {
+            const url = new URL(origin);
+            if (url.hostname === 'assetmagnets.com' || url.hostname.endsWith('.assetmagnets.com')) {
+                return callback(null, true);
+            }
+        } catch (e) {
+            // Invalid origin URL, reject
         }
 
         var msg = 'The CORS policy for this site does not allow access from the specified Origin.';
@@ -100,6 +104,8 @@ app.use('/api/', apiLimiter); // Apply global limit
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+app.use('/api/payments', paymentRoutes);
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -120,7 +126,9 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (allowedTypes.includes(file.mimetype)) {
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedTypes.includes(file.mimetype) && allowedExtensions.includes(ext)) {
         cb(null, true);
     } else {
         cb(new Error('Only image files are allowed!'), false);
@@ -148,7 +156,9 @@ const documentFilter = (req, file, cb) => {
         'application/msword',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ];
-    if (allowedTypes.includes(file.mimetype)) {
+    const allowedExtensions = ['.pdf', '.doc', '.docx'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedTypes.includes(file.mimetype) && allowedExtensions.includes(ext)) {
         cb(null, true);
     } else {
         cb(new Error('Only PDF and Word documents are allowed!'), false);
@@ -174,16 +184,37 @@ const apiResponse = (res, success, message, data = null, status = 200) => {
         console.log(`🧹 [CACHE CLEAR] Mutation detected via ${res.req.method} ${res.req.originalUrl}`);
         cacheStore.clear();
     }
-    return res.status(status).json({ success, message, data });
+    
+    // Prevent data leakage on 500 Server Errors in Production
+    const isProduction = process.env.NODE_ENV === 'production';
+    let responseData = data;
+    if (!success && status === 500 && isProduction) {
+        responseData = null; // Hide raw database/stack errors from the client
+    }
+    
+    return res.status(status).json({ success, message, data: responseData });
 };
 
-// Global Caching Middleware for Public GET routes
+// 🛡️ SECURITY FIX: Whitelist-only Caching Middleware for Public GET routes
+// Previously used an exclude-list which leaked authenticated data to public cache.
+// Now only explicitly safe, public routes are cached.
+const CACHEABLE_ROUTES = [
+    '/api/services',
+    '/api/courses',
+    '/api/blogs',
+    '/api/faqs',
+    '/api/global-offices',
+    '/api/contact-info',
+    '/api/products',
+    '/api/testimonials'
+];
+
 app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
 
-    // Bypass cache for admin, auth, and user-specific dynamic routes
-    const excludePatterns = ['/admin', '/auth', '/my-courses', '/enrollments', '/user', '/sitemap.xml', '/test'];
-    if (excludePatterns.some(pattern => req.path.includes(pattern))) {
+    // Only cache routes that are explicitly whitelisted as public
+    const isCacheable = CACHEABLE_ROUTES.some(route => req.path === route || req.path.startsWith(route + '/'));
+    if (!isCacheable) {
         return next();
     }
 
@@ -197,7 +228,7 @@ app.use((req, res, next) => {
         return res.status(200).json(cachedItem.data);
     }
 
-    // Cache Miss! Fetch from Database and intercept the json response format to save it
+    // Cache Miss! Fetch from Database and intercept the json response to save it
     console.log(`🐌 [CACHE MISS] Querying Database for:  ${key}`);
     const originalJson = res.json;
     res.json = function (data) {
@@ -308,7 +339,7 @@ app.post('/api/auth/register', authLimiter, validate(registerSchema), async (req
         apiResponse(res, true, 'Registration successful', { user, token }, 201);
     } catch (error) {
         console.error('Registration error:', error);
-        apiResponse(res, false, 'Internal server error', error.message, 500);
+        apiResponse(res, false, 'Internal server error', null, 500);
     }
 });
 
@@ -363,6 +394,35 @@ app.get('/api/auth/me', authenticateUser, async (req, res) => {
         apiResponse(res, false, 'Internal server error', null, 500);
     }
 });
+
+app.put('/api/auth/profile', authenticateUser, uploadMemory.single('avatar'), async (req, res) => {
+    try {
+        const { name, phone, company } = req.body;
+        let avatar = req.body.avatar;
+
+        if (req.file) {
+            const b64 = req.file.buffer.toString('base64');
+            avatar = `data:${req.file.mimetype};base64,${b64}`;
+        }
+
+        const updatedUser = await prisma.user.update({
+            where: { id: req.user.userId },
+            data: {
+                name: name || undefined,
+                phone: phone || undefined,
+                company: company || undefined,
+                ...(avatar && { avatar })
+            }
+        });
+
+        const { passwordHash, ...userWithoutPassword } = updatedUser;
+        apiResponse(res, true, 'Profile updated successfully', userWithoutPassword);
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        apiResponse(res, false, 'Failed to update profile', null, 500);
+    }
+});
+
 
 /* ==========================
    ADMIN ROUTES
@@ -621,7 +681,7 @@ app.get('/api/services/:id', async (req, res) => {
     }
 });
 
-app.post('/api/services', async (req, res) => {
+app.post('/api/services', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const dbData = convertRequestToDatabase(req.body);
         const service = await prisma.service.create({
@@ -634,7 +694,7 @@ app.post('/api/services', async (req, res) => {
     }
 });
 
-app.put('/api/services/:id', async (req, res) => {
+app.put('/api/services/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const dbData = convertRequestToDatabase(req.body);
         const service = await prisma.service.update({
@@ -648,7 +708,7 @@ app.put('/api/services/:id', async (req, res) => {
     }
 });
 
-app.delete('/api/services/:id', async (req, res) => {
+app.delete('/api/services/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.service.delete({
             where: { id: req.params.id }
@@ -673,7 +733,7 @@ app.get('/api/contact-messages', authenticateUser, authorizeRole('ADMIN'), async
     }
 });
 
-app.get('/api/contact-messages/:id', async (req, res) => {
+app.get('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const message = await prisma.contactMessage.findUnique({
             where: { id: req.params.id }
@@ -702,7 +762,7 @@ app.post('/api/contact-messages', validate(contactMessageSchema), async (req, re
     }
 });
 
-app.put('/api/contact-messages/:id', async (req, res) => {
+app.put('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const message = await prisma.contactMessage.update({
             where: { id: req.params.id },
@@ -715,7 +775,7 @@ app.put('/api/contact-messages/:id', async (req, res) => {
     }
 });
 
-app.delete('/api/contact-messages/:id', async (req, res) => {
+app.delete('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.contactMessage.delete({
             where: { id: req.params.id }
@@ -757,7 +817,7 @@ app.get('/api/contact-info/:id', async (req, res) => {
     }
 });
 
-app.post('/api/contact-info', async (req, res) => {
+app.post('/api/contact-info', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const contactInfo = await prisma.contactInfo.create({
             data: req.body
@@ -769,7 +829,7 @@ app.post('/api/contact-info', async (req, res) => {
     }
 });
 
-app.put('/api/contact-info/:id', async (req, res) => {
+app.put('/api/contact-info/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const contactInfo = await prisma.contactInfo.update({
             where: { id: req.params.id },
@@ -782,7 +842,7 @@ app.put('/api/contact-info/:id', async (req, res) => {
     }
 });
 
-app.delete('/api/contact-info/:id', async (req, res) => {
+app.delete('/api/contact-info/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.contactInfo.delete({
             where: { id: req.params.id }
@@ -824,7 +884,7 @@ app.get('/api/global-offices/:id', async (req, res) => {
     }
 });
 
-app.post('/api/global-offices', async (req, res) => {
+app.post('/api/global-offices', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const office = await prisma.globalOffice.create({
             data: req.body
@@ -836,7 +896,7 @@ app.post('/api/global-offices', async (req, res) => {
     }
 });
 
-app.put('/api/global-offices/:id', async (req, res) => {
+app.put('/api/global-offices/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const office = await prisma.globalOffice.update({
             where: { id: req.params.id },
@@ -849,7 +909,7 @@ app.put('/api/global-offices/:id', async (req, res) => {
     }
 });
 
-app.delete('/api/global-offices/:id', async (req, res) => {
+app.delete('/api/global-offices/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.globalOffice.delete({
             where: { id: req.params.id }
@@ -891,7 +951,7 @@ app.get('/api/faqs/:id', async (req, res) => {
     }
 });
 
-app.post('/api/faqs', async (req, res) => {
+app.post('/api/faqs', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const faq = await prisma.fAQ.create({
             data: req.body
@@ -903,7 +963,7 @@ app.post('/api/faqs', async (req, res) => {
     }
 });
 
-app.put('/api/faqs/:id', async (req, res) => {
+app.put('/api/faqs/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const faq = await prisma.fAQ.update({
             where: { id: req.params.id },
@@ -916,7 +976,7 @@ app.put('/api/faqs/:id', async (req, res) => {
     }
 });
 
-app.delete('/api/faqs/:id', async (req, res) => {
+app.delete('/api/faqs/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.fAQ.delete({
             where: { id: req.params.id }
@@ -979,7 +1039,7 @@ app.get('/api/blogs/:idOrSlug', async (req, res) => {
 });
 
 // CREATE Blog Post (Protected)
-app.post('/api/blogs', authenticateUser, uploadMemory.single('image'), async (req, res) => {
+app.post('/api/blogs', authenticateUser, authorizeRole('ADMIN'), uploadMemory.single('image'), async (req, res) => {
     try {
         console.log('📝 Creating blog post...');
         console.log('📄 Request body:', req.body);
@@ -1033,7 +1093,7 @@ app.post('/api/blogs', authenticateUser, uploadMemory.single('image'), async (re
 });
 
 // UPDATE Blog Post (Protected)
-app.put('/api/blogs/:id', authenticateUser, uploadMemory.single('image'), async (req, res) => {
+app.put('/api/blogs/:id', authenticateUser, authorizeRole('ADMIN'), uploadMemory.single('image'), async (req, res) => {
     try {
         const { id } = req.params;
         const { title, content, excerpt, author, category, readTime, isPublished } = req.body;
@@ -1067,7 +1127,7 @@ app.put('/api/blogs/:id', authenticateUser, uploadMemory.single('image'), async 
 });
 
 // DELETE Blog Post (Protected)
-app.delete('/api/blogs/:id', authenticateUser, async (req, res) => {
+app.delete('/api/blogs/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         const { id } = req.params;
         await prisma.blogPost.delete({
@@ -1172,7 +1232,7 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
         const {
             title, description, shortDescription, price,
             duration, level, category, thumbnail, discountPrice,
-            enrollment_count, rating, review_count
+            enrollment_count, rating, review_count, paymentUrl
         } = req.body;
 
         if (!title || !description || !price || !category) {
@@ -1194,7 +1254,8 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
                 enrollmentCount: enrollment_count ? parseInt(enrollment_count) : 0,
                 rating: rating ? parseFloat(rating) : 0,
                 reviewCount: review_count ? parseInt(review_count) : 0,
-                isPublished: true
+                isPublished: true,
+                paymentUrl: paymentUrl || null
             }
         });
         apiResponse(res, true, 'Course created successfully', course, 201);
@@ -1209,7 +1270,7 @@ app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req
         const { id } = req.params;
         const {
             title, description, price, duration, level, category, is_published,
-            discount_price, enrollment_count, rating, review_count
+            discount_price, enrollment_count, rating, review_count, paymentUrl
         } = req.body;
 
         const course = await prisma.course.update({
@@ -1225,7 +1286,8 @@ app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req
                 discountPrice: discount_price ? parseFloat(discount_price) : null,
                 enrollmentCount: enrollment_count !== undefined ? parseInt(enrollment_count) : undefined,
                 rating: rating !== undefined ? parseFloat(rating) : undefined,
-                reviewCount: review_count !== undefined ? parseInt(review_count) : undefined
+                reviewCount: review_count !== undefined ? parseInt(review_count) : undefined,
+                paymentUrl: paymentUrl !== undefined ? paymentUrl : undefined
             }
         });
 
