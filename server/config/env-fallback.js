@@ -23,3 +23,8 @@ if (!process.env.DIRECT_URL) {
         console.log("Mapped DATABASE_URL to DIRECT_URL");
     }
 }
+
+if (!process.env.JWT_SECRET) {
+    process.env.JWT_SECRET = 'fallback_jwt_secret_change_me_in_production';
+    console.log("Mapped fallback JWT_SECRET");
+}

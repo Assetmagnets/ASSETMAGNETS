@@ -257,6 +257,7 @@ app.get('/api/db-test', async (req, res) => {
             envStatus: {
                 DATABASE_URL_SET: !!process.env.DATABASE_URL,
                 DIRECT_URL_SET: !!process.env.DIRECT_URL,
+                JWT_SECRET_SET: !!process.env.JWT_SECRET,
                 POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
                 POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
                 POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
@@ -272,6 +273,7 @@ app.get('/api/db-test', async (req, res) => {
             envStatus: {
                 DATABASE_URL_SET: !!process.env.DATABASE_URL,
                 DIRECT_URL_SET: !!process.env.DIRECT_URL,
+                JWT_SECRET_SET: !!process.env.JWT_SECRET,
                 POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
                 POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
                 POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
@@ -374,7 +376,7 @@ app.post('/api/auth/register', authLimiter, validate(registerSchema), async (req
         apiResponse(res, true, 'Registration successful', { user, token }, 201);
     } catch (error) {
         console.error('Registration error:', error);
-        apiResponse(res, false, 'Internal server error', null, 500);
+        apiResponse(res, false, 'Internal server error: ' + error.message, null, 500);
     }
 });
 
@@ -403,7 +405,7 @@ app.post('/api/auth/login', authLimiter, validate(loginSchema), async (req, res)
 
     } catch (error) {
         console.error('Login error:', error);
-        apiResponse(res, false, 'Internal server error', null, 500);
+        apiResponse(res, false, 'Internal server error: ' + error.message, null, 500);
     }
 
 });
