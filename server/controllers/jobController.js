@@ -7,7 +7,8 @@ const getJobs = async (req, res) => {
                 _count: {
                     select: { applications: true }
                 }
-            }
+            },
+            orderBy: { createdAt: 'desc' }
         });
 
         // Format response to include application count and salary fields
@@ -40,12 +41,27 @@ const getJob = async (req, res) => {
 
 const createJob = async (req, res) => {
     try {
-        const { title, description, department, location, type } = req.body;
+        const { title, description, requirements, responsibilities, location, type, salaryMin, salaryMax, category, department, experience, deadline, isActive } = req.body;
         const job = await prisma.job.create({
-            data: { title, description, department, location, type }
+            data: {
+                title,
+                description,
+                requirements: requirements || [],
+                responsibilities: responsibilities || [],
+                location,
+                type,
+                salaryMin: salaryMin || null,
+                salaryMax: salaryMax || null,
+                category,
+                department,
+                experience,
+                deadline: deadline ? new Date(deadline) : null,
+                isActive: isActive ?? true
+            }
         });
         res.status(201).json(job);
     } catch (error) {
+        console.error('Error creating job:', error);
         res.status(500).json({ message: 'Error creating job' });
     }
 };
@@ -84,13 +100,28 @@ const applyJob = async (req, res) => {
 
 const updateJob = async (req, res) => {
     try {
-        const { title, description, department, location, type, experience, salaryMin, salaryMax } = req.body;
+        const { title, description, requirements, responsibilities, location, type, salaryMin, salaryMax, category, department, experience, deadline, isActive } = req.body;
         const job = await prisma.job.update({
             where: { id: req.params.id },
-            data: { title, description, department, location, type, experience, salaryMin, salaryMax }
+            data: {
+                title,
+                description,
+                requirements: requirements || [],
+                responsibilities: responsibilities || [],
+                location,
+                type,
+                salaryMin: salaryMin || null,
+                salaryMax: salaryMax || null,
+                category,
+                department,
+                experience,
+                deadline: deadline ? new Date(deadline) : null,
+                isActive: isActive ?? true
+            }
         });
         res.json(job);
     } catch (error) {
+        console.error('Error updating job:', error);
         res.status(500).json({ message: 'Error updating job' });
     }
 };

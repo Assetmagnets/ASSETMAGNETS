@@ -180,20 +180,25 @@ const cacheStore = new Map();
 
 // Helper: Standardize API Response & auto-invalidate cache on data changes
 const apiResponse = (res, success, message, data = null, status = 200) => {
-    // If successful mutation, clear the public API cache so new data shows immediately
-    if (success && res.req && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(res.req.method)) {
-        console.log(`🧹 [CACHE CLEAR] Mutation detected via ${res.req.method} ${res.req.originalUrl}`);
-        cacheStore.clear();
+    try {
+        // If successful mutation, clear the public API cache so new data shows immediately
+        if (success && res.req && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(res.req.method)) {
+            console.log(`🧹 [CACHE CLEAR] Mutation detected via ${res.req.method} ${res.req.originalUrl}`);
+            cacheStore.clear();
+        }
+        
+        // Prevent data leakage on 500 Server Errors in Production
+        const isProduction = process.env.NODE_ENV === 'production';
+        let responseData = data;
+        if (!success && status === 500 && isProduction) {
+            responseData = null; // Hide raw database/stack errors from the client
+        }
+        
+        return res.status(status).json({ success, message, data: responseData });
+    } catch (err) {
+        console.error('CRITICAL: Error in apiResponse utility:', err);
+        return res.status(status).json({ success, message, data: null });
     }
-    
-    // Prevent data leakage on 500 Server Errors in Production
-    const isProduction = process.env.NODE_ENV === 'production';
-    let responseData = data;
-    if (!success && status === 500 && isProduction) {
-        responseData = null; // Hide raw database/stack errors from the client
-    }
-    
-    return res.status(status).json({ success, message, data: responseData });
 };
 
 // 🛡️ SECURITY FIX: Whitelist-only Caching Middleware for Public GET routes
@@ -355,7 +360,10 @@ app.post('/api/auth/register', authLimiter, validate(registerSchema), async (req
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const userRole = (role || 'STUDENT').toUpperCase();
+        let userRole = (role || 'STUDENT').toUpperCase();
+        if (userRole === 'ADMIN') {
+            return apiResponse(res, false, 'Registration as ADMIN is not permitted', null, 400);
+        }
 
         const user = await prisma.user.create({
             data: {
@@ -376,7 +384,7 @@ app.post('/api/auth/register', authLimiter, validate(registerSchema), async (req
         apiResponse(res, true, 'Registration successful', { user, token }, 201);
     } catch (error) {
         console.error('Registration error:', error);
-        apiResponse(res, false, 'Internal server error: ' + error.message, null, 500);
+        apiResponse(res, false, 'Registration failed: ' + error.message, null, 500);
     }
 });
 
@@ -405,7 +413,7 @@ app.post('/api/auth/login', authLimiter, validate(loginSchema), async (req, res)
 
     } catch (error) {
         console.error('Login error:', error);
-        apiResponse(res, false, 'Internal server error: ' + error.message, null, 500);
+        apiResponse(res, false, 'Login failed: ' + error.message, null, 500);
     }
 
 });
@@ -1500,64 +1508,7 @@ app.post('/api/courses/:id/review', authenticateUser, async (req, res) => {
 });
 
 // Jobs API
-app.get('/api/jobs', async (req, res) => {
-    try {
-        const jobs = await prisma.job.findMany({
-            include: {
-                _count: {
-                    select: { applications: true }
-                }
-            },
-            orderBy: { createdAt: 'desc' }
-        });
-
-        // Format response to include application count
-        const formattedJobs = jobs.map(job => ({
-            ...job,
-            applications: job._count.applications
-        }));
-
-        apiResponse(res, true, 'Jobs fetched successfully', formattedJobs);
-    } catch (error) {
-        console.error('Error fetching jobs:', error);
-        apiResponse(res, false, 'Failed to fetch jobs', error.message, 500);
-    }
-});
-
-app.post('/api/jobs', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
-    try {
-        const {
-            title, description, location, type, category,
-            salaryMin, salaryMax, requirements, responsibilities,
-            department, experience
-        } = req.body;
-
-        if (!title || !description || !location || !category) {
-            return apiResponse(res, false, 'Missing required fields', null, 400);
-        }
-
-        const job = await prisma.job.create({
-            data: {
-                title,
-                description,
-                location,
-                type: type || 'FULL_TIME',
-                category,
-                salaryMin: salaryMin ? parseInt(salaryMin) : null,
-                salaryMax: salaryMax ? parseInt(salaryMax) : null,
-                requirements: requirements || [],
-                responsibilities: responsibilities || [],
-                department: department || 'General',
-                experience: experience || 'Entry Level',
-                isActive: true
-            }
-        });
-        apiResponse(res, true, 'Job created successfully', job, 201);
-    } catch (error) {
-        console.error('Error creating job:', error);
-        apiResponse(res, false, 'Failed to create job', error.message, 500);
-    }
-});
+app.use('/api/jobs', jobRoutes);
 
 // Initialize default data
 app.post('/api/initialize-data', async (req, res) => {

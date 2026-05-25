@@ -7,7 +7,8 @@ import {
   Trash2,
   CheckCircle,
   XCircle,
-  Briefcase
+  Briefcase,
+  Edit2
 } from 'lucide-react';
 import { Card, Button, Modal } from '../../components/ui';
 import { API_BASE_URL } from '../../config';
@@ -44,6 +45,7 @@ export default function AdminJobs() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
 
   const [jobForm, setJobForm] = useState({
     title: '',
@@ -106,8 +108,47 @@ export default function AdminJobs() {
   }, [search, jobs]);
 
   /* =========================
-     Submit Job
+     Submit / Edit Job
   ========================= */
+  const resetForm = () => {
+    setJobForm({
+      title: '',
+      description: '',
+      requirements: '',
+      responsibilities: '',
+      location: '',
+      type: 'FULL_TIME',
+      salaryMin: '',
+      salaryMax: '',
+      category: '',
+      department: '',
+      experience: '',
+      deadline: '',
+      isActive: true
+    });
+    setEditingJobId(null);
+  };
+
+  const handleEditClick = (job: Job) => {
+    setEditingJobId(job.id);
+    setJobForm({
+      title: job.title,
+      description: job.description,
+      requirements: job.requirements?.join(', ') || '',
+      responsibilities: job.responsibilities?.join(', ') || '',
+      location: job.location,
+      type: job.type || 'FULL_TIME',
+      salaryMin: job.salaryMin ? job.salaryMin.toString() : '',
+      salaryMax: job.salaryMax ? job.salaryMax.toString() : '',
+      category: job.category || '',
+      department: job.department || '',
+      experience: job.experience || '',
+      deadline: job.deadline ? new Date(job.deadline).toISOString().split('T')[0] : '',
+      isActive: job.isActive
+    });
+    setShowModal(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = localStorage.getItem('auth_token');
@@ -134,33 +175,44 @@ export default function AdminJobs() {
       isActive: jobForm.isActive
     };
 
-    await fetch(`${API_BASE_URL}/api/jobs`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(payload)
-    });
+    const url = editingJobId 
+      ? `${API_BASE_URL}/api/jobs/${editingJobId}`
+      : `${API_BASE_URL}/api/jobs`;
 
-    setShowModal(false);
-    setJobForm({
-      title: '',
-      description: '',
-      requirements: '',
-      responsibilities: '',
-      location: '',
-      type: 'FULL_TIME',
-      salaryMin: '',
-      salaryMax: '',
-      category: '',
-      department: '',
-      experience: '',
-      deadline: '',
-      isActive: true
-    });
+    try {
+      const res = await fetch(url, {
+        method: editingJobId ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
 
-    fetchJobs();
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        alert(`Failed to save job: ${errorData?.message || res.statusText}`);
+        return;
+      }
+
+      const savedJob = await res.json();
+      
+      // Real-time optimistic update
+      if (editingJobId) {
+        setJobs(prev => prev.map(j => j.id === editingJobId ? { ...j, ...savedJob } : j));
+      } else {
+        setJobs(prev => [savedJob, ...prev]);
+      }
+
+      setShowModal(false);
+      resetForm();
+      
+      // Still fetch jobs in background to ensure complete consistency
+      fetchJobs();
+    } catch (err) {
+      console.error('Error saving job:', err);
+      alert('A network error occurred while saving the job.');
+    }
   };
 
   /* =========================
@@ -211,7 +263,10 @@ export default function AdminJobs() {
         </div>
         <Button
           className="bg-gradient-to-r from-orange-600 to-orange-800 text-white"
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            resetForm();
+            setShowModal(true);
+          }}
         >
           <Plus className="w-4 h-4 mr-2" /> Post Job
         </Button>
@@ -283,7 +338,15 @@ export default function AdminJobs() {
                 </div>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-end">
+              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-blue-600 hover:text-blue-700 border-blue-200 hover:border-blue-300 dark:border-blue-900/30 dark:hover:bg-blue-900/10"
+                  onClick={() => handleEditClick(job)}
+                >
+                  <Edit2 className="w-4 h-4 mr-2" /> Edit
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -301,8 +364,11 @@ export default function AdminJobs() {
       {/* Modal */}
       <Modal
         isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        title="Post New Job"
+        onClose={() => {
+          setShowModal(false);
+          resetForm();
+        }}
+        title={editingJobId ? "Edit Job" : "Post New Job"}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -454,11 +520,14 @@ export default function AdminJobs() {
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700 mt-4">
-            <Button variant="outline" type="button" onClick={() => setShowModal(false)}>
+            <Button variant="outline" type="button" onClick={() => {
+              setShowModal(false);
+              resetForm();
+            }}>
               Cancel
             </Button>
             <Button type="submit" className="bg-gradient-to-r from-orange-600 to-orange-800 text-white">
-              Post Job
+              {editingJobId ? "Update Job" : "Post Job"}
             </Button>
           </div>
         </form>
