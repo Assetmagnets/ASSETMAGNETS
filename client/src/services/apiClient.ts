@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../config';
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',  // Works with Vite proxy in dev and explicit URL in production
+  baseURL: '/api',  // Works with Vite proxy in dev and Vercel rewrites in production
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
