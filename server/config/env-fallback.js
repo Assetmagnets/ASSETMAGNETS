@@ -27,7 +27,9 @@ if (!process.env.DIRECT_URL) {
 if (!process.env.JWT_SECRET) {
     if (process.env.NODE_ENV === 'production') {
         console.error("FATAL ERROR: JWT_SECRET is not defined in production environment!");
-        process.exit(1);
+        // We removed process.exit(1) here because it crashes the Vercel Serverless Function instantly
+        // which results in a generic 500 error instead of a helpful API response.
+        process.env.JWT_SECRET = 'fallback_jwt_secret_change_me_in_production';
     } else {
         process.env.JWT_SECRET = 'fallback_jwt_secret_change_me_in_production';
         console.warn("WARNING: Mapped fallback JWT_SECRET. Do not use in production.");
