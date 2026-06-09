@@ -1734,7 +1734,7 @@ app.get('/api/health', (req, res) => {
     res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
-        chatbot: { chunks: require ? 'loaded' : 'n/a' }
+        chatbot: { status: 'active' }
     });
 });
 

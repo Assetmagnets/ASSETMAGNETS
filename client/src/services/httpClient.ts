@@ -1,8 +1,7 @@
 // HTTP client for API requests
 import type { CreateServiceRequest, ServiceResponse } from '../api/services';
 
-// Allow dynamic backend URL injection via Vite environment variables
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = '/api';
 
 class HttpClient {
   private async request<T>(

@@ -18,6 +18,15 @@ try {
     process.exit(1);
 }
 
+// 0.5 Push schema changes to production database
+console.log('📦 Pushing Prisma schema to database...');
+try {
+    execSync('npx prisma db push --schema=./server/prisma/schema.prisma --skip-generate --accept-data-loss', { stdio: 'inherit' });
+    console.log('✅ Database schema synced!');
+} catch (error) {
+    console.warn('⚠️ Prisma db push skipped or failed (may not have DATABASE_URL at build time):', error.message);
+}
+
 // 1. Build Client
 console.log('📦 Building Client...');
 try {
