@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Settings,
   Save,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Card, Button } from '../../components/ui';
 import ExportSettingsComponent from '../../components/admin/ExportSettings';
+import { databaseService } from '../../services/httpClient';
 
 export default function AdminSettings() {
   const [settings, setSettings] = useState({
@@ -54,13 +55,37 @@ export default function AdminSettings() {
   const [activeTab, setActiveTab] = useState('general');
   const [isSaving, setIsSaving] = useState(false);
 
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchSettings = async () => {
+    setIsLoading(true);
+    try {
+      const data = await databaseService.getSystemSettings();
+      if (data && Object.keys(data).length > 0) {
+        setSettings(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch system settings:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
   const handleSave = async () => {
     setIsSaving(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      await databaseService.updateSystemSettings(settings);
       alert('Settings saved successfully!');
-    }, 1000);
+    } catch (error) {
+      console.error('Failed to save settings:', error);
+      alert('Failed to save settings. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const tabs = [
@@ -84,9 +109,9 @@ export default function AdminSettings() {
           </p>
         </div>
         <div className="mt-4 sm:mt-0 flex space-x-3">
-          <Button variant="outline" size="sm">
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Reset
+          <Button variant="outline" size="sm" onClick={fetchSettings}>
+            <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
           </Button>
           <Button
             size="sm"

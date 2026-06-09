@@ -81,12 +81,44 @@ interface FAQ {
   updatedAt: string;
 }
 
-class DatabaseService {
+interface IDatabaseService {
+  getNotifications(): Promise<any[]>;
+  markNotificationRead(id: string): Promise<any>;
+  markAllNotificationsRead(): Promise<any>;
+  getAnalytics(): Promise<any>;
+}
+
+class DatabaseService implements IDatabaseService {
   private readonly SERVICES_KEY = 'assetmagnets_services';
   private readonly CONTACT_MESSAGES_KEY = 'assetmagnets_contact_messages';
   private readonly CONTACT_INFO_KEY = 'assetmagnets_contact_info';
   private readonly GLOBAL_OFFICES_KEY = 'assetmagnets_global_offices';
   private readonly FAQ_KEY = 'assetmagnets_faq';
+
+  // ----------------------------------------
+  // Notifications
+  // ----------------------------------------
+
+  async getNotifications(): Promise<any[]> {
+    return [
+      { id: '1', message: 'New user registration', time: '2 min ago', unread: true },
+      { id: '2', message: 'Course completion alert', time: '5 min ago', unread: true },
+      { id: '3', message: 'System backup completed', time: '1 hour ago', unread: false },
+    ];
+  }
+
+  async markNotificationRead(id: string): Promise<any> {
+    return { success: true };
+  }
+
+  async markAllNotificationsRead(): Promise<any> {
+    return { success: true };
+  }
+
+  // Analytics
+  async getAnalytics(): Promise<any> {
+    return null; // Mock implementation if needed, though httpClient is usually used directly in production mode.
+  }
 
   // Services CRUD Operations
   async getServices(): Promise<Service[]> {

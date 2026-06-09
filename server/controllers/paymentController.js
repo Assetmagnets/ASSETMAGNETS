@@ -24,7 +24,8 @@ export const createOrder = async (req, res) => {
         const options = {
             amount: price * 100, // amount in smallest currency unit (paise)
             currency: "INR",
-            receipt: `rcpt_${courseId.substring(0,8)}_${Date.now()}`
+            receipt: `rcpt_${courseId.substring(0,8)}_${Date.now()}`,
+            notes: { courseId }
         };
 
         const order = await razorpay.orders.create(options);
@@ -53,7 +54,18 @@ export const verifyPayment = async (req, res) => {
             .digest("hex");
 
         if (razorpay_signature === expectedSign) {
-            // Payment is verified
+            // Payment signature is valid, now verify it belongs to the correct course
+            const razorpay = new Razorpay({
+                key_id: process.env.RAZORPAY_KEY_ID || 'dummy_key_change_me',
+                key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummy_secret_change_me'
+            });
+
+            const order = await razorpay.orders.fetch(razorpay_order_id);
+            if (!order || !order.notes || order.notes.courseId !== courseId) {
+                return res.status(400).json({ message: 'Payment order does not match the requested course.' });
+            }
+
+            // Payment is fully verified
             const existing = await prisma.courseEnrollment.findUnique({
                 where: { courseId_studentId: { courseId, studentId } }
             });

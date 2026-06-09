@@ -22,11 +22,16 @@ import jobRoutes from './routes/jobRoutes.js';
 import testimonialRoutes from './routes/testimonialRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
+import settingsRoutes from './routes/settingsRoutes.js';
 
 // Chatbot imports
 import chatRoutes from './chatbot/routes/chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
+import { sendWelcomeEmail, sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail } from './services/emailService.js';
+import { createAdminNotification } from './controllers/notificationController.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -66,10 +71,9 @@ app.use(cors({
 
         // 🛡️ SECURITY FIX: Strict subdomain matching to prevent domain spoofing
         // Only allow exact subdomains of assetmagnets.com (e.g. app.assetmagnets.com)
-        // Previously used endsWith('assetmagnets.com') which allowed malicious-assetmagnets.com
         try {
             const url = new URL(origin);
-            if (url.hostname === 'assetmagnets.com' || url.hostname.endsWith('.assetmagnets.com') || url.hostname.endsWith('.vercel.app')) {
+            if (url.hostname === 'assetmagnets.com' || url.hostname.endsWith('.assetmagnets.com')) {
                 return callback(null, true);
             }
         } catch (e) {
@@ -100,12 +104,28 @@ const apiLimiter = rateLimit({
     message: { success: false, message: 'Too many requests, please try again later' }
 });
 
+const contactLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour
+    max: 5, // Limit each IP to 5 contact messages per hour
+    message: { success: false, message: 'Too many contact messages sent, please try again later' }
+});
+
+const jobApplicationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour
+    max: 5, // Limit each IP to 5 applications per hour
+    message: { success: false, message: 'Too many job applications submitted, please try again later' }
+});
+
 app.use('/api/', apiLimiter); // Apply global limit
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+app.use('/api/auth', authRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/settings', settingsRoutes);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -251,7 +271,7 @@ app.get('/api/test', (req, res) => {
     res.json({ message: 'API is working' });
 });
 
-app.get('/api/db-test', async (req, res) => {
+app.get('/api/db-test', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         await prisma.$connect();
         const coursesCount = await prisma.course.count();
@@ -345,128 +365,7 @@ app.get('/api/sitemap.xml', async (req, res) => {
 /* ==========================
    AUTH ROUTES
    ========================== */
-
-app.post('/api/auth/register', authLimiter, validate(registerSchema), async (req, res) => {
-    try {
-        const { name, email, password, role } = req.body;
-
-        if (!name || !email || !password) {
-            return apiResponse(res, false, 'Name, email, and password are required', null, 400);
-        }
-
-        const existingUser = await prisma.user.findUnique({ where: { email } });
-        if (existingUser) {
-            return apiResponse(res, false, 'User already exists', null, 400);
-        }
-
-        const passwordHash = await bcrypt.hash(password, 10);
-        let userRole = (role || 'STUDENT').toUpperCase();
-        if (userRole === 'ADMIN') {
-            return apiResponse(res, false, 'Registration as ADMIN is not permitted', null, 400);
-        }
-
-        const user = await prisma.user.create({
-            data: {
-                name,
-                email,
-                passwordHash,
-                role: userRole,
-            },
-            select: { id: true, name: true, email: true, role: true, createdAt: true }
-        });
-
-        const token = jwt.sign(
-            { userId: user.id, role: user.role },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
-        apiResponse(res, true, 'Registration successful', { user, token }, 201);
-    } catch (error) {
-        console.error('Registration error:', error);
-        apiResponse(res, false, 'Registration failed: ' + error.message, null, 500);
-    }
-});
-
-app.post('/api/auth/login', authLimiter, validate(loginSchema), async (req, res) => {
-    try {
-        const { email, password } = req.body;
-
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) {
-            return apiResponse(res, false, 'Invalid credentials', null, 400);
-        }
-
-        const isValidPassword = await bcrypt.compare(password, user.passwordHash);
-        if (!isValidPassword) {
-            return apiResponse(res, false, 'Invalid credentials', null, 400);
-        }
-
-        const token = jwt.sign(
-            { userId: user.id, email: user.email, role: user.role, isApproved: user.isApproved },
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
-        const { passwordHash, ...userWithoutPassword } = user;
-        apiResponse(res, true, 'Login successful', { user: userWithoutPassword, token });
-
-    } catch (error) {
-        console.error('Login error:', error);
-        apiResponse(res, false, 'Login failed: ' + error.message, null, 500);
-    }
-
-});
-
-app.get('/api/auth/me', authenticateUser, async (req, res) => {
-    try {
-        const user = await prisma.user.findUnique({
-            where: { id: req.user.userId },
-            select: {
-                id: true, name: true, email: true, role: true, phone: true,
-                company: true, isApproved: true, avatar: true, createdAt: true, updatedAt: true
-            }
-        });
-
-        if (!user) {
-            return apiResponse(res, false, 'User not found', null, 404);
-        }
-
-        const responseData = { ...user, is_approved: user.isApproved };
-        apiResponse(res, true, 'User details fetched', responseData);
-    } catch (error) {
-        console.error('Get current user error:', error);
-        apiResponse(res, false, 'Internal server error', null, 500);
-    }
-});
-
-app.put('/api/auth/profile', authenticateUser, uploadMemory.single('avatar'), async (req, res) => {
-    try {
-        const { name, phone, company } = req.body;
-        let avatar = req.body.avatar;
-
-        if (req.file) {
-            const b64 = req.file.buffer.toString('base64');
-            avatar = `data:${req.file.mimetype};base64,${b64}`;
-        }
-
-        const updatedUser = await prisma.user.update({
-            where: { id: req.user.userId },
-            data: {
-                name: name || undefined,
-                phone: phone || undefined,
-                company: company || undefined,
-                ...(avatar && { avatar })
-            }
-        });
-
-        const { passwordHash, ...userWithoutPassword } = updatedUser;
-        apiResponse(res, true, 'Profile updated successfully', userWithoutPassword);
-    } catch (error) {
-        console.error('Error updating profile:', error);
-        apiResponse(res, false, 'Failed to update profile', null, 500);
-    }
-});
+// Moved to routes/authRoutes.js and controllers/authController.js for modular architecture.
 
 
 /* ==========================
@@ -524,15 +423,20 @@ app.put('/api/admin/enrollments/:id', authenticateUser, authorizeRole('ADMIN'), 
     try {
         const { progress } = req.body;
 
+        const parsedProgress = parseFloat(progress);
+        if (isNaN(parsedProgress) || parsedProgress < 0 || parsedProgress > 100) {
+            return apiResponse(res, false, 'Invalid progress value. Must be between 0 and 100.', null, 400);
+        }
+
         let completedAt = null;
-        if (progress === 100) {
+        if (parsedProgress === 100) {
             completedAt = new Date();
         }
 
         const enrollment = await prisma.courseEnrollment.update({
             where: { id: req.params.id },
             data: {
-                progress: parseFloat(progress),
+                progress: parsedProgress,
                 completedAt: completedAt
             }
         });
@@ -616,7 +520,7 @@ app.get('/api/admin/recent-activity', authenticateUser, authorizeRole('ADMIN'), 
     }
 });
 
-app.post('/api/job-applications', authenticateUser, uploadDocumentMemory.single('resume'), async (req, res) => {
+app.post('/api/job-applications', jobApplicationLimiter, authenticateUser, uploadDocumentMemory.single('resume'), async (req, res) => {
     try {
         const { jobId, coverLetter } = req.body;
 
@@ -795,11 +699,17 @@ app.get('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), a
     }
 });
 
-app.post('/api/contact-messages', validate(contactMessageSchema), async (req, res) => {
+app.post('/api/contact-messages', contactLimiter, validate(contactMessageSchema), async (req, res) => {
     try {
         const message = await prisma.contactMessage.create({
             data: req.body
         });
+
+        // Send notifications asynchronously
+        sendContactAutoReplyEmail(message.email, message.name).catch(err => console.error("Auto-reply error:", err));
+        sendAdminContactNotificationEmail(message).catch(err => console.error("Admin notification error:", err));
+        createAdminNotification('New Contact Message', `Message from ${message.name}: ${message.subject}`, 'INFO', '/admin/contact').catch(err => console.error("Admin DB notification error:", err));
+
         res.status(201).json(message);
     } catch (error) {
         console.error('Error creating contact message:', error);
@@ -807,11 +717,64 @@ app.post('/api/contact-messages', validate(contactMessageSchema), async (req, re
     }
 });
 
+app.post('/api/contact-messages/:id/reply', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const { replyMessage } = req.body;
+        
+        if (!replyMessage) {
+            return res.status(400).json({ error: 'Reply message is required' });
+        }
+
+        const message = await prisma.contactMessage.findUnique({
+            where: { id: req.params.id }
+        });
+
+        if (!message) {
+            return res.status(404).json({ error: 'Contact message not found' });
+        }
+
+        // Send email asynchronously
+        sendAdminReplyEmail(message.email, message.name, message.message, replyMessage).catch(err => console.error("Admin reply email error:", err));
+
+        // Update database to save the reply
+        const updatedMessage = await prisma.contactMessage.update({
+            where: { id: req.params.id },
+            data: {
+                status: 'REPLIED',
+                replyText: replyMessage,
+                repliedAt: new Date()
+            }
+        });
+
+        res.json(updatedMessage);
+    } catch (error) {
+        console.error('Error sending reply:', error);
+        res.status(500).json({ error: 'Failed to send reply' });
+    }
+});
+
 app.put('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { status, replyText, subject, message: textMessage } = req.body;
+        const updateData = {};
+        
+        // Deeply audit and strictly map only fields that exist in the database model
+        if (status) {
+            updateData.status = status.toUpperCase();
+        }
+        if (replyText !== undefined) {
+            updateData.replyText = replyText;
+        }
+        if (subject !== undefined) {
+            updateData.subject = subject;
+        }
+        if (textMessage !== undefined) {
+            updateData.message = textMessage;
+        }
+
         const message = await prisma.contactMessage.update({
             where: { id: req.params.id },
-            data: req.body
+            data: updateData
         });
         res.json(message);
     } catch (error) {

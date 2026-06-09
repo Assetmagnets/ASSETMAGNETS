@@ -38,55 +38,15 @@ export default function AdminAnalytics() {
   useEffect(() => {
     const fetchAnalytics = async () => {
       setIsLoading(true);
-
-      // Simulate API call
-      setTimeout(() => {
-        const mockData: AnalyticsData = {
-          userGrowth: [
-            { month: 'Jan', users: 1200 },
-            { month: 'Feb', users: 1350 },
-            { month: 'Mar', users: 1500 },
-            { month: 'Apr', users: 1680 },
-            { month: 'May', users: 1850 },
-            { month: 'Jun', users: 2100 },
-            { month: 'Jul', users: 2400 }
-          ],
-          courseEnrollments: [
-            { course: 'Machine Learning', enrollments: 1247 },
-            { course: 'Python Programming', enrollments: 892 },
-            { course: 'Data Science', enrollments: 1156 },
-            { course: 'Web Development', enrollments: 2341 },
-            { course: 'AI Ethics', enrollments: 567 }
-          ],
-          jobApplications: [
-            { job: 'Senior AI Engineer', applications: 45 },
-            { job: 'Product Manager', applications: 67 },
-            { job: 'Data Scientist', applications: 89 },
-            { job: 'Frontend Developer', applications: 123 },
-            { job: 'DevOps Engineer', applications: 12 }
-          ],
-          revenue: [
-            { month: 'Jan', amount: 45000 },
-            { month: 'Feb', amount: 52000 },
-            { month: 'Mar', amount: 48000 },
-            { month: 'Apr', amount: 61000 },
-            { month: 'May', amount: 58000 },
-            { month: 'Jun', amount: 67000 },
-            { month: 'Jul', amount: 73000 }
-          ],
-          topMetrics: {
-            totalUsers: 2400,
-            activeUsers: 1890,
-            totalCourses: 45,
-            totalJobs: 23,
-            totalRevenue: 125000,
-            conversionRate: 12.5
-          }
-        };
-
-        setAnalyticsData(mockData);
+      try {
+        const { databaseService } = await import('../../services/httpClient');
+        const data = await databaseService.getAnalytics();
+        setAnalyticsData(data);
+      } catch (error) {
+        console.error('Failed to fetch analytics:', error);
+      } finally {
         setIsLoading(false);
-      }, 1000);
+      }
     };
 
     fetchAnalytics();

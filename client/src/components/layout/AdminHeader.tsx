@@ -21,24 +21,46 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
   const profileRef = useRef<HTMLDivElement>(null);
 
   // 1. STATE: Notification Data
-  const [notifications, setNotifications] = useState([
-    { id: 1, message: 'New user registration', time: '2 min ago', unread: true },
-    { id: 2, message: 'Course completion alert', time: '5 min ago', unread: true },
-    { id: 3, message: 'System backup completed', time: '1 hour ago', unread: false },
-  ]);
+  const [notifications, setNotifications] = useState<any[]>([]);
 
-  // 2. LOGIC: Calculate unread count
-  const unreadCount = notifications.filter(n => n.unread).length;
+  // 2. LOGIC: Fetch notifications on mount
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const { databaseService } = await import('../../services/httpClient');
+        const data = await databaseService.getNotifications();
+        setNotifications(data);
+      } catch (error) {
+        console.error('Failed to fetch notifications:', error);
+      }
+    };
+    fetchNotifications();
+  }, []);
 
-  // 3. ACTIONS: Mark as read functions
-  const markAsRead = (id: number) => {
-    setNotifications(prev => prev.map(n => 
-      n.id === id ? { ...n, unread: false } : n
-    ));
+  // 3. LOGIC: Calculate unread count
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  // 4. ACTIONS: Mark as read functions
+  const markAsRead = async (id: string) => {
+    try {
+      const { databaseService } = await import('../../services/httpClient');
+      await databaseService.markNotificationRead(id);
+      setNotifications(prev => prev.map(n => 
+        n.id === id ? { ...n, isRead: true } : n
+      ));
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error);
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+  const markAllAsRead = async () => {
+    try {
+      const { databaseService } = await import('../../services/httpClient');
+      await databaseService.markAllNotificationsRead();
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+    } catch (error) {
+      console.error('Failed to mark all notifications as read:', error);
+    }
   };
 
   const handleLogout = () => {
@@ -113,26 +135,38 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
                 </div>
                 
                 <div className="max-h-[300px] overflow-y-auto">
-                  {notifications.map((notification) => (
+                  {notifications.map((notification) => {
+                    const isUnread = !notification.isRead;
+                    // Format relative time (basic fallback if date-fns is not used)
+                    const timeString = notification.createdAt 
+                      ? new Date(notification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+                      : 'Just now';
+
+                    return (
                     <div
                       key={notification.id}
                       onClick={() => markAsRead(notification.id)}
                       className={`p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer ${
-                        notification.unread ? 'bg-orange-50/50 dark:bg-orange-900/10' : ''
+                        isUnread ? 'bg-orange-50/50 dark:bg-orange-900/10' : ''
                       }`}
                     >
                       <div className="flex justify-between items-start">
-                        <p className={`text-sm ${notification.unread ? 'font-semibold text-gray-900 dark:text-white' : 'font-medium text-gray-600 dark:text-gray-300'}`}>
-                            {notification.message}
-                        </p>
-                        {notification.unread && <div className="w-2 h-2 bg-orange-500 rounded-full mt-1.5 flex-shrink-0"></div>}
+                        <div className="flex flex-col">
+                          <p className={`text-sm ${isUnread ? 'font-bold text-gray-900 dark:text-white' : 'font-semibold text-gray-700 dark:text-gray-200'}`}>
+                              {notification.title}
+                          </p>
+                          <p className={`text-xs mt-0.5 ${isUnread ? 'font-medium text-gray-700 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400'}`}>
+                              {notification.message}
+                          </p>
+                        </div>
+                        {isUnread && <div className="w-2 h-2 bg-orange-500 rounded-full mt-1.5 flex-shrink-0"></div>}
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center">
+                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 flex items-center">
                         <span className="w-1.5 h-1.5 bg-gray-300 rounded-full mr-2"></span>
-                        {notification.time}
+                        {timeString}
                       </p>
                     </div>
-                  ))}
+                  )})}
                 </div>
                 
                 <div className="p-3 bg-gray-50 dark:bg-gray-800/50 text-center border-t border-gray-200 dark:border-gray-700">

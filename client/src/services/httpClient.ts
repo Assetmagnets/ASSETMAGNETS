@@ -116,10 +116,35 @@ class HttpClient {
     });
   }
 
+  async replyToContactMessage(id: string, replyMessage: string): Promise<any> {
+    return this.request<any>(`/contact-messages/${id}/reply`, {
+      method: 'POST',
+      body: JSON.stringify({ replyMessage }),
+    });
+  }
+
   async deleteContactMessage(id: string): Promise<void> {
     return this.request<void>(`/contact-messages/${id}`, {
       method: 'DELETE',
     });
+  }
+
+  // Notifications API methods
+  async getNotifications(): Promise<any[]> {
+    return this.request<any[]>('/notifications', { method: 'GET' });
+  }
+
+  async markNotificationRead(id: string): Promise<any> {
+    return this.request<any>(`/notifications/${id}/read`, { method: 'PUT' });
+  }
+
+  async markAllNotificationsRead(): Promise<any> {
+    return this.request<any>('/notifications/read-all', { method: 'PUT' });
+  }
+
+  // Analytics API methods
+  async getAnalytics(): Promise<any> {
+    return this.request<any>('/analytics/dashboard');
   }
 
   // Contact Info API methods
@@ -223,6 +248,18 @@ class HttpClient {
   // Jobs API methods
   async getJobs(): Promise<any[]> {
     return this.request<any[]>('/jobs');
+  }
+
+  // System Settings API methods
+  async getSystemSettings(): Promise<any> {
+    return this.request<any>('/settings');
+  }
+
+  async updateSystemSettings(data: any): Promise<any> {
+    return this.request<any>('/settings', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
   }
 
   // Initialize default data (manual trigger only)
@@ -434,6 +471,10 @@ export class DatabaseServiceHTTP {
     return await httpClient.updateContactMessage(id, data);
   }
 
+  async replyToContactMessage(id: string, replyMessage: string): Promise<any> {
+    return await httpClient.replyToContactMessage(id, replyMessage);
+  }
+
   async deleteContactMessage(id: string): Promise<boolean> {
     try {
       await httpClient.deleteContactMessage(id);
@@ -442,6 +483,24 @@ export class DatabaseServiceHTTP {
       console.error('Error deleting contact message:', error);
       throw new Error('Failed to delete contact message');
     }
+  }
+
+  // Notifications
+  async getNotifications(): Promise<any[]> {
+    return await httpClient.getNotifications();
+  }
+
+  async markNotificationRead(id: string): Promise<any> {
+    return await httpClient.markNotificationRead(id);
+  }
+
+  async markAllNotificationsRead(): Promise<any> {
+    return await httpClient.markAllNotificationsRead();
+  }
+
+  // Analytics
+  async getAnalytics(): Promise<any> {
+    return await httpClient.getAnalytics();
   }
 
   // Contact Info CRUD
@@ -554,6 +613,15 @@ export class DatabaseServiceHTTP {
 
   async initializeDefaultData(): Promise<void> {
     const result = await httpClient.initializeDefaultData(); return;
+  }
+
+  // System Settings wrapper
+  async getSystemSettings(): Promise<any> {
+    return await httpClient.getSystemSettings();
+  }
+
+  async updateSystemSettings(data: any): Promise<any> {
+    return await httpClient.updateSystemSettings(data);
   }
 }
 

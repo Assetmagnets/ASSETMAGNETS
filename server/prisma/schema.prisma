@@ -31,12 +31,15 @@ model Service {
 }
 
 model ContactMessage {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String    @db.VarChar(255)
-  email     String    @db.VarChar(255)
-  subject   String?   @db.VarChar(255)
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String        @db.VarChar(255)
+  email     String        @db.VarChar(255)
+  subject   String?       @db.VarChar(255)
   message   String
-  createdAt DateTime? @default(now()) @db.Timestamp(6)
+  status    ContactStatus @default(NEW)
+  replyText String?       @db.Text
+  repliedAt DateTime?     @db.Timestamp(6)
+  createdAt DateTime?     @default(now()) @db.Timestamp(6)
 
   @@map("contact_messages")
 }
@@ -213,6 +216,7 @@ model JobApplication {
   applicant   User              @relation(fields: [applicantId], references: [id], onDelete: Cascade)
   job         Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
+  @@unique([jobId, applicantId])
   @@map("job_applications")
 }
 
@@ -364,3 +368,10 @@ model CourseReview {
   @@map("course_reviews")
 }
 
+model SystemSetting {
+  id        String   @id @default("global")
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}

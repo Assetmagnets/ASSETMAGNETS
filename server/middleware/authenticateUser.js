@@ -21,6 +21,7 @@ const authenticateUser = (req, res, next) => {
 
         req.user = {
             userId: decoded.userId,
+            name: decoded.name,
             email: decoded.email,
             role: decoded.role?.toUpperCase(),
             isApproved: decoded.isApproved

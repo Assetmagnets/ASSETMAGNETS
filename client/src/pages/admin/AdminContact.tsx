@@ -69,9 +69,9 @@ export default function AdminContact() {
           createdAt: msg.createdAt,
           phone: msg.phone || '',
           updatedAt: msg.updatedAt || msg.createdAt,
-          status: (msg.status && ['new', 'read', 'replied', 'archived'].includes(msg.status)) ? msg.status : 'new',
-          priority: (msg.priority && ['low', 'medium', 'high'].includes(msg.priority)) ? msg.priority : 'medium',
-          reply: msg.reply || undefined,
+          status: (msg.status && ['new', 'read', 'replied', 'archived'].includes(msg.status.toLowerCase())) ? msg.status.toLowerCase() : 'new',
+          priority: (msg.priority && ['low', 'medium', 'high'].includes(msg.priority.toLowerCase())) ? msg.priority.toLowerCase() : 'medium',
+          reply: msg.replyText || msg.reply || undefined,
           repliedAt: msg.repliedAt || undefined,
           repliedBy: msg.repliedBy || undefined
         }));
@@ -159,12 +159,7 @@ export default function AdminContact() {
     if (!selectedMessage || !replyText.trim()) return;
 
     try {
-      await databaseService.updateContactMessage(selectedMessage.id, {
-        status: 'replied',
-        reply: replyText,
-        repliedAt: new Date().toISOString(),
-        repliedBy: 'Admin User'
-      });
+      await databaseService.replyToContactMessage(selectedMessage.id, replyText);
 
       setMessages(messages.map(message =>
         message.id === selectedMessage.id

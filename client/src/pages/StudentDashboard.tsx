@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Card, Button, Modal } from '../components/ui';
-import { 
-  BookOpen, CheckCircle, Star, Play, Clock, 
+import {
+  BookOpen, CheckCircle, Star, Play, Clock,
   ArrowRight, Award, Zap, TrendingUp, Target, User, ChevronRight,
   Layout, Calendar
 } from 'lucide-react';
@@ -96,15 +96,15 @@ export default function StudentDashboard() {
   const stats = {
     enrolled: courses.length,
     completed: courses.filter(c => c.completedAt).length,
-    avgProgress: courses.length > 0 
-      ? Math.round(courses.reduce((acc, c) => acc + c.progress, 0) / courses.length) 
+    avgProgress: courses.length > 0
+      ? Math.round(courses.reduce((acc, c) => acc + c.progress, 0) / courses.length)
       : 0
   };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-32 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-10">
-        
+
         {/* Welcome Section */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-gray-200 dark:border-gray-800 pb-10">
           <div>
@@ -113,7 +113,7 @@ export default function StudentDashboard() {
             </h1>
             <p className="text-gray-500 mt-2 text-lg font-medium">Continue your professional learning journey with ASSETMAGNETS.</p>
           </div>
-          
+
           <div className="max-w-sm lg:text-right">
             <p className="text-sm italic text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
               "The beautiful thing about learning is that no one can take it away from you."
@@ -125,7 +125,7 @@ export default function StudentDashboard() {
         <div className="grid lg:grid-cols-12 gap-10">
           {/* Main Dashboard Area */}
           <div className="lg:col-span-8 space-y-8">
-            
+
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
@@ -195,7 +195,7 @@ export default function StudentDashboard() {
                             <span>{course.progress}%</span>
                           </div>
                           <div className="h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-                            <motion.div 
+                            <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${course.progress}%` }}
                               className={`h-full ${course.completedAt ? 'bg-green-500' : 'bg-orange-600'} transition-all duration-700`}
@@ -206,7 +206,7 @@ export default function StudentDashboard() {
 
                       <div className="p-6 pt-0">
                         {!course.completedAt ? (
-                          <button 
+                          <button
                             onClick={course.progress === 0 ? () => handleStartCourse(course.id) : () => alert("Learning portal coming soon!")}
                             className="w-full py-3.5 bg-gray-900 dark:bg-black text-white hover:bg-orange-600 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2"
                           >
@@ -214,14 +214,13 @@ export default function StudentDashboard() {
                             {course.progress === 0 ? 'Start Course' : 'Resume Learning'}
                           </button>
                         ) : (
-                          <button 
+                          <button
                             onClick={() => { setSelectedCourse(course); setShowFeedbackModal(true); }}
                             disabled={course.hasReviewed}
-                            className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
-                              course.hasReviewed 
-                              ? 'bg-gray-50 text-gray-400 cursor-default border border-gray-100' 
-                              : 'bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/20'
-                            }`}
+                            className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${course.hasReviewed
+                                ? 'bg-gray-50 text-gray-400 cursor-default border border-gray-100'
+                                : 'bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/20'
+                              }`}
                           >
                             {course.hasReviewed ? <CheckCircle size={16} /> : <Star size={16} />}
                             {course.hasReviewed ? 'Feedback Submitted' : 'Submit Feedback'}
@@ -237,7 +236,7 @@ export default function StudentDashboard() {
 
           {/* Sidebar Area */}
           <div className="lg:col-span-4 space-y-8">
-            
+
             {/* User Profile Card */}
             <Card className="p-8 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm rounded-3xl">
               <div className="flex flex-col items-center text-center">
@@ -246,7 +245,7 @@ export default function StudentDashboard() {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">{user?.name}</h3>
                 <p className="text-sm text-gray-400 mb-6">{user?.email}</p>
-                
+
                 <div className="w-full p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
                   <div className="flex items-center gap-3 mb-2">
                     <Award size={14} className="text-orange-600" />
@@ -261,16 +260,16 @@ export default function StudentDashboard() {
 
             {/* Career Support / Tip */}
             <Card className="p-6 bg-gray-900 dark:bg-black rounded-3xl text-white relative overflow-hidden">
-               <div className="relative z-10">
-                 <h4 className="font-bold flex items-center gap-2 mb-2">
-                   <Target size={18} className="text-orange-500" />
-                   Learning Tip
-                 </h4>
-                 <p className="text-sm text-gray-400 leading-relaxed italic">
-                   "Consistency is the key to mastering complex AI concepts. Try to spend at least 30 minutes daily on your courses."
-                 </p>
-               </div>
-               <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -mr-12 -mt-12 blur-lg"></div>
+              <div className="relative z-10">
+                <h4 className="font-bold flex items-center gap-2 mb-2">
+                  <Target size={18} className="text-orange-500" />
+                  Learning Tip
+                </h4>
+                <p className="text-sm text-gray-400 leading-relaxed italic">
+                  "Consistency is the key to mastering complex AI concepts. Try to spend at least 30 minutes daily on your courses."
+                </p>
+              </div>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -mr-12 -mt-12 blur-lg"></div>
             </Card>
 
             {/* Recent Activity Mini-Feed */}
@@ -295,8 +294,8 @@ export default function StudentDashboard() {
       {/* Simplified Feedback Modal */}
       <AnimatePresence>
         {showFeedbackModal && (
-          <Modal 
-            isOpen={showFeedbackModal} 
+          <Modal
+            isOpen={showFeedbackModal}
             onClose={() => setShowFeedbackModal(false)}
             title="Course Feedback"
             size="md"
@@ -331,16 +330,16 @@ export default function StudentDashboard() {
               </div>
 
               <div className="flex gap-4">
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={() => setShowFeedbackModal(false)}
                   className="flex-1 rounded-xl"
                 >
                   Cancel
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={isSubmitting}
                   className="flex-1 bg-orange-600 text-white rounded-xl shadow-lg shadow-orange-600/20"
                 >

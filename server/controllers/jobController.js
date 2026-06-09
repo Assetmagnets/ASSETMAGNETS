@@ -94,6 +94,9 @@ const applyJob = async (req, res) => {
         res.status(201).json(application);
     } catch (error) {
         console.error(error);
+        if (error.code === 'P2002') {
+            return res.status(400).json({ message: 'Already applied for this job' });
+        }
         res.status(500).json({ message: 'Error applying for job' });
     }
 };

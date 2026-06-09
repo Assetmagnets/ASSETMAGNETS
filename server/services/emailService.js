@@ -273,3 +273,500 @@ export const sendPurchaseSuccessEmail = async (studentEmail, studentName, course
         return false;
     }
 };
+
+/**
+ * Generates a simple HTML email template for welcome message.
+ */
+const generateWelcomeEmailHTML = (userName) => {
+    const companyName = process.env.COMPANY_NAME || 'ASSETMAGNETS';
+    const clientUrl = process.env.CLIENT_URL || 'https://www.assetmagnets.com';
+    const companyEmail = process.env.COMPANY_EMAIL || process.env.SMTP_USER;
+    const year = new Date().getFullYear();
+
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Welcome to ${companyName}</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f0e8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0e8; padding: 30px 0;">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                        
+                        <!-- Header with Orange Gradient (Brand Colors) -->
+                        <tr>
+                            <td style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 50%, #9a3412 100%); padding: 40px 40px 30px; text-align: center;">
+                                
+                                <!-- Logo -->
+                                <div style="margin-bottom: 20px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 60px; width: auto; max-width: 220px; display: block; margin: 0 auto; border-radius: 8px;" />
+                                </div>
+
+                                <div style="width: 60px; height: 60px; background-color: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; margin: 0 auto 16px; line-height: 58px; font-size: 28px;">
+                                    <span style="color: #ffffff;">👋</span>
+                                </div>
+                                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;">
+                                    Welcome to ${companyName}!
+                                </h1>
+                                <p style="color: rgba(255,255,255,0.85); margin: 8px 0 0; font-size: 14px; letter-spacing: 0.5px;">
+                                    We're thrilled to have you on board
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- Greeting -->
+                        <tr>
+                            <td style="padding: 36px 40px 24px;">
+                                <p style="font-size: 17px; color: #1a1a2e; margin: 0 0 8px;">
+                                    Hi <strong>${userName || 'there'}</strong>,
+                                </p>
+                                <p style="font-size: 15px; color: #555770; line-height: 1.7; margin: 0;">
+                                    Thank you for registering! Explore our courses, enhance your skills, and take your career to the next level.
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- CTA Button (Brand Orange Gradient) -->
+                        <tr>
+                            <td style="padding: 12px 40px 24px; text-align: center;">
+                                <a href="${clientUrl}/dashboard" style="display: inline-block; background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color: #ffffff; text-decoration: none; padding: 14px 36px; border-radius: 8px; font-weight: 700; font-size: 15px; letter-spacing: 0.3px;">
+                                    Go to My Dashboard →
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Visit Website -->
+                        <tr>
+                            <td style="padding: 8px 40px 20px; text-align: center;">
+                                <a href="https://www.assetmagnets.com" style="font-size: 13px; color: #ea580c; text-decoration: none; font-weight: 600;">
+                                    Visit www.assetmagnets.com
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Support Section -->
+                        <tr>
+                            <td style="padding: 0 40px 28px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff7ed; border-radius: 10px; border: 1px solid #fed7aa;">
+                                    <tr>
+                                        <td style="padding: 20px; text-align: center;">
+                                            <p style="font-size: 13px; color: #9a3412; margin: 0 0 4px;">
+                                                Need help? We're here for you.
+                                            </p>
+                                            <a href="mailto:${companyEmail}" style="font-size: 14px; color: #ea580c; text-decoration: none; font-weight: 600;">
+                                                ${companyEmail}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <!-- Dark Footer (Matching Website's Dark Slate Section) -->
+                        <tr>
+                            <td style="background-color: #0f172a; padding: 28px 40px; text-align: center;">
+                                
+                                <!-- Logo in Footer -->
+                                <div style="margin-bottom: 16px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 45px; width: auto; max-width: 160px; display: block; margin: 0 auto; border-radius: 6px;" />
+                                </div>
+
+                                <p style="font-size: 15px; color: #ffffff; margin: 0 0 2px; font-weight: 700; letter-spacing: 1px;">
+                                    ${companyName}
+                                </p>
+                                <p style="font-size: 12px; color: #94a3b8; margin: 0 0 16px;">
+                                    Empowering careers through quality education
+                                </p>
+                                
+                                <!-- Social Links -->
+                                <p style="margin: 0 0 16px;">
+                                    <a href="https://www.assetmagnets.com" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">Website</a>
+                                    <span style="color: #334155;">|</span>
+                                    <a href="https://www.linkedin.com/company/assetmagnets" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">LinkedIn</a>
+                                    <span style="color: #334155;">|</span>
+                                    <a href="https://www.instagram.com/assetmagnets" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">Instagram</a>
+                                </p>
+                                
+                                <p style="font-size: 11px; color: #64748b; margin: 0; line-height: 1.6;">
+                                    &copy; ${year} ${companyName}. All rights reserved.<br>
+                                    This is an automated welcome email. Please do not reply directly.
+                                </p>
+                            </td>
+                        </tr>
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    `;
+};
+
+/**
+ * Sends a welcome email to the newly registered user.
+ */
+export const sendWelcomeEmail = async (userEmail, userName) => {
+    try {
+        if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+        const transporter = createTransporter();
+        const mailOptions = {
+            from: `"${process.env.COMPANY_NAME || 'Asset Magnets'}" <${process.env.COMPANY_EMAIL || process.env.SMTP_USER}>`,
+            to: userEmail,
+            subject: `Welcome to ${process.env.COMPANY_NAME || 'Asset Magnets'}! 🎉`,
+            html: generateWelcomeEmailHTML(userName)
+        };
+        await transporter.sendMail(mailOptions);
+        console.log(`Welcome email sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Error sending welcome email:', error);
+    }
+};
+
+/**
+ * Generates an HTML auto-reply for contact form submissions.
+ */
+const generateContactAutoReplyHTML = (userName) => {
+    const companyName = process.env.COMPANY_NAME || 'ASSETMAGNETS';
+    const companyEmail = process.env.COMPANY_EMAIL || process.env.SMTP_USER;
+    const year = new Date().getFullYear();
+
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>We've received your message!</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f0e8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0e8; padding: 30px 0;">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                        
+                        <!-- Header with Orange Gradient (Brand Colors) -->
+                        <tr>
+                            <td style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 50%, #9a3412 100%); padding: 40px 40px 30px; text-align: center;">
+                                
+                                <!-- Logo -->
+                                <div style="margin-bottom: 20px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 60px; width: auto; max-width: 220px; display: block; margin: 0 auto; border-radius: 8px;" />
+                                </div>
+
+                                <div style="width: 60px; height: 60px; background-color: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; margin: 0 auto 16px; line-height: 58px; font-size: 28px;">
+                                    <span style="color: #ffffff;">✉️</span>
+                                </div>
+                                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;">
+                                    Message Received!
+                                </h1>
+                            </td>
+                        </tr>
+
+                        <!-- Greeting -->
+                        <tr>
+                            <td style="padding: 36px 40px 24px;">
+                                <p style="font-size: 17px; color: #1a1a2e; margin: 0 0 8px;">
+                                    Hi <strong>${userName || 'there'}</strong>,
+                                </p>
+                                <p style="font-size: 15px; color: #555770; line-height: 1.7; margin: 0;">
+                                    Thank you for reaching out to <strong style="color: #ea580c;">${companyName}</strong>. We have received your message and our team will get back to you as soon as possible (usually within 24-48 hours).
+                                </p>
+                            </td>
+                        </tr>
+
+                        <!-- Visit Website -->
+                        <tr>
+                            <td style="padding: 8px 40px 20px; text-align: center;">
+                                <a href="https://www.assetmagnets.com" style="font-size: 13px; color: #ea580c; text-decoration: none; font-weight: 600;">
+                                    Visit www.assetmagnets.com
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Support Section -->
+                        <tr>
+                            <td style="padding: 0 40px 28px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff7ed; border-radius: 10px; border: 1px solid #fed7aa;">
+                                    <tr>
+                                        <td style="padding: 20px; text-align: center;">
+                                            <p style="font-size: 13px; color: #9a3412; margin: 0 0 4px;">
+                                                For urgent inquiries, you can also contact:
+                                            </p>
+                                            <a href="mailto:${companyEmail}" style="font-size: 14px; color: #ea580c; text-decoration: none; font-weight: 600;">
+                                                ${companyEmail}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <!-- Dark Footer (Matching Website's Dark Slate Section) -->
+                        <tr>
+                            <td style="background-color: #0f172a; padding: 28px 40px; text-align: center;">
+                                
+                                <!-- Logo in Footer -->
+                                <div style="margin-bottom: 16px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 45px; width: auto; max-width: 160px; display: block; margin: 0 auto; border-radius: 6px;" />
+                                </div>
+
+                                <p style="font-size: 15px; color: #ffffff; margin: 0 0 2px; font-weight: 700; letter-spacing: 1px;">
+                                    ${companyName}
+                                </p>
+                                <p style="font-size: 12px; color: #94a3b8; margin: 0 0 16px;">
+                                    Empowering careers through quality education
+                                </p>
+                                
+                                <!-- Social Links -->
+                                <p style="margin: 0 0 16px;">
+                                    <a href="https://www.assetmagnets.com" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">Website</a>
+                                    <span style="color: #334155;">|</span>
+                                    <a href="https://www.linkedin.com/company/assetmagnets" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">LinkedIn</a>
+                                    <span style="color: #334155;">|</span>
+                                    <a href="https://www.instagram.com/assetmagnets" style="font-size: 13px; color: #fb923c; text-decoration: none; margin: 0 8px;">Instagram</a>
+                                </p>
+                                
+                                <p style="font-size: 11px; color: #64748b; margin: 0; line-height: 1.6;">
+                                    &copy; ${year} ${companyName}. All rights reserved.<br>
+                                    This is an automated response email. Please do not reply directly.
+                                </p>
+                            </td>
+                        </tr>
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    `;
+};
+
+/**
+ * Sends an auto-reply acknowledging receipt of a contact message.
+ */
+export const sendContactAutoReplyEmail = async (userEmail, userName) => {
+    try {
+        if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+        const transporter = createTransporter();
+        const mailOptions = {
+            from: `"${process.env.COMPANY_NAME || 'Asset Magnets'}" <${process.env.COMPANY_EMAIL || process.env.SMTP_USER}>`,
+            to: userEmail,
+            subject: `We've received your message - ${process.env.COMPANY_NAME || 'Asset Magnets'}`,
+            html: generateContactAutoReplyHTML(userName)
+        };
+        await transporter.sendMail(mailOptions);
+        console.log(`Contact auto-reply sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Error sending contact auto-reply:', error);
+    }
+};
+
+/**
+ * Generates an HTML notification for administrators about a new contact message.
+ */
+const generateAdminContactNotificationHTML = (name, email, subject, message) => {
+    const companyName = process.env.COMPANY_NAME || 'ASSETMAGNETS';
+    const year = new Date().getFullYear();
+
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>New Contact Message</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f0e8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0e8; padding: 30px 0;">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                        
+                        <!-- Header with Dark Slate Gradient -->
+                        <tr>
+                            <td style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 40px 40px 30px; text-align: center;">
+                                
+                                <!-- Logo -->
+                                <div style="margin-bottom: 20px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 60px; width: auto; max-width: 220px; display: block; margin: 0 auto; border-radius: 8px;" />
+                                </div>
+
+                                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">
+                                    New Contact Message
+                                </h1>
+                            </td>
+                        </tr>
+
+                        <!-- Body Section -->
+                        <tr>
+                            <td style="padding: 36px 40px 24px;">
+                                <p style="font-size: 15px; color: #555770; line-height: 1.7; margin: 0 0 20px;">
+                                    A new message has been submitted via the contact form:
+                                </p>
+                                
+                                <table border="0" cellpadding="12" cellspacing="0" style="width: 100%; border-collapse: collapse; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <tr>
+                                        <td style="width: 25%; color: #64748b; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e2e8f0;">Name</td>
+                                        <td style="color: #0f172a; font-size: 14px; font-weight: 600; border-bottom: 1px solid #e2e8f0;">${name}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 25%; color: #64748b; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e2e8f0;">Email</td>
+                                        <td style="color: #0f172a; font-size: 14px; font-weight: 600; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${email}" style="color: #ea580c; text-decoration: none;">${email}</a></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 25%; color: #64748b; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e2e8f0;">Subject</td>
+                                        <td style="color: #0f172a; font-size: 14px; font-weight: 600; border-bottom: 1px solid #e2e8f0;">${subject || 'N/A'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 25%; color: #64748b; font-size: 13px; font-weight: 600; vertical-align: top; padding-top: 16px;">Message</td>
+                                        <td style="color: #334155; font-size: 14px; white-space: pre-wrap; line-height: 1.6; padding-top: 16px;">${message}</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <!-- Dark Footer -->
+                        <tr>
+                            <td style="background-color: #0f172a; padding: 20px 40px; text-align: center;">
+                                <p style="font-size: 11px; color: #64748b; margin: 0; line-height: 1.6;">
+                                    &copy; ${year} ${companyName}. System Notification.<br>
+                                    You can reply to this email to contact the user directly.
+                                </p>
+                            </td>
+                        </tr>
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    `;
+};
+
+/**
+ * Sends a notification to the admin about a new contact form submission.
+ */
+export const sendAdminContactNotificationEmail = async (contactData) => {
+    try {
+        if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+        const adminEmail = process.env.COMPANY_EMAIL || process.env.SMTP_USER;
+        const transporter = createTransporter();
+        const mailOptions = {
+            from: `"${process.env.COMPANY_NAME || 'Asset Magnets'} System" <${process.env.COMPANY_EMAIL || process.env.SMTP_USER}>`,
+            to: adminEmail,
+            replyTo: contactData.email,
+            subject: `New Contact Submission from ${contactData.name}`,
+            html: generateAdminContactNotificationHTML(contactData.name, contactData.email, contactData.subject, contactData.message)
+        };
+        await transporter.sendMail(mailOptions);
+        console.log(`Admin contact notification sent for ${contactData.email}`);
+    } catch (error) {
+        console.error('Error sending admin contact notification:', error);
+    }
+};
+
+/**
+ * Generates an HTML template for admin replies to contact messages.
+ */
+const generateAdminReplyHTML = (userName, originalMessage, replyText) => {
+    const companyName = process.env.COMPANY_NAME || 'ASSETMAGNETS';
+    const year = new Date().getFullYear();
+
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Response to your message</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f0e8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0e8; padding: 30px 0;">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                        
+                        <!-- Header -->
+                        <tr>
+                            <td style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 50%, #9a3412 100%); padding: 40px 40px 30px; text-align: center;">
+                                <div style="margin-bottom: 20px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 60px; width: auto; max-width: 220px; display: block; margin: 0 auto; border-radius: 8px;" />
+                                </div>
+                                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">
+                                    Response to your message
+                                </h1>
+                            </td>
+                        </tr>
+
+                        <!-- Body Section -->
+                        <tr>
+                            <td style="padding: 36px 40px 24px;">
+                                <p style="font-size: 17px; color: #1a1a2e; margin: 0 0 16px;">
+                                    Hi <strong>${userName || 'there'}</strong>,
+                                </p>
+                                <p style="font-size: 15px; color: #334155; line-height: 1.7; margin: 0 0 24px;">
+                                    Thank you for reaching out to us. Our team has reviewed your message:
+                                </p>
+                                
+                                <!-- Admin Reply -->
+                                <div style="background-color: #fff7ed; border-left: 4px solid #ea580c; padding: 16px 20px; margin-bottom: 24px; border-radius: 0 8px 8px 0;">
+                                    <p style="font-size: 15px; color: #0f172a; margin: 0; line-height: 1.6; white-space: pre-wrap;">${replyText}</p>
+                                </div>
+
+                                <!-- Original Message -->
+                                <p style="font-size: 13px; color: #64748b; margin: 0 0 8px; font-weight: 600;">Your original message:</p>
+                                <div style="background-color: #f8fafc; padding: 16px 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6; white-space: pre-wrap; font-style: italic;">"${originalMessage}"</p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Dark Footer -->
+                        <tr>
+                            <td style="background-color: #0f172a; padding: 28px 40px; text-align: center;">
+                                <div style="margin-bottom: 16px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 45px; width: auto; max-width: 160px; display: block; margin: 0 auto; border-radius: 6px;" />
+                                </div>
+                                <p style="font-size: 15px; color: #ffffff; margin: 0 0 2px; font-weight: 700; letter-spacing: 1px;">
+                                    ${companyName}
+                                </p>
+                                <p style="font-size: 11px; color: #64748b; margin: 16px 0 0; line-height: 1.6;">
+                                    &copy; ${year} ${companyName}. All rights reserved.
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    `;
+};
+
+/**
+ * Sends the admin's reply to the user.
+ */
+export const sendAdminReplyEmail = async (userEmail, userName, originalMessage, replyText) => {
+    try {
+        if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+        const transporter = createTransporter();
+        const mailOptions = {
+            from: `"${process.env.COMPANY_NAME || 'Asset Magnets'}" <${process.env.COMPANY_EMAIL || process.env.SMTP_USER}>`,
+            to: userEmail,
+            subject: `Re: Your message to ${process.env.COMPANY_NAME || 'Asset Magnets'}`,
+            html: generateAdminReplyHTML(userName, originalMessage, replyText)
+        };
+        await transporter.sendMail(mailOptions);
+        console.log(`Admin reply sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Error sending admin reply email:', error);
+    }
+};
