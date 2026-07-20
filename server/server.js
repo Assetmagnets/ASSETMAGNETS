@@ -278,7 +278,20 @@ app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
 
     // Only cache routes that are explicitly whitelisted as public
-    const isCacheable = CACHEABLE_ROUTES.some(route => req.path === route || req.path.startsWith(route + '/'));
+    const isCacheable = CACHEABLE_ROUTES.some(route => {
+        if (req.path === route) return true;
+        // Check for parameterized public routes like /api/courses/:id
+        if (req.path.startsWith(route + '/')) {
+            const subPath = req.path.substring(route.length + 1);
+            // Prevent caching authenticated routes!
+            if (subPath.startsWith('my-') || subPath.startsWith('admin')) {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    });
+
     if (!isCacheable) {
         return next();
     }
