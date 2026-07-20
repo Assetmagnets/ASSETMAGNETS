@@ -32,8 +32,11 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid — redirect to login only if not already there
+      // AND if the request was not for /auth/me (which checks auth status on startup)
       const isLoginPage = window.location.pathname === '/login';
-      if (!isLoginPage) {
+      const isAuthCheck = error.config?.url?.includes('/auth/me');
+      
+      if (!isLoginPage && !isAuthCheck) {
         localStorage.removeItem('user_data');
         window.location.href = '/login';
       }
