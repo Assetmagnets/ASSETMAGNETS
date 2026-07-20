@@ -32,7 +32,7 @@ import certificateRoutes from './routes/certificateRoutes.js';
 import chatRoutes from './chatbot/routes/chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
-import { sendWelcomeEmail, sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail } from './services/emailService.js';
+import { sendWelcomeEmail, sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail } from './services/emailService.js';
 import { createAdminNotification } from './controllers/notificationController.js';
 
 const app = express();
@@ -1425,6 +1425,33 @@ app.post('/api/courses/admin/update-progress', authenticateUser, authorizeRole('
                 }
             });
         }
+
+        // Send email and notification if learning path was updated
+        if (learningPath) {
+            try {
+                const student = await prisma.user.findUnique({ where: { id: studentId } });
+                const course = await prisma.course.findUnique({ where: { id: courseId } });
+                
+                if (student && course) {
+                    // Send email asynchronously
+                    sendLearningPathEmail(student.email, student.name, course.title).catch(err => console.error("Email error:", err));
+                    
+                    // Create in-app notification
+                    await prisma.notification.create({
+                        data: {
+                            userId: student.id,
+                            title: 'New Learning Path Assigned',
+                            message: `A new learning path has been assigned to you for ${course.title}.`,
+                            type: 'INFO',
+                            actionUrl: '/dashboard'
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error("Error sending learning path notification:", err);
+            }
+        }
+
         apiResponse(res, true, 'Progress updated successfully', enrollment);
     } catch (error) {
         console.error('Error updating progress:', error);

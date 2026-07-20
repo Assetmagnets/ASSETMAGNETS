@@ -946,3 +946,94 @@ export const sendCertificateEmail = async (userEmail, userName, courseName) => {
         console.error('Error sending certificate email:', error);
     }
 };
+
+/**
+ * Generates an HTML email template for learning path assignment.
+ */
+const generateLearningPathEmailHTML = (userName, courseName, dashboardUrl) => {
+    const companyName = process.env.COMPANY_NAME || 'ASSETMAGNETS';
+    const year = new Date().getFullYear();
+
+    return `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>New Learning Path Assigned</title>
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f0e8; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0e8; padding: 30px 0;">
+            <tr>
+                <td align="center">
+                    <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                        
+                        <tr>
+                            <td style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e3a8a 100%); padding: 40px 40px 30px; text-align: center;">
+                                <div style="margin-bottom: 20px; text-align: center;">
+                                    <img src="https://www.assetmagnets.com/Assetmagnet_logo.png" alt="ASSETMAGNETS Logo" style="height: 60px; width: auto; max-width: 220px; display: block; margin: 0 auto; border-radius: 8px;" />
+                                </div>
+                                <div style="width: 60px; height: 60px; background-color: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; margin: 0 auto 16px; line-height: 58px; font-size: 28px;">
+                                    <span style="color: #ffffff;">📈</span>
+                                </div>
+                                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 700;">New Learning Path</h1>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding: 36px 40px 24px;">
+                                <p style="font-size: 17px; color: #1a1a2e; margin: 0 0 8px;">Hi <strong>${userName || 'Student'}</strong>,</p>
+                                <p style="font-size: 15px; color: #555770; line-height: 1.7; margin: 0;">
+                                    A custom learning path has been assigned to you for <strong>${courseName}</strong>. 
+                                    You can now log in to your dashboard to view your new chapters and track your progress!
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="padding: 12px 40px 24px; text-align: center;">
+                                <a href="${dashboardUrl}" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 14px 36px; border-radius: 8px; font-weight: 700; font-size: 15px;">
+                                    Go to My Dashboard →
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="background-color: #0f172a; padding: 28px 40px; text-align: center;">
+                                <p style="font-size: 15px; color: #ffffff; margin: 0 0 2px; font-weight: 700;">${companyName}</p>
+                                <p style="font-size: 11px; color: #64748b; margin: 16px 0 0;">
+                                    &copy; ${year} ${companyName}. All rights reserved.<br>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    `;
+};
+
+/**
+ * Sends a learning path notification email to the student.
+ */
+export const sendLearningPathEmail = async (userEmail, userName, courseName) => {
+    try {
+        if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+        const transporter = createTransporter();
+        const clientUrl = process.env.CLIENT_URL || 'https://www.assetmagnets.com';
+        const dashboardUrl = `${clientUrl}/dashboard`;
+        
+        const mailOptions = {
+            from: `"${process.env.COMPANY_NAME || 'Asset Magnets'}" <${process.env.COMPANY_EMAIL || process.env.SMTP_USER}>`,
+            to: userEmail,
+            subject: `📈 New Learning Path Assigned: ${courseName}`,
+            html: generateLearningPathEmailHTML(userName, courseName, dashboardUrl)
+        };
+        await transporter.sendMail(mailOptions);
+        console.log(`Learning path email sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Error sending learning path email:', error);
+    }
+};
