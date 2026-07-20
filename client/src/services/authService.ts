@@ -7,7 +7,6 @@ import type { LoginApiResponse, User } from '../types';
 
 export interface LoginResponse {
   user: User;
-  token: string;
 }
 
 export interface RegisterPayload {
@@ -21,7 +20,6 @@ export interface RegisterPayload {
 
 export interface RegisterResponse {
   user: User;
-  token: string;
 }
 
 /* ---------- SERVICE ---------- */
@@ -34,16 +32,15 @@ export const authService = {
         await api.post('/auth/login', { email, password });
 
       // ✅ THIS MATCHES YOUR POSTMAN RESPONSE
-      const { user, token } = response.data.data;
+      const { user } = response.data.data;
 
-      if (!user || !token) {
+      if (!user) {
         throw new Error('Invalid login response');
       }
 
-      localStorage.setItem('auth_token', token);
       localStorage.setItem('user_data', JSON.stringify(user));
 
-      return { user, token };
+      return { user };
 
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Login failed';
@@ -61,16 +58,16 @@ export const authService = {
 
       // Extract from nested data structure (same as login)
       const responseData = response.data.data || response.data;
-      const { user, token } = responseData;
+      const { user } = responseData;
 
-      if (!user || !token) {
+      if (!user) {
         throw new Error('Invalid registration response');
       }
 
       // Do NOT save to localStorage - user will be redirected to login page
       // and needs to log in manually
 
-      return { user, token };
+      return { user };
 
     } catch (error: any) {
       // Extract error message from response if available
@@ -79,21 +76,19 @@ export const authService = {
     }
   },
 
-  /* ---------- CURRENT USER ---------- */
   getCurrentUser: async (): Promise<User> => {
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
-
     try {
-      const response: AxiosResponse<User> = await api.get('/auth/me', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+      const response: AxiosResponse<any> = await api.get('/auth/me');
+      
+      // Extract the actual user object from response.data.data
+      const user = response.data?.data || response.data;
+      
+      // Update local cache
+      if (user) {
+         localStorage.setItem('user_data', JSON.stringify(user));
+      }
 
-      return response.data;
+      return user;
 
     } catch {
       const userData = localStorage.getItem('user_data');
@@ -105,17 +100,17 @@ export const authService = {
   },
 
   /* ---------- LOGOUT ---------- */
-  logout: (): void => {
-    localStorage.removeItem('auth_token');
+  logout: async (): Promise<void> => {
+    try {
+      await api.post('/auth/logout');
+    } catch (e) {
+      console.error('Logout failed:', e);
+    }
     localStorage.removeItem('user_data');
   },
 
   /* ---------- TOKEN HELPERS ---------- */
   isAuthenticated: (): boolean => {
-    return !!localStorage.getItem('auth_token');
-  },
-
-  getToken: (): string | null => {
-    return localStorage.getItem('auth_token');
+    return !!localStorage.getItem('user_data');
   }
 };

@@ -1,0 +1,130 @@
+import prisma from '../config/prisma.js';
+import { sendCertificateEmail } from '../services/emailService.js';
+import { createAdminNotification } from './notificationController.js';
+
+// Helper for standardizing API responses
+const apiResponse = (res, success, message, data = null, status = 200) => {
+    return res.status(status).json({ success, message, data });
+};
+
+export const createCertificate = async (req, res) => {
+    try {
+        const { studentId, courseId, fileUrl, customCourseName } = req.body;
+
+        if (!studentId || !courseId || !fileUrl) {
+            return apiResponse(res, false, 'Missing required fields (studentId, courseId, fileUrl)', null, 400);
+        }
+
+        // Verify student exists
+        const student = await prisma.user.findUnique({ where: { id: studentId } });
+        if (!student) {
+            return apiResponse(res, false, 'Student not found', null, 404);
+        }
+
+        let finalCourseId = courseId;
+        let finalCourseTitle = '';
+
+        if (courseId === 'OTHER') {
+            if (!customCourseName) return apiResponse(res, false, 'Custom course name is required', null, 400);
+
+            let customCourse = await prisma.course.findFirst({ where: { title: customCourseName } });
+            if (!customCourse) {
+                customCourse = await prisma.course.create({
+                    data: {
+                        title: customCourseName,
+                        description: 'Custom certificate course',
+                        price: 0,
+                        isPublished: false
+                    }
+                });
+            }
+            finalCourseId = customCourse.id;
+            finalCourseTitle = customCourse.title;
+        } else {
+            const course = await prisma.course.findUnique({ where: { id: courseId } });
+            if (!course) {
+                return apiResponse(res, false, 'Course not found', null, 404);
+            }
+            finalCourseTitle = course.title;
+        }
+
+        const adminId = req.user.userId || 'Admin';
+
+        // Save to DB
+        const certificate = await prisma.certificate.create({
+            data: {
+                studentId,
+                courseId: finalCourseId,
+                fileUrl,
+                issuedBy: adminId
+            }
+        });
+
+        // Send email asynchronously
+        sendCertificateEmail(student.email, student.name, finalCourseTitle).catch(err => console.error("Email error:", err));
+
+        // Create user notification (in-app)
+        await prisma.notification.create({
+            data: {
+                userId: student.id,
+                title: 'Certificate Issued',
+                message: `Your certificate for ${finalCourseTitle} is now available for download.`,
+                type: 'SUCCESS',
+                actionUrl: '/dashboard'
+            }
+        });
+
+        apiResponse(res, true, 'Certificate created and email sent successfully', certificate, 201);
+    } catch (error) {
+        console.error('Error creating certificate:', error);
+        apiResponse(res, false, 'Internal server error', null, 500);
+    }
+};
+
+export const getStudentCertificates = async (req, res) => {
+    try {
+        const studentId = req.user.userId;
+
+        const certificates = await prisma.certificate.findMany({
+            where: { studentId },
+            include: {
+                course: {
+                    select: { id: true, title: true }
+                }
+            },
+            orderBy: { issuedAt: 'desc' }
+        });
+
+        apiResponse(res, true, 'Certificates fetched successfully', certificates);
+    } catch (error) {
+        console.error('Error fetching certificates:', error);
+        apiResponse(res, false, 'Internal server error', null, 500);
+    }
+};
+
+export const getAllCertificates = async (req, res) => {
+    try {
+        const certificates = await prisma.certificate.findMany({
+            include: {
+                student: { select: { id: true, name: true, email: true } },
+                course: { select: { id: true, title: true } }
+            },
+            orderBy: { issuedAt: 'desc' }
+        });
+        apiResponse(res, true, 'All certificates fetched successfully', certificates);
+    } catch (error) {
+        console.error('Error fetching all certificates:', error);
+        apiResponse(res, false, 'Internal server error', null, 500);
+    }
+};
+
+export const deleteCertificate = async (req, res) => {
+    try {
+        const { id } = req.params;
+        await prisma.certificate.delete({ where: { id } });
+        apiResponse(res, true, 'Certificate deleted successfully', null);
+    } catch (error) {
+        console.error('Error deleting certificate:', error);
+        apiResponse(res, false, 'Internal server error', null, 500);
+    }
+};

@@ -14,8 +14,8 @@ export interface RegisterPayload {
 }
 
 interface AuthContextType extends AuthState {
-  login: (email: string, password: string) => Promise<{ user: User; token: string }>;
-  register: (data: RegisterPayload) => Promise<{ user: User; token: string }>;
+  login: (email: string, password: string) => Promise<{ user: User }>;
+  register: (data: RegisterPayload) => Promise<{ user: User }>;
   logout: () => void;
   updateUser: (user: Partial<User>) => void;
 }
@@ -36,19 +36,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   /* ---------- INIT ---------- */
   useEffect(() => {
-    const token = localStorage.getItem('auth_token');
-    const userData = localStorage.getItem('user_data');
-
-    if (token && userData) {
+    const initAuth = async () => {
       try {
-        const user = JSON.parse(userData);
+        const user = await authService.getCurrentUser();
         setAuthState({
           user,
-          token,
+          token: null,
           isAuthenticated: true,
           isLoading: false
         });
       } catch {
+        // Not authenticated
         authService.logout();
         setAuthState({
           user: null,
@@ -57,9 +55,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           isLoading: false
         });
       }
-    } else {
-      setAuthState(prev => ({ ...prev, isLoading: false }));
-    }
+    };
+    initAuth();
   }, []);
 
   /* ---------- LOGIN ---------- */
@@ -68,16 +65,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Setting global isLoading causes PublicRoute to unmount LoginPage, losing error messages.
 
     try {
-      const { user, token } = await authService.login(email, password);
+      const { user } = await authService.login(email, password);
 
       setAuthState({
         user,
-        token,
+        token: null,
         isAuthenticated: true,
         isLoading: false
       });
 
-      return { user, token };
+      return { user };
 
     } catch (error) {
       throw error;
@@ -91,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const result = await authService.register(data);
 
-      if (!result.user || !result.token) {
+      if (!result.user) {
         throw new Error('Invalid register response');
       }
 

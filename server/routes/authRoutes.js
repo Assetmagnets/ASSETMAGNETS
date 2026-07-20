@@ -1,5 +1,5 @@
 import express from 'express';
-import { login, register, me, updateProfile } from '../controllers/authController.js';
+import { login, register, me, updateProfile, logout, forgotPassword, resetPassword } from '../controllers/authController.js';
 import authenticateUser from '../middleware/authenticateUser.js';
 import { validate, registerSchema, loginSchema } from '../utils/validation.js';
 import rateLimit from 'express-rate-limit';
@@ -27,5 +27,8 @@ router.post('/register', authLimiter, validate(registerSchema), register);
 router.post('/login', authLimiter, validate(loginSchema), login);
 router.get('/me', authenticateUser, me);
 router.put('/profile', authenticateUser, uploadMemory.single('avatar'), updateProfile);
+router.post('/logout', logout);
+router.post('/forgot-password', authLimiter, forgotPassword);
+router.post('/reset-password', authLimiter, resetPassword);
 
 export default router;

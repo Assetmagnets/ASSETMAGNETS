@@ -1,7 +1,8 @@
 import prisma from '../config/prisma.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { sendWelcomeEmail } from '../services/emailService.js';
+import crypto from 'crypto';
+import { sendWelcomeEmail, sendPasswordResetEmail } from '../services/emailService.js';
 import { createAdminNotification } from './notificationController.js';
 
 // Helper for consistent API responses
@@ -45,7 +46,7 @@ const register = async (req, res) => {
 
         // Send Welcome Email asynchronously
         sendWelcomeEmail(user.email, user.name).catch(err => console.error('Error sending welcome email:', err));
-        
+
         // Notify Admins
         createAdminNotification('New User Registration', `User ${user.name} (${user.email}) has registered.`, 'SUCCESS', '/admin/users').catch(err => console.error('Admin DB notification error:', err));
 
@@ -56,7 +57,15 @@ const register = async (req, res) => {
             { expiresIn: '7d' }
         );
 
-        apiResponse(res, true, 'Registration successful', { token, user }, 201);
+        // Set Token in HttpOnly Cookie
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        });
+
+        apiResponse(res, true, 'Registration successful', { user }, 201);
     } catch (error) {
         console.error(error);
         apiResponse(res, false, 'Server error during registration', null, 500);
@@ -90,7 +99,16 @@ const login = async (req, res) => {
         );
 
         const { passwordHash, ...userWithoutPassword } = user;
-        apiResponse(res, true, 'Login successful', { user: userWithoutPassword, token });
+
+        // Set Token in HttpOnly Cookie
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+        });
+
+        apiResponse(res, true, 'Login successful', { user: userWithoutPassword });
     } catch (error) {
         console.error(error);
         apiResponse(res, false, 'Server error during login', null, 500);
@@ -147,4 +165,87 @@ const updateProfile = async (req, res) => {
     }
 };
 
-export { register, login, me, updateProfile };
+const logout = async (req, res) => {
+    try {
+        res.clearCookie('token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict'
+        });
+        apiResponse(res, true, 'Logged out successfully');
+    } catch (error) {
+        console.error('Logout error:', error);
+        apiResponse(res, false, 'Failed to log out', null, 500);
+    }
+};
+
+const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await prisma.user.findUnique({ where: { email } });
+
+        if (!user) {
+            // Still return success to prevent email enumeration
+            return apiResponse(res, true, 'If that email is registered, a password reset link has been sent.');
+        }
+
+        const resetToken = crypto.randomBytes(32).toString('hex');
+        const tokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+
+        await prisma.user.update({
+            where: { email },
+            data: {
+                resetPasswordToken: tokenHash,
+                resetPasswordExpires: new Date(Date.now() + 3600000) // 1 hour
+            }
+        });
+
+        const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+        const resetUrl = `${clientUrl}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
+
+        await sendPasswordResetEmail(user.email, user.name, resetUrl);
+
+        apiResponse(res, true, 'If that email is registered, a password reset link has been sent.');
+    } catch (error) {
+        console.error('Forgot password error:', error);
+        apiResponse(res, false, 'Error processing forgot password request', null, 500);
+    }
+};
+
+const resetPassword = async (req, res) => {
+    try {
+        const { email, token, newPassword } = req.body;
+
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+        const user = await prisma.user.findFirst({
+            where: {
+                email,
+                resetPasswordToken: tokenHash,
+                resetPasswordExpires: { gt: new Date() }
+            }
+        });
+
+        if (!user) {
+            return apiResponse(res, false, 'Invalid or expired password reset token', null, 400);
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: {
+                passwordHash: hashedPassword,
+                resetPasswordToken: null,
+                resetPasswordExpires: null
+            }
+        });
+
+        apiResponse(res, true, 'Password has been reset successfully');
+    } catch (error) {
+        console.error('Reset password error:', error);
+        apiResponse(res, false, 'Error resetting password', null, 500);
+    }
+};
+
+export { register, login, me, updateProfile, logout, forgotPassword, resetPassword };

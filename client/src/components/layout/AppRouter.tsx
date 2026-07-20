@@ -37,6 +37,8 @@ import AdminAnalytics from '../../pages/admin/AdminAnalytics';
 import AdminSettings from '../../pages/admin/AdminSettings';
 import AdminProducts from '../../pages/admin/AdminProducts';
 import AdminTestimonials from '../../pages/admin/AdminTestimonials';
+import AdminCertificates from '../../pages/admin/AdminCertificates';
+import AdminLearningPaths from '../../pages/admin/AdminLearningPaths';
 import ApplyJob from '../../pages/ApplyJob';
 
 // --- PROTECTED ROUTE (Unchanged) ---
@@ -176,6 +178,8 @@ export default function AppRouter() {
         >
           <Route index element={<AdminDashboard />} />
           <Route path="courses" element={<AdminCourses />} />
+          <Route path="certificates" element={<AdminCertificates />} />
+          <Route path="learning-paths" element={<AdminLearningPaths />} />
           <Route path="jobs" element={<AdminJobs />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="blog" element={<AdminBlog />} />

@@ -2,17 +2,21 @@ import jwt from 'jsonwebtoken';
 
 const authenticateUser = (req, res, next) => {
     try {
+        let token = req.cookies?.token;
         const authHeader = req.headers.authorization;
+        
         console.log('🔥 authenticateUser middleware hit');
 
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        if (!token && authHeader && authHeader.startsWith('Bearer ')) {
+            token = authHeader.split(' ')[1];
+        }
+
+        if (!token) {
             return res.status(401).json({
                 success: false,
                 message: 'Authentication token missing'
             });
         }
-
-        const token = authHeader.split(' ')[1];
 
         const decoded = jwt.verify(
             token,

@@ -4,6 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import prisma from './config/prisma.js';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -25,6 +26,7 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
+import certificateRoutes from './routes/certificateRoutes.js';
 
 // Chatbot imports
 import chatRoutes from './chatbot/routes/chat.js';
@@ -45,14 +47,24 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'"], // unsafe-inline needed for some styled-components/dynamic styles
+            styleSrc: ["'self'"], // Removed 'unsafe-inline' for better security
             scriptSrc: ["'self'", "https://checkout.razorpay.com"],
             imgSrc: ["'self'", "data:", "https:", "blob:"],
             connectSrc: ["'self'", "https://assetmagnets.com", "https://www.assetmagnets.com", "http://localhost:5173", "http://localhost:5000", "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
             frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+            frameAncestors: ["'none'"], // Prevent clickjacking
         },
     },
 }));
+
+// Add Permissions-Policy
+app.use((req, res, next) => {
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=()'); // Allowed camera for AI Invoice Scanner
+    next();
+});
+
+// Cookie Parser
+app.use(cookieParser());
 
 // 🌐 CORS Configuration
 const allowedOrigins = process.env.ALLOWED_ORIGINS
@@ -87,6 +99,32 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-requested-with']
 }));
+
+// 🛡️ Anti-CSRF Origin Validation
+app.use((req, res, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+        return next();
+    }
+    const origin = req.headers.origin || req.headers.referer;
+    if (!origin) {
+        return res.status(403).json({ success: false, message: 'CSRF Protection: Missing Origin' });
+    }
+    
+    try {
+        const originUrl = new URL(origin);
+        const hostname = originUrl.hostname;
+        const isAllowed = allowedOrigins.includes(originUrl.origin) || 
+                          hostname === 'assetmagnets.com' || 
+                          hostname.endsWith('.assetmagnets.com');
+        
+        if (!isAllowed) {
+            return res.status(403).json({ success: false, message: 'CSRF Protection: Invalid Origin' });
+        }
+    } catch (err) {
+        return res.status(403).json({ success: false, message: 'CSRF Protection: Malformed Origin' });
+    }
+    next();
+});
 
 // 🚦 Rate Limiting
 const authLimiter = rateLimit({
@@ -126,6 +164,7 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/certificates', certificateRoutes);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -278,31 +317,13 @@ app.get('/api/db-test', authenticateUser, authorizeRole('ADMIN'), async (req, re
         res.status(200).json({ 
             success: true, 
             message: "Database connected perfectly!", 
-            coursesCount,
-            envStatus: {
-                DATABASE_URL_SET: !!process.env.DATABASE_URL,
-                DIRECT_URL_SET: !!process.env.DIRECT_URL,
-                JWT_SECRET_SET: !!process.env.JWT_SECRET,
-                POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
-                POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
-                POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
-            }
+            coursesCount
         });
     } catch (error) {
+        console.error("Database connection failed:", error);
         res.status(500).json({ 
             success: false, 
-            message: "Database connection failed", 
-            errorName: error.name,
-            errorMessage: error.message,
-            stack: error.stack,
-            envStatus: {
-                DATABASE_URL_SET: !!process.env.DATABASE_URL,
-                DIRECT_URL_SET: !!process.env.DIRECT_URL,
-                JWT_SECRET_SET: !!process.env.JWT_SECRET,
-                POSTGRES_PRISMA_URL_SET: !!process.env.POSTGRES_PRISMA_URL,
-                POSTGRES_URL_SET: !!process.env.POSTGRES_URL,
-                POSTGRES_URL_NON_POOLING_SET: !!process.env.POSTGRES_URL_NON_POOLING
-            }
+            message: "Database connection failed. Check server logs."
         });
     }
 });
@@ -1323,6 +1344,94 @@ app.delete('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (
     }
 });
 
+app.get('/api/courses/admin/learning-paths', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const enrollments = await prisma.courseEnrollment.findMany({
+            where: { learningPath: { not: null } },
+            include: {
+                student: { select: { id: true, name: true, email: true } },
+                course: { select: { id: true, title: true } }
+            },
+            orderBy: { enrolledAt: 'desc' }
+        });
+        apiResponse(res, true, 'Learning paths fetched', enrollments);
+    } catch (error) {
+        console.error('Error fetching learning paths:', error);
+        apiResponse(res, false, 'Failed to fetch learning paths', error.message, 500);
+    }
+});
+
+app.post('/api/courses/admin/update-progress', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const { studentId, courseId, progress, completedAt, learningPath } = req.body;
+        
+        let enrollment = await prisma.courseEnrollment.findUnique({
+            where: { courseId_studentId: { courseId, studentId } }
+        });
+        
+        if (!enrollment) {
+            enrollment = await prisma.courseEnrollment.create({
+                data: {
+                    courseId,
+                    studentId,
+                    progress: parseFloat(progress) || 0,
+                    learningPath: learningPath || null,
+                    completedAt: completedAt ? new Date(completedAt) : null
+                }
+            });
+        } else {
+            let finalLearningPath = learningPath !== undefined ? learningPath : enrollment.learningPath;
+            let finalProgress = parseFloat(progress) || 0;
+            let finalCompletedAt = completedAt ? new Date(completedAt) : null;
+
+            if (learningPath && enrollment.learningPath) {
+                try {
+                    const existingSteps = JSON.parse(enrollment.learningPath);
+                    const newSteps = JSON.parse(learningPath);
+                    const combinedSteps = [...existingSteps, ...newSteps];
+                    finalLearningPath = JSON.stringify(combinedSteps);
+                    
+                    const completedCount = combinedSteps.filter(s => s.completed).length;
+                    finalProgress = Math.round((completedCount / combinedSteps.length) * 100);
+                    
+                    if (completedCount === combinedSteps.length) {
+                        finalCompletedAt = enrollment.completedAt || new Date();
+                    } else {
+                        finalCompletedAt = null;
+                    }
+                } catch (e) {
+                    console.error("Error parsing learning paths for merge:", e);
+                }
+            } else if (!learningPath && progress === undefined) {
+                finalProgress = enrollment.progress;
+                finalCompletedAt = enrollment.completedAt;
+            } else if (learningPath && !enrollment.learningPath) {
+                // Initial learning path assigned, recalculate progress just in case
+                try {
+                    const newSteps = JSON.parse(learningPath);
+                    if (newSteps.length > 0) {
+                        const completedCount = newSteps.filter(s => s.completed).length;
+                        finalProgress = Math.round((completedCount / newSteps.length) * 100);
+                    }
+                } catch(e) {}
+            }
+
+            enrollment = await prisma.courseEnrollment.update({
+                where: { courseId_studentId: { courseId, studentId } },
+                data: {
+                    progress: finalProgress,
+                    learningPath: finalLearningPath,
+                    completedAt: finalCompletedAt
+                }
+            });
+        }
+        apiResponse(res, true, 'Progress updated successfully', enrollment);
+    } catch (error) {
+        console.error('Error updating progress:', error);
+        apiResponse(res, false, 'Internal server error', error.message, 500);
+    }
+});
+
 app.get('/api/courses/my-courses', authenticateUser, async (req, res) => {
     try {
         const studentId = req.user.userId;
@@ -1345,6 +1454,7 @@ app.get('/api/courses/my-courses', authenticateUser, async (req, res) => {
             description: e.course.description,
             thumbnail: e.course.thumbnail,
             progress: e.progress,
+            learningPath: e.learningPath,
             completedAt: e.completedAt,
             hasReviewed: e.course.reviews.length > 0
         }));
@@ -1353,6 +1463,59 @@ app.get('/api/courses/my-courses', authenticateUser, async (req, res) => {
     } catch (error) {
         console.error('Error fetching my courses:', error);
         apiResponse(res, false, 'Failed to fetch your courses', error.message, 500);
+    }
+});
+
+app.post('/api/courses/:id/complete-step', authenticateUser, async (req, res) => {
+    try {
+        const { id: courseId } = req.params;
+        const { stepIndex } = req.body;
+        const studentId = req.user.userId;
+
+        const enrollment = await prisma.courseEnrollment.findUnique({
+            where: { courseId_studentId: { courseId, studentId } }
+        });
+
+        if (!enrollment) {
+            return apiResponse(res, false, 'Enrollment not found', null, 404);
+        }
+
+        let steps = [];
+        try {
+            steps = JSON.parse(enrollment.learningPath || '[]');
+        } catch {
+            return apiResponse(res, false, 'Invalid learning path data', null, 400);
+        }
+
+        if (stepIndex < 0 || stepIndex >= steps.length) {
+            return apiResponse(res, false, 'Invalid step index', null, 400);
+        }
+
+        // Mark the step as completed
+        steps[stepIndex].completed = true;
+
+        // Auto-calculate progress
+        const completedCount = steps.filter(s => s.completed).length;
+        const progress = Math.round((completedCount / steps.length) * 100);
+        const allDone = completedCount === steps.length;
+
+        const updated = await prisma.courseEnrollment.update({
+            where: { courseId_studentId: { courseId, studentId } },
+            data: {
+                learningPath: JSON.stringify(steps),
+                progress,
+                completedAt: allDone ? new Date() : null
+            }
+        });
+
+        apiResponse(res, true, allDone ? 'Congratulations! Course completed!' : 'Step completed!', {
+            progress,
+            learningPath: JSON.stringify(steps),
+            completedAt: updated.completedAt
+        });
+    } catch (error) {
+        console.error('Error completing step:', error);
+        apiResponse(res, false, 'Failed to complete step', error.message, 500);
     }
 });
 

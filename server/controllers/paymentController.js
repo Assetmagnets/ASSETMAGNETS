@@ -21,11 +21,12 @@ export const createOrder = async (req, res) => {
             key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummy_secret_change_me'
         });
 
+        const studentId = req.user.userId;
         const options = {
             amount: price * 100, // amount in smallest currency unit (paise)
             currency: "INR",
             receipt: `rcpt_${courseId.substring(0,8)}_${Date.now()}`,
-            notes: { courseId }
+            notes: { courseId, studentId }
         };
 
         const order = await razorpay.orders.create(options);
@@ -63,6 +64,10 @@ export const verifyPayment = async (req, res) => {
             const order = await razorpay.orders.fetch(razorpay_order_id);
             if (!order || !order.notes || order.notes.courseId !== courseId) {
                 return res.status(400).json({ message: 'Payment order does not match the requested course.' });
+            }
+
+            if (order.notes.studentId !== studentId) {
+                return res.status(403).json({ message: 'Payment order does not belong to the current user. Fraud detected.' });
             }
 
             // Payment is fully verified

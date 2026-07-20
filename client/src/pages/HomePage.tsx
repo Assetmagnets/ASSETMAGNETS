@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Zap, Shield, Globe, Database, Brain, Rocket, Monitor, Cloud, Star, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import SEO from '../components/common/SEO';
+import ChatWidget from '../components/chatbot/ChatWidget';
 
 export default function HomePage() {
   const clientLogos = [
@@ -401,6 +402,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      
+      <ChatWidget />
     </div>
   );
 }

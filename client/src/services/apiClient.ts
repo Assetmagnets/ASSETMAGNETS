@@ -7,19 +7,16 @@ import { API_BASE_URL } from '../config';
 const apiClient: AxiosInstance = axios.create({
   baseURL: '/api',  // Works with Vite proxy in dev and Vercel rewrites in production
   timeout: 10000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 
-// Request interceptor to add auth token
+// Request interceptor to add CSRF header if needed in the future
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     return config;
   },
   (error) => {
@@ -37,7 +34,6 @@ apiClient.interceptors.response.use(
       // Token expired or invalid — redirect to login only if not already there
       const isLoginPage = window.location.pathname === '/login';
       if (!isLoginPage) {
-        localStorage.removeItem('auth_token');
         localStorage.removeItem('user_data');
         window.location.href = '/login';
       }

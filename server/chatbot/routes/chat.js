@@ -7,6 +7,17 @@ import { chatRateLimiter, groqLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
+// Basic defense-in-depth backend sanitizer for Chatbot
+function sanitizeChatOutput(text) {
+    if (!text) return text;
+    return text
+        .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Strip script tags completely
+        .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '') // Strip iframes completely
+        .replace(/<object\b[^<]*(?:(?!<\/object>)<[^<]*)*<\/object>/gi, '') // Strip objects
+        .replace(/\bjavascript:/gi, 'blocked-javascript:')                   // Disable javascript URIs
+        .replace(/\bon\w+\s*=/gi, 'blocked-handler=');                       // Disable inline event handlers
+}
+
 function buildContext(rawMessage) {
     const targetPage = detectTargetPage(rawMessage);
     const { context, sources } = getContextForQuery(targetPage);
@@ -31,7 +42,7 @@ router.post('/chat', chatRateLimiter, validateChatInput, async (req, res, next) 
         const structuredData = await generateAnswer(context, originalMessage || cleanMessage, chatHistory);
         
         res.json({ 
-            reply: structuredData.answer, 
+            reply: sanitizeChatOutput(structuredData.answer), 
             sources,
             metadata: {
                 topics: structuredData.topicsDetected,
@@ -60,8 +71,11 @@ router.post('/chat/stream', chatRateLimiter, validateChatInput, async (req, res,
         let fullJsonString = '';
 
         for await (const chunk of stream) {
-            const token = chunk.choices[0]?.delta?.content || '';
+            let token = chunk.choices[0]?.delta?.content || '';
             if (token) {
+                // Apply inline sanitization to the raw token string
+                // Note: stream sanitization is tricky, but we can block blatant patterns
+                token = sanitizeChatOutput(token);
                 fullJsonString += token;
                 // We stream the raw JSON string chunks to the client.
                 // The client will use regex to extract the "answer" field for the typing effect.

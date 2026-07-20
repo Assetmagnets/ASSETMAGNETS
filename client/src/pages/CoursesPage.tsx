@@ -16,9 +16,10 @@ import {
   ArrowDown
 } from 'lucide-react';
 import { Card, Button } from '../components/ui';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import SEO from '../components/common/SEO';
 import { API_BASE_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 /* =====================
     Course Interface 
@@ -46,6 +47,7 @@ export default function CoursesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [hoveredCourse, setHoveredCourse] = useState<string | null>(null);
+  const { isAuthenticated, user } = useAuth();
 
   // --- NEW: ENROLLMENT STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -79,15 +81,20 @@ export default function CoursesPage() {
   ===================== */
   // 1. Open the Modal
   const handleEnrollClick = (course: Course) => {
-    // 1. Check if user is logged in
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
+    // 1. Check if user is logged in using the context
+    if (!isAuthenticated) {
       navigate('/login');
       return;
     }
 
-    // 3. If logged in, open the modal
+    // 3. If logged in, open the modal and prepopulate data
     setTargetCourse(course);
+    setFormData({
+      name: user?.name || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      company: user?.company || ''
+    });
     setStatus({ loading: false, msg: '', type: '' });
     setIsModalOpen(true);
   };
@@ -108,13 +115,13 @@ export default function CoursesPage() {
       const token = localStorage.getItem('auth_token');
       const price = targetCourse.discountPrice ? targetCourse.discountPrice : targetCourse.price;
 
-      if (price === 0) {
+      if (!price || price === 0) {
         // --- FREE COURSE ENROLLMENT ---
         const res = await fetch(`${API_BASE_URL}/api/enroll`, {
           method: 'POST',
+          credentials: 'include',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             name: formData.name,
@@ -153,9 +160,9 @@ export default function CoursesPage() {
       // 2. Create Order via Backend
       const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
          method: 'POST',
+         credentials: 'include',
          headers: {
-             'Content-Type': 'application/json',
-             'Authorization': `Bearer ${token}`
+             'Content-Type': 'application/json'
          },
          body: JSON.stringify({ courseId: targetCourse.id })
       });
@@ -178,9 +185,9 @@ export default function CoursesPage() {
                   // 4. Verify Payment and Enroll
                   const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
                       method: 'POST',
+                      credentials: 'include',
                       headers: {
-                          'Content-Type': 'application/json',
-                          'Authorization': `Bearer ${token}`
+                          'Content-Type': 'application/json'
                       },
                       body: JSON.stringify({
                           razorpay_order_id: response.razorpay_order_id,

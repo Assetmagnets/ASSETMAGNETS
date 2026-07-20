@@ -16,7 +16,9 @@ import {
   Moon,
   Sun,
   Palette,
-  Package
+  Package,
+  Award,
+  TrendingUp
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
@@ -34,6 +36,8 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Users', href: '/admin/users', icon: Users },
     { name: 'Courses', href: '/admin/courses', icon: BookOpen },
+    { name: 'Certificates', href: '/admin/certificates', icon: Award },
+    { name: 'Learning Paths', href: '/admin/learning-paths', icon: TrendingUp },
     { name: 'Jobs', href: '/admin/jobs', icon: Briefcase },
     { name: 'Products', href: '/admin/products', icon: Package },
     { name: 'Blog', href: '/admin/blog', icon: Edit2 },

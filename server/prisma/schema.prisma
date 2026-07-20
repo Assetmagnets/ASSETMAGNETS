@@ -99,14 +99,17 @@ model User {
   avatar          String?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @default(now()) @updatedAt
-  phone           String?            @db.VarChar(20)
-  company         String?            @db.VarChar(255)
-  isApproved      Boolean?           @default(true) @map("is_approved")
-  enrollments     CourseEnrollment[]
+  phone              String?            @db.VarChar(20)
+  company            String?            @db.VarChar(255)
+  isApproved         Boolean?           @default(true) @map("is_approved")
+  resetPasswordToken String?            @map("reset_password_token")
+  resetPasswordExpires DateTime?        @map("reset_password_expires")
+  enrollments        CourseEnrollment[]
   courses         Course[]
   jobApplications JobApplication[]
   notifications   Notification[]
   reviews         CourseReview[]
+  certificates    Certificate[]
 
   @@map("users")
 }
@@ -134,6 +137,7 @@ model Course {
   modules          CourseModule[]
   instructor       User?              @relation(fields: [instructorId], references: [id], onDelete: Restrict)
   reviews          CourseReview[]
+  certificates     Certificate[]
 
   @@map("courses")
 }
@@ -168,14 +172,15 @@ model Lesson {
 }
 
 model CourseEnrollment {
-  id          String    @id @default(dbgenerated("gen_random_uuid()"))
-  courseId    String    @map("course_id")
-  studentId   String    @map("student_id")
-  enrolledAt  DateTime  @default(now()) @map("enrolled_at")
-  progress    Float     @default(0)
-  completedAt DateTime? @map("completed_at")
-  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  student     User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id           String    @id @default(dbgenerated("gen_random_uuid()"))
+  courseId     String    @map("course_id")
+  studentId    String    @map("student_id")
+  enrolledAt   DateTime  @default(now()) @map("enrolled_at")
+  progress     Float     @default(0)
+  learningPath String?   @db.Text @map("learning_path")
+  completedAt  DateTime? @map("completed_at")
+  course       Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student      User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([courseId, studentId])
   @@map("course_enrollments")
@@ -374,4 +379,18 @@ model SystemSetting {
   updatedAt DateTime @updatedAt
 
   @@map("system_settings")
+}
+
+model Certificate {
+  id          String   @id @default(uuid())
+  studentId   String   @map("student_id")
+  courseId    String   @map("course_id")
+  fileUrl     String   @map("file_url")
+  issuedBy    String   @map("issued_by") // admin user id or name
+  issuedAt    DateTime @default(now()) @map("issued_at")
+  
+  student     User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("certificates")
 }

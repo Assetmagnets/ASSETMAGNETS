@@ -155,16 +155,11 @@ export default function AdminDashboard() {
       setError(null);
 
       try {
-        const token = localStorage.getItem('auth_token');
-        if (!token) {
-          throw new Error("No authentication token found. Please log in.");
-        }
-
         // 1. Fetch Stats
         const statsResponse = await fetch(`${API_BASE_URL}/api/admin/stats`, {
+          credentials: 'include',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Content-Type': 'application/json'
           }
         });
 
@@ -188,9 +183,9 @@ export default function AdminDashboard() {
 
         // 2. Fetch Recent Activity
         const activityResponse = await fetch(`${API_BASE_URL}/api/admin/recent-activity`, {
+          credentials: 'include',
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Content-Type': 'application/json'
           }
         });
 
