@@ -16,7 +16,7 @@ export interface RegisterPayload {
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<{ user: User }>;
   register: (data: RegisterPayload) => Promise<{ user: User }>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateUser: (user: Partial<User>) => void;
 }
 
@@ -101,8 +101,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 
   /* ---------- LOGOUT ---------- */
-  const logout = () => {
-    authService.logout();
+  const logout = async () => {
+    await authService.logout();
     setAuthState({
       user: null,
       token: null,

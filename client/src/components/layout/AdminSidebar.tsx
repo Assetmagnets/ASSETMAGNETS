@@ -55,8 +55,8 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     return location.pathname.startsWith(href);
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     window.location.href = '/';
   };
 

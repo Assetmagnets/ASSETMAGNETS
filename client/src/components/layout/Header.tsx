@@ -24,6 +24,11 @@ export default function Header() {
   const location = useLocation();
   const productsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const handleLogout = async () => {
+    await logout();
+    window.location.href = '/';
+  };
+
   // DEBUG LOG: Run this to see what the Header thinks the user role is
   useEffect(() => {
     if (isAuthenticated) {
@@ -125,7 +130,7 @@ export default function Header() {
         </Link>
       </div>
       <div className="p-2 border-t border-gray-100 dark:border-gray-700">
-        <button onClick={logout} className="w-full flex items-center px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors">
+        <button onClick={handleLogout} className="w-full flex items-center px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg transition-colors">
           <LogOut className="w-4 h-4 mr-3" />
           Logout
         </button>
@@ -305,7 +310,7 @@ export default function Header() {
                     Dashboard
                   </Link>
                   
-                  <button onClick={logout} className="w-full flex items-center px-3 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg">
+                  <button onClick={handleLogout} className="w-full flex items-center px-3 py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-lg">
                     <LogOut className="w-5 h-5 mr-3" />
                     Logout
                   </button>
