@@ -301,7 +301,7 @@ export default function CoursesPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-white dark:bg-gray-900">
       <SEO
         title="Courses"
         description="Master AI with expert-led courses from ASSETMAGNETS. Browse our catalog of Machine Learning, Data Science, and AI courses."
@@ -309,64 +309,57 @@ export default function CoursesPage() {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 py-24">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-          {/* Animated floating elements */}
-          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
-          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
-          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+      <section className="relative overflow-hidden bg-gray-50 dark:bg-gray-900 pt-24 pb-16 lg:pt-32 lg:pb-24 border-b border-gray-200 dark:border-gray-800">
+        {/* Background Gradients */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl overflow-hidden pointer-events-none">
+          <div className="absolute -top-24 -left-24 w-96 h-96 bg-orange-500/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+          <div className="absolute top-24 -right-24 w-96 h-96 bg-amber-500/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-200"></div>
+          <div className="absolute -bottom-24 left-1/3 w-96 h-96 bg-yellow-500/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-400"></div>
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-medium mb-8 shadow-sm">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 text-sm font-bold mb-8 shadow-sm border border-orange-200 dark:border-orange-800/50 animate-fade-in-up">
             <BookOpen className="w-4 h-4 mr-2" />
-            Learn from Industry Experts
+            Premium Learning Experience
           </div>
-
-          <div className="flex justify-center w-full mb-8">
-            <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
-          </div>
-
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            Master AI with{' '} <br />
-            <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl lg:text-7xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight animate-fade-in-up animation-delay-200">
+            Master AI with <br className="hidden sm:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500">
               Expert-Led Courses
             </span>
           </h1>
-
-          <p className="text-xl text-gray-600 max-w-4xl mx-auto mb-12">
-            Transform your career with comprehensive AI courses designed by industry leaders.
+          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed animate-fade-in-up animation-delay-400">
+            Transform your career with comprehensive, project-based courses designed by industry leaders. Learn practical skills that get you hired.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in-up animation-delay-600">
             <Button
-              onClick={scrollToCourses} // Add this line
-              size="lg"
-              className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              onClick={scrollToCourses}
+              className="px-8 py-4 text-lg font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-lg shadow-orange-600/30 transform hover:-translate-y-1 transition-all duration-300 w-full sm:w-auto flex items-center justify-center group"
             >
-              Browse All Courses
-              <ArrowDown className="w-5 h-5 ml-2" />
+              Explore Catalog
+              <ArrowDown className="w-5 h-5 ml-2 group-hover:translate-y-1 transition-transform" />
             </Button>
           </div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="py-12 bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
+      <section className="py-6 bg-white dark:bg-gray-900 sticky top-16 z-30 border-b border-gray-200 dark:border-gray-800 shadow-sm backdrop-blur-xl bg-opacity-90 dark:bg-opacity-90 transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap sm:justify-center gap-3 snap-x scrollbar-hide hide-scrollbar">
             {categories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-6 py-3 rounded-full font-medium transition-all duration-300 ${selectedCategory === cat.id
-                  ? 'bg-gradient-to-r from-orange-600 to-orange-800 text-white shadow-lg scale-105'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-orange-50'
+                className={`snap-center shrink-0 px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 whitespace-nowrap ${selectedCategory === cat.id
+                  ? 'bg-orange-600 text-white shadow-md shadow-orange-600/20 scale-105'
+                  : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 hover:border-orange-200 dark:hover:border-orange-800'
                   }`}
               >
-                {cat.name} ({cat.count})
+                {cat.name} 
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs transition-colors ${selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'}`}>
+                  {cat.count}
+                </span>
               </button>
             ))}
           </div>
@@ -374,101 +367,119 @@ export default function CoursesPage() {
       </section>
 
       {/* Course Grid */}
-      <section className="py-16 bg-white dark:bg-gray-800" id="courses-section">
+      <section className="py-16 bg-gray-50 dark:bg-gray-900" id="courses-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {isLoading ? (
-            <div className="text-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
-              <p className="mt-4 text-gray-500">Loading courses...</p>
+            <div className="text-center py-20 flex flex-col items-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-orange-600"></div>
+              <p className="mt-6 text-gray-500 font-medium">Loading courses...</p>
             </div>
           ) : filteredCourses.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-xl text-gray-500">No courses found in this category.</p>
+            <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm max-w-2xl mx-auto">
+              <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No courses found</h3>
+              <p className="text-gray-500 dark:text-gray-400">There are currently no courses in this category. Please check back later.</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredCourses.map((course) => {
                 const IconComponent = getCourseIcon(course.category);
                 const gradient = getGradient(course.level);
 
                 return (
-                  <div
-                    key={course.id}
-                    className="group"
-                    onMouseEnter={() => setHoveredCourse(course.id)}
-                    onMouseLeave={() => setHoveredCourse(null)}
+                  <Card 
+                    key={course.id} 
+                    className="group flex flex-col bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 hover:border-orange-500/30 transition-all duration-300"
                   >
-                    <Card className="h-full bg-white dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-500 border-0 flex flex-col relative overflow-hidden">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
-
-                      <div className="p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className={`w-12 h-12 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center shadow-lg transition-transform duration-500 ${hoveredCourse === course.id ? 'rotate-6 scale-110' : ''}`}>
-                            <IconComponent className="w-6 h-6 text-white" />
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                            <span className="text-sm font-bold text-gray-700 dark:text-gray-200">{Number(course.rating).toFixed(1)}</span>
-                          </div>
+                    {/* Course Image / Thumbnail */}
+                    <div className="relative h-60 overflow-hidden bg-gray-100 dark:bg-gray-900">
+                      {course.thumbnail ? (
+                        <img 
+                          src={course.thumbnail.startsWith('http') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`} 
+                          alt={course.title} 
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                        />
+                      ) : (
+                        <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center group-hover:scale-105 transition-transform duration-700`}>
+                          <IconComponent className="w-24 h-24 text-white/30" />
                         </div>
+                      )}
+                      
+                      {/* Dark overlay on hover */}
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-orange-600 transition-colors">
-                          {course.title}
-                        </h3>
+                      {/* Floating Badges */}
+                      <div className="absolute top-4 left-4 flex flex-col gap-2">
+                        <span className={`px-3 py-1.5 text-xs font-bold rounded-full shadow-lg backdrop-blur-md bg-white/95 dark:bg-gray-900/95 ${getLevelColor(course.level)}`}>
+                          {course.level}
+                        </span>
+                      </div>
+                      <div className="absolute top-4 right-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
+                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">{Number(course.rating).toFixed(1)}</span>
+                      </div>
+                    </div>
 
-                        <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2 mb-4">
-                          {course.shortDescription || course.description}
-                        </p>
-
-                        <div className="flex items-center text-xs font-medium mb-4">
-                          <span className={`px-2 py-1 rounded-full ${getLevelColor(course.level)}`}>
-                            {course.level}
-                          </span>
-                          <span className="ml-3 text-gray-400">{course.category}</span>
+                    {/* Course Info */}
+                    <div className="p-6 md:p-8 flex flex-col flex-1">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className={`p-1.5 rounded-lg bg-orange-100 dark:bg-orange-900/30`}>
+                          <IconComponent className="w-4 h-4 text-orange-600 dark:text-orange-400" />
                         </div>
+                        <div className="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest">
+                          {course.category}
+                        </div>
+                      </div>
+                      
+                      <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-2">
+                        {course.title}
+                      </h3>
+                      
+                      <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mb-6 line-clamp-2 flex-1">
+                        {course.shortDescription || course.description}
+                      </p>
 
-                        <div className="grid grid-cols-2 gap-4 py-4 border-t border-gray-100 dark:border-gray-600">
-                          <div className="flex items-center text-sm text-gray-500">
-                            <Clock className="w-4 h-4 mr-2 text-orange-500" />
-                            {course.duration}
+                      <div className="grid grid-cols-2 gap-4 py-5 border-t border-gray-100 dark:border-gray-700 mb-6">
+                        <div className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+                          <div className="bg-orange-50 dark:bg-gray-700 p-2 rounded-full mr-3">
+                            <Clock className="w-4 h-4 text-orange-500" />
                           </div>
-                          <div className="flex items-center text-sm text-gray-500">
-                            <Users className="w-4 h-4 mr-2 text-orange-500" />
-                            {course.enrollmentCount.toLocaleString()}
+                          {course.duration}
+                        </div>
+                        <div className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
+                          <div className="bg-orange-50 dark:bg-gray-700 p-2 rounded-full mr-3">
+                            <Users className="w-4 h-4 text-orange-500" />
                           </div>
+                          {course.enrollmentCount.toLocaleString()}
                         </div>
                       </div>
 
-                      <div className="p-6 pt-0 mt-auto">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            {course.discountPrice ? (
-                              <div className="flex flex-col">
-                                <span className="text-2xl font-bold text-orange-600">₹{course.discountPrice}</span>
-                                <span className="text-xs text-gray-400 line-through">₹{course.price}</span>
-                              </div>
-                            ) : (
-                              <span className="text-2xl font-bold text-orange-600">₹{course.price}</span>
-                            )}
-                          </div>
-
-                          {/* --- MODIFIED BUTTON START --- */}
-                          {/* Using a standard button tag to ensure click events work perfectly */}
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation(); // Stops click from triggering card hover effects
-                              handleEnrollClick(course);
-                            }}
-                            className="px-6 py-2 rounded-lg font-bold bg-gradient-to-r from-orange-600 to-orange-800 text-white shadow-md hover:shadow-xl transform active:scale-95 transition-all"
-                          >
-                            Enroll Now
-                          </button>
-                          {/* --- MODIFIED BUTTON END --- */}
-
+                      {/* Footer / Price / Enroll */}
+                      <div className="flex items-center justify-between mt-auto">
+                        <div className="flex flex-col">
+                          {course.discountPrice ? (
+                            <>
+                              <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">₹{course.discountPrice}</span>
+                              <span className="text-sm text-gray-400 line-through font-medium mt-0.5">₹{course.price}</span>
+                            </>
+                          ) : (
+                            <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
+                              {course.price === 0 ? 'Free' : `₹${course.price}`}
+                            </span>
+                          )}
                         </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEnrollClick(course);
+                          }}
+                          className="px-6 py-3 rounded-xl font-bold bg-gray-900 hover:bg-orange-600 text-white dark:bg-white dark:text-gray-900 dark:hover:bg-orange-500 dark:hover:text-white shadow-md hover:shadow-xl transform active:scale-95 transition-all flex items-center"
+                        >
+                          Enroll <ArrowRight className="w-4 h-4 ml-2 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-2 transition-all" />
+                        </button>
                       </div>
-                    </Card>
-                  </div>
+                    </div>
+                  </Card>
                 );
               })}
             </div>
@@ -480,26 +491,26 @@ export default function CoursesPage() {
            POPUP MODAL FORM
       ===================== */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative animate-in fade-in zoom-in duration-300">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden relative animate-in fade-in zoom-in duration-300 border border-gray-100 dark:border-gray-700">
 
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white relative">
+            <div className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-orange-600 dark:to-orange-800 p-8 text-white relative">
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20 rounded-full p-1 transition"
+                className="absolute top-4 right-4 text-gray-400 hover:text-white hover:bg-white/10 rounded-full p-2 transition"
               >
                 <X size={20} />
               </button>
-              <h2 className="text-2xl font-bold">Enroll in Course</h2>
-              <p className="text-orange-100 text-sm mt-1">{targetCourse?.title}</p>
+              <h2 className="text-2xl font-extrabold mb-1">Join the Course</h2>
+              <p className="text-gray-300 dark:text-orange-100 text-sm font-medium line-clamp-1">{targetCourse?.title}</p>
             </div>
 
             {/* Modal Form */}
-            <div className="p-6">
-              <form onSubmit={submitEnrollment} className="space-y-4">
+            <div className="p-8">
+              <form onSubmit={submitEnrollment} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
                   <input
                     type="text"
                     name="name"
@@ -507,12 +518,12 @@ export default function CoursesPage() {
                     value={formData.name}
                     onChange={handleFormChange}
                     placeholder="Enter your full name"
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
                   <input
                     type="email"
                     name="email"
@@ -520,12 +531,12 @@ export default function CoursesPage() {
                     value={formData.email}
                     onChange={handleFormChange}
                     placeholder="Enter your email address"
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contact Number</label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contact Number</label>
                   <input
                     type="tel"
                     name="phone"
@@ -533,12 +544,12 @@ export default function CoursesPage() {
                     value={formData.phone}
                     onChange={handleFormChange}
                     placeholder="Enter your contact number"
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Company / Organization</label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Company / Organization</label>
                   <input
                     type="text"
                     name="company"
@@ -546,14 +557,14 @@ export default function CoursesPage() {
                     value={formData.company}
                     onChange={handleFormChange}
                     placeholder="Enter your company or college name"
-                    className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
                   />
                 </div>
 
                 {/* Status Message */}
                 {status.msg && (
-                  <div className={`p-3 rounded-lg text-sm flex items-center ${status.type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {status.type === 'success' && <CheckCircle className="w-4 h-4 mr-2" />}
+                  <div className={`p-4 rounded-xl text-sm font-medium flex items-center ${status.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                    {status.type === 'success' ? <CheckCircle className="w-5 h-5 mr-3 flex-shrink-0" /> : <AlertCircle className="w-5 h-5 mr-3 flex-shrink-0" />}
                     {status.msg}
                   </div>
                 )}
@@ -561,9 +572,14 @@ export default function CoursesPage() {
                 <button
                   type="submit"
                   disabled={status.loading}
-                  className="w-full bg-gradient-to-r from-orange-600 to-orange-800 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transform active:scale-95 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-600/30 transform active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-4"
                 >
-                  {status.loading ? 'Processing...' : (
+                  {status.loading ? (
+                     <span className="flex items-center justify-center">
+                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                       Processing...
+                     </span>
+                  ) : (
                     targetCourse && (targetCourse.discountPrice || targetCourse.price) 
                       ? `Pay ₹${targetCourse.discountPrice || targetCourse.price} & Enroll` 
                       : 'Enroll for Free'

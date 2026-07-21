@@ -27,13 +27,47 @@ export function loadVectorStore() {
 }
 
 /**
- * Get ALL knowledge base content as context.
+ * Format all context with clear source labels for the LLM.
+ * Groups content by page and adds clear section markers.
+ */
+function formatContextForLLM(chunks) {
+    // Group chunks by source page
+    const grouped = {};
+    for (const chunk of chunks) {
+        const source = chunk.source || '/';
+        if (!grouped[source]) grouped[source] = [];
+        grouped[source].push(chunk.text);
+    }
+
+    // Format with clear section markers for each page
+    const sourceLabels = {
+        '/': 'HOME PAGE',
+        '/about': 'ABOUT US PAGE',
+        '/services': 'SERVICES PAGE',
+        '/courses': 'COURSES PAGE',
+        '/contact': 'CONTACT PAGE',
+        '/careers': 'CAREERS PAGE',
+        '/blog': 'BLOG PAGE',
+        '/products': 'PRODUCTS PAGE',
+    };
+
+    const sections = [];
+    for (const [source, texts] of Object.entries(grouped)) {
+        const label = sourceLabels[source] || `PAGE: ${source}`;
+        sections.push(`=== ${label} (${source}) ===\n${texts.join('\n')}`);
+    }
+
+    return sections.join('\n\n');
+}
+
+/**
+ * Get ALL knowledge base content as formatted context.
  * Since the knowledge base is small (~9 pages), we send everything to the LLM
  * and let it find the relevant information. This is far more reliable than
  * vector search for small datasets and eliminates the need for @xenova/transformers.
  */
 export function getAllContext() {
-    return knowledgeBase.map(item => item.text).join('\n\n');
+    return formatContextForLLM(knowledgeBase);
 }
 
 /**
@@ -61,7 +95,7 @@ export function getContextForQuery(targetPage = null) {
     const ordered = [...targetChunks, ...otherChunks];
 
     return {
-        context: ordered.map(item => item.text).join('\n\n'),
+        context: formatContextForLLM(ordered),
         sources: [...new Set(ordered.map(item => item.source))],
     };
 }
@@ -69,3 +103,6 @@ export function getContextForQuery(targetPage = null) {
 export function getChunkCount() {
     return knowledgeBase.length;
 }
+
+// Auto-load on Vercel cold start
+loadVectorStore();

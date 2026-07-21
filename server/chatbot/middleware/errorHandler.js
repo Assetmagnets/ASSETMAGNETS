@@ -10,6 +10,25 @@ export function errorHandler(err, req, res, _next) {
         });
     }
 
+    // Handle specific error types with user-friendly messages
+    if (err.message?.includes('API key')) {
+        return res.status(503).json({
+            error: 'The AI service is temporarily unavailable. Please try again later.',
+        });
+    }
+
+    if (err.message?.includes('timeout') || err.code === 'ETIMEDOUT') {
+        return res.status(504).json({
+            error: 'The request took too long. Please try again with a shorter question.',
+        });
+    }
+
+    if (err.message?.includes('model') || err.message?.includes('capacity')) {
+        return res.status(503).json({
+            error: 'Our AI is handling heavy traffic right now. Please try again in a few seconds.',
+        });
+    }
+
     const statusCode = err.status || err.statusCode || 500;
     res.status(statusCode).json({
         error: 'Something went wrong. Please try again.',

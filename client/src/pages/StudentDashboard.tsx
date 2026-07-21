@@ -178,16 +178,16 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-10">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-24 md:pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-8 md:space-y-10">
 
         {/* Welcome Section */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-gray-200 dark:border-gray-800 pb-10">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-gray-200 dark:border-gray-800 pb-8 md:pb-10">
           <div>
-            <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               Welcome back, <span className="text-orange-600">{user?.name}</span>
             </h1>
-            <p className="text-gray-500 mt-2 text-lg font-medium">Continue your professional learning journey with ASSETMAGNETS.</p>
+            <p className="text-gray-500 mt-2 text-base md:text-lg font-medium">Continue your professional learning journey with ASSETMAGNETS.</p>
           </div>
 
           <div className="max-w-sm lg:text-right">
@@ -277,7 +277,67 @@ export default function StudentDashboard() {
                 </div>
 
                 <Card className="p-0 overflow-hidden border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-2xl">
-                  <div className="overflow-x-auto">
+                  {/* Mobile View */}
+                  <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
+                    {courses.filter(c => c.learningPath).map(course => {
+                      const steps = parseLearningPath(course.learningPath);
+                      if (steps.length === 0) return null;
+                      const completedCount = steps.filter(s => s.completed).length;
+                      return (
+                        <div key={course.id} className="p-4 space-y-3">
+                          <div className="font-bold text-sm text-gray-900 dark:text-white">{course.title}</div>
+                          
+                          <div className="space-y-1 bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg">
+                            {(() => {
+                              const firstUncompletedIndex = steps.findIndex(s => !s.completed);
+                              if (firstUncompletedIndex !== -1) {
+                                const s = steps[firstUncompletedIndex];
+                                return (
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shrink-0" />
+                                    <span className="text-gray-900 dark:text-white font-medium line-clamp-1">
+                                      Ch.{firstUncompletedIndex + 1}: {s.step}
+                                    </span>
+                                  </div>
+                                );
+                              } else {
+                                return (
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <CheckCircle size={14} className="text-green-500 shrink-0" />
+                                    <span className="text-green-600 font-medium">
+                                      All tasks completed
+                                    </span>
+                                  </div>
+                                );
+                              }
+                            })()}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1">
+                            <div className="flex items-center gap-2 flex-1 max-w-[60%]">
+                              <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                                <div className={`h-full rounded-full ${course.completedAt ? 'bg-green-500' : 'bg-orange-500'}`} style={{ width: `${course.progress}%` }} />
+                              </div>
+                              <span className="text-xs font-bold text-gray-600 dark:text-gray-400 shrink-0">{Math.round(course.progress)}%</span>
+                            </div>
+                            
+                            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 ${
+                              course.completedAt 
+                                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
+                                : completedCount > 0 
+                                  ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+                                  : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+                            }`}>
+                              {course.completedAt ? 'Completed' : completedCount > 0 ? `${completedCount}/${steps.length} Done` : 'Not Started'}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop View */}
+                  <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left">
                       <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
                         <tr>
@@ -466,14 +526,14 @@ export default function StudentDashboard() {
                                       )}
                                     </div>
                                     
-                                    <div className={`flex-1 min-w-0 p-3 rounded-xl border transition-all ${
+                                    <div className={`flex-1 min-w-0 p-2.5 md:p-3 rounded-xl border transition-all ${
                                       s.type === 'current' 
                                         ? 'bg-white dark:bg-gray-800 border-orange-200 dark:border-orange-900/50 shadow-sm' 
                                         : s.completed 
                                           ? 'bg-gray-50/50 dark:bg-gray-800/30 border-green-100 dark:border-green-900/20' 
                                           : 'bg-transparent border-transparent opacity-60'
                                     }`}>
-                                      <div className="flex justify-between items-start gap-2">
+                                      <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-2">
                                         <div>
                                           <span className={`text-[9px] font-black uppercase tracking-wider ${
                                             s.completed ? 'text-green-600' : s.type === 'current' ? 'text-orange-600' : 'text-gray-500'
@@ -493,7 +553,7 @@ export default function StudentDashboard() {
                                         {s.type === 'current' && !course.completedAt && (
                                           <button
                                             onClick={() => handleCompleteStep(course.id, s.originalIndex)}
-                                            className="text-[10px] font-bold text-white shrink-0 px-3 py-1.5 bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all shadow-md shadow-orange-600/20 transform hover:scale-105 active:scale-95"
+                                            className="text-[10px] font-bold text-white sm:shrink-0 px-3 py-1.5 sm:mt-0 mt-2 bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all shadow-md shadow-orange-600/20 transform hover:scale-105 active:scale-95 text-center w-fit"
                                           >
                                             Mark Done
                                           </button>

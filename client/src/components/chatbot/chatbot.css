@@ -645,6 +645,24 @@
   font-weight: bold;
 }
 
+/* Links in bot responses */
+.markdown-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: var(--transition);
+}
+
+.markdown-content a:hover {
+  color: var(--primary-light);
+  text-decoration-color: var(--primary-light);
+}
+
+/* Spacer between sections */
+.markdown-content .md-spacer {
+  height: 8px;
+}
+
 /* ============================================
    Responsive
    ============================================ */

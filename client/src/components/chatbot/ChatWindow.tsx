@@ -11,7 +11,7 @@ interface Message {
 
 const WELCOME_MESSAGE: Message = {
   role: 'assistant',
-  content: "Hi there! 👋 I'm the AI assistant for ASSETMAGNETS. Ask me anything about our services, courses, careers, or company!",
+  content: "Hi there! 👋 I'm the **ASSETMAGNETS AI Assistant**. I can help you with:\n\n- 🚀 **Our Services** — AI, Web Design, Marketing & more\n- 📚 **Training Courses** — Enroll in professional programs\n- 💼 **Career Openings** — Join our growing team\n- 📞 **Contact Info** — Reach us anytime\n\nWhat would you like to know?",
 };
 
 // ============================================
@@ -35,6 +35,59 @@ function cleanTextForSpeech(text: string): string {
     .replace(/\n/g, '. ')              // Convert single newlines to pauses
     .replace(/\s{2,}/g, ' ')           // Collapse multiple spaces
     .trim();
+}
+
+/**
+ * Robust JSON streaming answer extractor.
+ * Handles partial JSON being built up token-by-token from the LLM stream.
+ * Extracts the "answer" field content even while JSON is still incomplete.
+ */
+function extractAnswerFromStream(fullJsonBuffer: string): string {
+  // Find the start of the "answer" value
+  const answerKeyIdx = fullJsonBuffer.indexOf('"answer"');
+  if (answerKeyIdx === -1) return '';
+
+  // Find the colon after "answer"
+  const colonIdx = fullJsonBuffer.indexOf(':', answerKeyIdx + 8);
+  if (colonIdx === -1) return '';
+
+  // Find the opening quote of the value
+  const openQuoteIdx = fullJsonBuffer.indexOf('"', colonIdx + 1);
+  if (openQuoteIdx === -1) return '';
+
+  // Extract everything after the opening quote
+  const contentStart = openQuoteIdx + 1;
+  const rawContent = fullJsonBuffer.substring(contentStart);
+
+  // Find the closing quote of the answer value
+  // Must handle escaped quotes (\") properly
+  let closingQuoteIdx = -1;
+  let i = 0;
+  while (i < rawContent.length) {
+    if (rawContent[i] === '\\') {
+      // Skip escaped character (e.g., \", \\, \n)
+      i += 2;
+      continue;
+    }
+    if (rawContent[i] === '"') {
+      closingQuoteIdx = i;
+      break;
+    }
+    i++;
+  }
+
+  // Get the content — either up to closing quote or everything we have so far
+  const extractedRaw = closingQuoteIdx !== -1
+    ? rawContent.substring(0, closingQuoteIdx)
+    : rawContent;
+
+  // Unescape JSON string escapes
+  return extractedRaw
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '')
+    .replace(/\\t/g, '  ')
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, '\\');
 }
 
 export default function ChatWindow() {
@@ -255,15 +308,15 @@ export default function ChatWindow() {
         setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
         setIsStreaming(true);
 
-        let buffer = '';
+        let sseBuffer = '';
 
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
 
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || ''; // Keep incomplete line in buffer
+          sseBuffer += decoder.decode(value, { stream: true });
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() || ''; // Keep incomplete line in buffer
 
           for (const line of lines) {
             if (!line.startsWith('data: ')) continue;
@@ -285,43 +338,26 @@ export default function ChatWindow() {
               if (data.rawJsonToken) {
                 fullRawJsonBuffer += data.rawJsonToken;
                 
-                let answerStartIdx = fullRawJsonBuffer.indexOf('"answer"');
-                if (answerStartIdx !== -1) {
-                    let colonIdx = fullRawJsonBuffer.indexOf(':', answerStartIdx);
-                    if (colonIdx !== -1) {
-                        let quoteIdx = fullRawJsonBuffer.indexOf('"', colonIdx);
-                        if (quoteIdx !== -1) {
-                            let rawContent = fullRawJsonBuffer.substring(quoteIdx + 1);
-                            let endQuoteIdx = -1;
-                            for (let i = 0; i < rawContent.length; i++) {
-                                if (rawContent[i] === '"' && (i === 0 || rawContent[i-1] !== '\\')) {
-                                    endQuoteIdx = i;
-                                    break;
-                                }
-                            }
-                            if (endQuoteIdx !== -1) {
-                                rawContent = rawContent.substring(0, endQuoteIdx);
-                            } else if (rawContent.endsWith('\\')) {
-                                rawContent = rawContent.slice(0, -1);
-                            }
-                            
-                            botReply = rawContent.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-                            
-                            setMessages((prev) => {
-                              const updated = [...prev];
-                              updated[updated.length - 1] = {
-                                role: 'assistant',
-                                content: botReply,
-                              };
-                              return updated;
-                            });
-                        }
-                    }
+                // Use the robust extractor instead of fragile regex
+                const extracted = extractAnswerFromStream(fullRawJsonBuffer);
+                if (extracted) {
+                  botReply = extracted;
+                  setMessages((prev) => {
+                    const updated = [...prev];
+                    updated[updated.length - 1] = {
+                      role: 'assistant',
+                      content: botReply,
+                    };
+                    return updated;
+                  });
                 }
               }
             } catch (parseErr) {
               if (parseErr instanceof Error && parseErr.message !== 'Unexpected end of JSON input') {
-                console.warn('Stream parse error:', parseErr);
+                // Don't spam console with expected stream parse errors
+                if (!parseErr.message.includes('Unexpected')) {
+                  console.warn('Stream parse error:', parseErr.message);
+                }
               }
             }
           }

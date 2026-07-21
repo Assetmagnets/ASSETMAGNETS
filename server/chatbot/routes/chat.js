@@ -22,11 +22,11 @@ function buildContext(rawMessage) {
     const targetPage = detectTargetPage(rawMessage);
     const { context, sources } = getContextForQuery(targetPage);
 
-    // Always ensure contact info is available
+    // Always ensure contact info is available for contact-related queries
     const lower = rawMessage.toLowerCase();
     const contactKeywords = ['contact', 'email', 'phone', 'call', 'reach', 'address', 'location', 'where', 'office', 'visit'];
     if (contactKeywords.some(kw => lower.includes(kw)) && !context.includes('assetmagnets@gmail.com')) {
-        const contactInfo = '\n\n[PAGE: /contact] Contact Information for ASSETMAGNETS: Email: assetmagnets@gmail.com | Phone: +91 9777295707 | Address: 7th Floor, DLF Cybercity, Bhubaneswar, Odisha, India.';
+        const contactInfo = '\n\n=== CONTACT INFORMATION ===\nEmail: assetmagnets@gmail.com | Phone: +91 9777295707 | Address: 7th Floor, DLF Cybercity, Bhubaneswar, Odisha, India.';
         return { context: context + contactInfo, sources: [...sources, '/contact'] };
     }
 
@@ -74,11 +74,9 @@ router.post('/chat/stream', chatRateLimiter, validateChatInput, async (req, res,
             let token = chunk.choices[0]?.delta?.content || '';
             if (token) {
                 // Apply inline sanitization to the raw token string
-                // Note: stream sanitization is tricky, but we can block blatant patterns
                 token = sanitizeChatOutput(token);
                 fullJsonString += token;
-                // We stream the raw JSON string chunks to the client.
-                // The client will use regex to extract the "answer" field for the typing effect.
+                // Stream the raw JSON string chunks to the client.
                 res.write(`data: ${JSON.stringify({ rawJsonToken: token })}\n\n`);
             }
         }
@@ -86,7 +84,23 @@ router.post('/chat/stream', chatRateLimiter, validateChatInput, async (req, res,
         // At the end of the stream, try to parse and validate the complete JSON
         let metadata = {};
         try {
-            const parsed = JSON.parse(fullJsonString);
+            // Clean up common LLM issues: trailing commas, incomplete JSON
+            let cleanJson = fullJsonString.trim();
+            
+            // Attempt to fix incomplete JSON by closing brackets
+            if (!cleanJson.endsWith('}')) {
+                // Try to find the last complete field
+                const lastQuoteIdx = cleanJson.lastIndexOf('"');
+                if (lastQuoteIdx > 0) {
+                    // Check if we're in the middle of a string value
+                    const afterLastQuote = cleanJson.substring(lastQuoteIdx + 1).trim();
+                    if (afterLastQuote === '' || afterLastQuote === ',') {
+                        cleanJson = cleanJson.substring(0, lastQuoteIdx + 1) + '}';
+                    }
+                }
+            }
+
+            const parsed = JSON.parse(cleanJson);
             const validated = chatResponseSchema.parse(parsed);
             metadata = {
                 topics: validated.topicsDetected,
@@ -95,7 +109,7 @@ router.post('/chat/stream', chatRateLimiter, validateChatInput, async (req, res,
             };
         } catch (e) {
             console.warn('⚠️ Stream finished but resulted in invalid JSON:', e.message);
-            // We still send done: true even if metadata extraction fails
+            // Still send done even if metadata extraction fails
         }
 
         res.write(`data: ${JSON.stringify({ done: true, sources, metadata })}\n\n`);
@@ -124,6 +138,10 @@ router.get('/suggestions', (req, res) => {
 });
 
 router.get('/chat-health', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
     const groqStatus = groqLimiter.getStatus();
     res.json({
         status: 'ok',
@@ -134,6 +152,7 @@ router.get('/chat-health', (req, res) => {
         groqApi: {
             used: groqStatus.used,
             limit: groqStatus.limit,
+            queued: groqStatus.queued,
         },
     });
 });

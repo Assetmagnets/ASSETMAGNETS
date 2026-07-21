@@ -20,6 +20,8 @@ import BlogPage from '../../pages/BlogPage';
 import BlogDetailPage from '../../pages/BlogDetailPage';
 import LoginPage from '../../pages/LoginPage';
 import RegisterPage from '../../pages/RegisterPage';
+import TermsPage from '../../pages/TermsPage';
+import PrivacyPage from '../../pages/PrivacyPage';
 
 // Protected Pages
 import StudentDashboard from '../../pages/StudentDashboard';
@@ -133,6 +135,8 @@ export default function AppRouter() {
           <Route path="blog" element={<BlogPage />} />
           <Route path="blog/:slug" element={<BlogDetailPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
 
           {/* Job Application - Protected for Applicants & Students */}
           <Route

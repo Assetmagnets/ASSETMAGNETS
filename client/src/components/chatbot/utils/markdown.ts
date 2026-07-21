@@ -1,8 +1,9 @@
 import DOMPurify from 'dompurify';
 
 /**
- * Improved markdown-to-HTML renderer for chatbot responses.
+ * Professional markdown-to-HTML renderer for chatbot responses.
  * Supports: **bold**, *italic*, - bullet lists, 1. numbered lists, ### headings, \n newlines
+ * Also handles: links, emoji preservation, nested formatting.
  * 🛡️ Security: Uses DOMPurify to strip any malicious XSS payloads.
  */
 export function renderMarkdown(text: string): string {
@@ -13,15 +14,18 @@ export function renderMarkdown(text: string): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    // Headings: ### Text
+    // Headings: ### Text (must be at line start)
+    .replace(/^####\s+(.+)$/gm, '<h5>$1</h5>')
     .replace(/^###\s+(.+)$/gm, '<h4>$1</h4>')
     .replace(/^##\s+(.+)$/gm, '<h3>$1</h3>')
     // Bold: **text**
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    // Italic: *text*
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Italic: *text* (but not inside words like "don*t")
+    .replace(/(?<!\w)\*([^*]+?)\*(?!\w)/g, '<em>$1</em>')
     // Inline code: `text`
-    .replace(/`(.+?)`/g, '<code>$1</code>');
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    // Links: [text](url) — convert to clickable links
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
   const lines = html.split('\n');
   let inUnorderedList = false;
@@ -31,7 +35,7 @@ export function renderMarkdown(text: string): string {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
 
-    // Check for unordered list item (starts with - or *)
+    // Check for unordered list item (starts with - or * or •)
     const isUlItem = line.match(/^[-*•]\s+(.+)/);
     // Check for ordered list item (starts with number.)
     const isOlItem = line.match(/^(\d+)\.\s+(.+)/);
@@ -63,6 +67,9 @@ export function renderMarkdown(text: string): string {
       } else {
         processed.push(`<p>${line}</p>`);
       }
+    } else if (i > 0 && i < lines.length - 1) {
+      // Preserve intentional blank lines as spacing (but not leading/trailing)
+      processed.push('<div class="md-spacer"></div>');
     }
   }
 
@@ -73,5 +80,8 @@ export function renderMarkdown(text: string): string {
   const rawHtml = processed.join('');
   
   // 🛡️ Ensure no malicious scripts execute via dangerouslySetInnerHTML
-  return DOMPurify.sanitize(rawHtml);
+  return DOMPurify.sanitize(rawHtml, {
+    ADD_TAGS: ['div'],
+    ADD_ATTR: ['class', 'target', 'rel'],
+  });
 }

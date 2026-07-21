@@ -26,18 +26,50 @@ class GroqRateLimiter {
         this.timestamps = this.timestamps.filter(t => now - t < this.windowMs);
     }
 
+    /**
+     * Process queued requests when capacity becomes available.
+     */
+    _processQueue() {
+        if (this.processing || this.queue.length === 0) return;
+        this.processing = true;
+
+        const processNext = () => {
+            this._cleanup();
+            if (this.queue.length === 0) {
+                this.processing = false;
+                return;
+            }
+            if (this.timestamps.length < this.maxRequests) {
+                this.timestamps.push(Date.now());
+                const resolve = this.queue.shift();
+                resolve();
+                // Process more immediately if capacity allows
+                processNext();
+            } else {
+                // Wait until the oldest request expires
+                const waitTime = this.windowMs - (Date.now() - this.timestamps[0]) + 50;
+                setTimeout(() => processNext(), Math.max(waitTime, 100));
+            }
+        };
+
+        processNext();
+    }
+
     async acquire() {
         this._cleanup();
         if (this.timestamps.length < this.maxRequests) {
             this.timestamps.push(Date.now());
             return;
         }
-        return new Promise(resolve => this.queue.push(resolve));
+        return new Promise(resolve => {
+            this.queue.push(resolve);
+            this._processQueue();
+        });
     }
 
     getStatus() {
         this._cleanup();
-        return { used: this.timestamps.length, limit: this.maxRequests };
+        return { used: this.timestamps.length, limit: this.maxRequests, queued: this.queue.length };
     }
 }
 

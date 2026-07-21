@@ -21,34 +21,36 @@ const STOP_WORDS = new Set([
 export function enhanceQuery(message, history = []) {
     let query = message.toLowerCase().trim();
 
-    // Expand common shorthand & synonyms
-    const expansions = {
-        'ai': 'artificial intelligence AI',
-        'ml': 'machine learning ML',
-        'nlp': 'natural language processing NLP',
-        'cv': 'computer vision CV',
-        'pos': 'point of sale POS billing',
-        'erp': 'enterprise resource planning ERP software',
-        'seo': 'search engine optimization SEO marketing',
-        'smm': 'social media marketing SMM',
-        'price': 'price cost pricing plan',
-        'pricing': 'price cost pricing plan',
-        'cost': 'price cost pricing plan',
-        'fee': 'price cost pricing fee plan',
-        'hire': 'career job hiring vacancy opening',
-        'hiring': 'career job hiring vacancy opening',
-        'vacancy': 'career job hiring vacancy opening',
-        'opening': 'career job hiring vacancy opening',
-        'enroll': 'enroll enrollment register course',
-        'register': 'enroll enrollment register sign up',
-        'learn': 'course training learn education',
-        'training': 'course training learn education',
-        'team': 'team members leadership about',
-        'founder': 'team members leadership founder about',
-    };
+    // Expand common shorthand & synonyms — use word-boundary matching
+    // to prevent false matches (e.g., "ai" shouldn't match inside "training")
+    const expansions = [
+        { pattern: /\bai\b/i, expansion: 'artificial intelligence AI' },
+        { pattern: /\bml\b/i, expansion: 'machine learning ML' },
+        { pattern: /\bnlp\b/i, expansion: 'natural language processing NLP' },
+        { pattern: /\bcv\b/i, expansion: 'computer vision CV' },
+        { pattern: /\bpos\b/i, expansion: 'point of sale POS billing' },
+        { pattern: /\berp\b/i, expansion: 'enterprise resource planning ERP software' },
+        { pattern: /\bseo\b/i, expansion: 'search engine optimization SEO marketing' },
+        { pattern: /\bsmm\b/i, expansion: 'social media marketing SMM' },
+        { pattern: /\bpric(?:e|ing)\b/i, expansion: 'price cost pricing plan' },
+        { pattern: /\bcost\b/i, expansion: 'price cost pricing plan' },
+        { pattern: /\bfee\b/i, expansion: 'price cost pricing fee plan' },
+        { pattern: /\bhir(?:e|ing)\b/i, expansion: 'career job hiring vacancy opening' },
+        { pattern: /\bvacanc(?:y|ies)\b/i, expansion: 'career job hiring vacancy opening' },
+        { pattern: /\bopening\b/i, expansion: 'career job hiring vacancy opening' },
+        { pattern: /\benroll\b/i, expansion: 'enroll enrollment register course' },
+        { pattern: /\bregister\b/i, expansion: 'enroll enrollment register sign up' },
+        { pattern: /\blearn\b/i, expansion: 'course training learn education' },
+        { pattern: /\btraining\b/i, expansion: 'course training learn education' },
+        { pattern: /\bteam\b/i, expansion: 'team members leadership about' },
+        { pattern: /\bfounder\b/i, expansion: 'team members leadership founder about' },
+        { pattern: /\bchatbot\b/i, expansion: 'AI chatbot virtual assistant conversational' },
+        { pattern: /\bwebsite\b/i, expansion: 'web design website development' },
+        { pattern: /\bapp\b/i, expansion: 'application mobile app software development' },
+    ];
 
-    for (const [key, expansion] of Object.entries(expansions)) {
-        if (query.includes(key)) {
+    for (const { pattern, expansion } of expansions) {
+        if (pattern.test(query)) {
             query = `${query} ${expansion}`;
             break; // Only expand the first match to avoid noise
         }
@@ -83,18 +85,50 @@ export function enhanceQuery(message, history = []) {
 /**
  * Detects the most likely target page based on the user's message.
  * Used to boost relevance of chunks from the same page.
+ * Returns null for generic/greeting queries so ALL context is sent.
  */
 export function detectTargetPage(message) {
     const lower = message.toLowerCase();
 
+    // Skip page detection for greetings & generic queries — send full context
+    const genericPatterns = /^(hi|hello|hey|greetings|good\s*(morning|afternoon|evening)|thanks|thank\s*you|bye|goodbye|ok|okay|yes|no|sure|help|what can you|tell me about yourself)/i;
+    if (genericPatterns.test(lower.trim())) {
+        return null; // Full context will be sent
+    }
+
     const pageRules = [
-        { keywords: ['service', 'provide', 'offer', 'solution', 'web design', 'graphic', 'restaurant', 'billing', 'erp', 'software', 'chatbot', 'virtual assistant', 'computer vision', 'nlp', 'analytics', 'strategy', 'social media', 'facebook', 'instagram', 'youtube', 'thumbnail', 'seo', 'marketing', 'ngo', 'real estate', 'ecommerce', 'shopping'], page: '/services' },
-        { keywords: ['course', 'learn', 'training', 'education', 'enroll', 'student', 'certification', 'class', 'lesson', 'module', 'curriculum'], page: '/courses' },
-        { keywords: ['contact', 'reach', 'email', 'phone', 'call', 'address', 'location', 'office', 'visit', 'map', 'direction'], page: '/contact' },
-        { keywords: ['career', 'job', 'hiring', 'vacancy', 'opening', 'apply', 'resume', 'position', 'work with', 'join'], page: '/careers' },
-        { keywords: ['about', 'company', 'team', 'founder', 'history', 'mission', 'vision', 'story', 'who are', 'background', 'values'], page: '/about' },
+        { 
+            keywords: ['service', 'provide', 'offer', 'solution', 'web design', 'graphic', 
+                        'restaurant', 'billing', 'erp', 'software', 'chatbot', 'virtual assistant', 
+                        'computer vision', 'nlp', 'analytics', 'strategy', 'social media', 
+                        'facebook', 'instagram', 'youtube', 'thumbnail', 'seo', 'marketing', 
+                        'ngo', 'real estate', 'ecommerce', 'shopping', 'machine learning',
+                        'data analytics', 'ai chatbot', 'pos', 'web development', 'app development'], 
+            page: '/services' 
+        },
+        { 
+            keywords: ['course', 'learn', 'training', 'education', 'enroll', 'student', 
+                        'certification', 'class', 'lesson', 'module', 'curriculum', 'syllabus',
+                        'batch', 'duration', 'certificate'], 
+            page: '/courses' 
+        },
+        { 
+            keywords: ['contact', 'reach', 'email', 'phone', 'call', 'address', 'location', 
+                        'office', 'visit', 'map', 'direction', 'enquiry', 'inquiry'], 
+            page: '/contact' 
+        },
+        { 
+            keywords: ['career', 'job', 'hiring', 'vacancy', 'opening', 'apply', 'resume', 
+                        'position', 'work with', 'join', 'internship', 'fresher'], 
+            page: '/careers' 
+        },
+        { 
+            keywords: ['about', 'company', 'team', 'founder', 'history', 'mission', 'vision', 
+                        'story', 'who are', 'background', 'values', 'established', 'started'], 
+            page: '/about' 
+        },
         { keywords: ['blog', 'article', 'post', 'news', 'read', 'insight'], page: '/blog' },
-        { keywords: ['product', 'tool', 'app', 'platform'], page: '/products' },
+        { keywords: ['product', 'tool', 'platform', 'saas'], page: '/products' },
         { keywords: ['testimonial', 'review', 'feedback', 'client say', 'customer say'], page: '/' },
     ];
 
@@ -110,5 +144,7 @@ export function detectTargetPage(message) {
         }
     }
 
-    return bestPage;
+    // Only return a target page if we have reasonable confidence (2+ keyword matches)
+    // For single-keyword matches, still send full context for better answers
+    return bestScore >= 2 ? bestPage : null;
 }

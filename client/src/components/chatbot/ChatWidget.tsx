@@ -5,7 +5,7 @@ import ChatWindow from './ChatWindow';
 import './chatbot.css';
 
 export default function ChatWidget() {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>

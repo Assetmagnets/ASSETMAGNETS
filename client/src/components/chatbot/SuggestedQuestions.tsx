@@ -2,13 +2,15 @@ import React from 'react';
 
 const ALL_SUGGESTIONS = [
   'What services do you provide?',
-  'How can I contact you?',
-  'Tell me about the company',
-  'What products do you have?',
-  'Where are you located?',
-  'What technologies do you use?',
-  'Any career openings?',
+  'Tell me about your AI solutions',
   'What courses do you offer?',
+  'How can I contact you?',
+  'Where are you located?',
+  'Tell me about the company',
+  'Any career openings?',
+  'What makes ASSETMAGNETS unique?',
+  'Do you offer web design services?',
+  'What is your social media marketing service?',
 ];
 
 interface SuggestedQuestionsProps {
