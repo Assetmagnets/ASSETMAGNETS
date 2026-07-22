@@ -103,7 +103,7 @@ export default function AdminLearningPaths() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-10">
+    <div className="space-y-8 max-w-7xl mx-auto pb-10 px-4 sm:px-6 lg:px-8 mt-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-gray-200 dark:border-gray-800 pb-5">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
@@ -115,7 +115,7 @@ export default function AdminLearningPaths() {
       </div>
 
       <div className="grid md:grid-cols-12 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="md:col-span-4 space-y-6">
+        <div className="md:col-span-4 space-y-6 min-w-0">
           <Card className="p-6 border-t-4 border-t-blue-500 shadow-md">
             <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
               <BookOpen size={20} className="text-blue-500" /> Assign Learning Path
@@ -174,7 +174,7 @@ export default function AdminLearningPaths() {
           </Card>
         </div>
 
-        <div className="md:col-span-8">
+        <div className="md:col-span-8 min-w-0">
           <Card className="p-0 overflow-hidden shadow-sm">
             <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50/50 dark:bg-gray-800/30">
               <h2 className="text-sm font-bold flex items-center gap-2 uppercase tracking-widest text-gray-900 dark:text-white">
@@ -182,7 +182,7 @@ export default function AdminLearningPaths() {
               </h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full text-left min-w-[800px] whitespace-nowrap">
                 <thead className="bg-gray-50 dark:bg-gray-800/80 border-b border-gray-100 dark:border-gray-700">
                   <tr>
                     <th className="p-4 font-bold text-xs text-gray-500 uppercase tracking-wider">Student</th>

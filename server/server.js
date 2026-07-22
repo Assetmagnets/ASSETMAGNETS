@@ -1221,6 +1221,16 @@ app.post('/api/enroll', authenticateUser, async (req, res) => {
             return apiResponse(res, false, 'Course ID is required', null, 400);
         }
 
+        const course = await prisma.course.findUnique({ where: { id: courseId } });
+        if (!course) {
+            return apiResponse(res, false, 'Course not found', null, 404);
+        }
+        
+        const price = course.discountPrice !== null ? course.discountPrice : course.price;
+        if (price > 0) {
+            return apiResponse(res, false, 'This course requires payment. Please use the checkout process.', null, 403);
+        }
+
         // Update User profile with enrollment details
         await prisma.user.update({
             where: { id: studentId },
