@@ -13,7 +13,8 @@ import {
   ArrowRight,
   CheckCircle,
   X, // Added X icon for the close button
-  ArrowDown
+  ArrowDown,
+  AlertCircle
 } from 'lucide-react';
 import { Card, Button } from '../components/ui';
 import { useNavigate } from 'react-router-dom';
@@ -144,86 +145,86 @@ export default function CoursesPage() {
       }
 
       // --- PAID COURSE ENROLLMENT (RAZORPAY SDK) ---
-      
+
       // 1. Load Razorpay Script dynamically
       const loadRazorpay = () => new Promise((resolve) => {
-         const script = document.createElement('script');
-         script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-         script.onload = () => resolve(true);
-         script.onerror = () => resolve(false);
-         document.body.appendChild(script);
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
       });
-      
+
       const isLoaded = await loadRazorpay();
       if (!isLoaded) throw new Error('Razorpay SDK failed to load. Check your connection.');
 
       // 2. Create Order via Backend
       const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
-         method: 'POST',
-         credentials: 'include',
-         headers: {
-             'Content-Type': 'application/json'
-         },
-         body: JSON.stringify({ courseId: targetCourse.id })
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ courseId: targetCourse.id })
       });
-      
+
       const orderData = await orderRes.json();
       if (!orderData.success) throw new Error(orderData.message || 'Failed to create payment order');
 
       // 3. Open Checkout Popup
       const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_change_me',
-          amount: orderData.order.amount,
-          currency: orderData.order.currency,
-          name: "ASSETMAGNETS",
-          description: `Enroll in ${targetCourse.title}`,
-          order_id: orderData.order.id,
-          handler: async function (response: any) {
-              try {
-                  setStatus({ loading: true, msg: 'Verifying payment and enrolling...', type: 'info' });
-                  
-                  // 4. Verify Payment and Enroll
-                  const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
-                      method: 'POST',
-                      credentials: 'include',
-                      headers: {
-                          'Content-Type': 'application/json'
-                      },
-                      body: JSON.stringify({
-                          razorpay_order_id: response.razorpay_order_id,
-                          razorpay_payment_id: response.razorpay_payment_id,
-                          razorpay_signature: response.razorpay_signature,
-                          courseId: targetCourse.id
-                      })
-                  });
-                  
-                  const verifyData = await verifyRes.json();
-                  if (verifyData.success) {
-                      setStatus({ loading: false, msg: 'Payment Successful! You are automatically enrolled.', type: 'success' });
-                      setTimeout(() => { setIsModalOpen(false); }, 3000);
-                  } else {
-                      setStatus({ loading: false, msg: verifyData.message || 'Payment Verification Failed', type: 'error' });
-                  }
-              } catch (verifyErr: any) {
-                  setStatus({ loading: false, msg: verifyErr.message || 'Verification Error', type: 'error' });
-              }
-          },
-          prefill: {
-              name: formData.name,
-              email: formData.email,
-              contact: formData.phone
-          },
-          theme: {
-              color: "#ea580c"
+        key: orderData.key_id,
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
+        name: "ASSETMAGNETS",
+        description: `Enroll in ${targetCourse.title}`,
+        order_id: orderData.order.id,
+        handler: async function (response: any) {
+          try {
+            setStatus({ loading: true, msg: 'Verifying payment and enrolling...', type: 'info' });
+
+            // 4. Verify Payment and Enroll
+            const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                courseId: targetCourse.id
+              })
+            });
+
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              setStatus({ loading: false, msg: 'Payment Successful! You are automatically enrolled.', type: 'success' });
+              setTimeout(() => { setIsModalOpen(false); }, 3000);
+            } else {
+              setStatus({ loading: false, msg: verifyData.message || 'Payment Verification Failed', type: 'error' });
+            }
+          } catch (verifyErr: any) {
+            setStatus({ loading: false, msg: verifyErr.message || 'Verification Error', type: 'error' });
           }
+        },
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone
+        },
+        theme: {
+          color: "#ea580c"
+        }
       };
 
       const rzp1 = new (window as any).Razorpay(options);
       rzp1.on('payment.failed', function (response: any) {
-          setStatus({ loading: false, msg: response.error.description || 'Payment Failed', type: 'error' });
+        setStatus({ loading: false, msg: response.error.description || 'Payment Failed', type: 'error' });
       });
       rzp1.open();
-      
+
       setStatus({ loading: false, msg: 'Please complete the payment in the popup...', type: 'info' });
 
     } catch (error: any) {
@@ -371,7 +372,7 @@ export default function CoursesPage() {
                   : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 hover:border-orange-200 dark:hover:border-orange-800'
                   }`}
               >
-                {cat.name} 
+                {cat.name}
                 <span className={`ml-2 px-2 py-0.5 rounded-full text-xs transition-colors ${selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'}`}>
                   {cat.count}
                 </span>
@@ -402,24 +403,24 @@ export default function CoursesPage() {
                 const gradient = getGradient(course.level);
 
                 return (
-                  <Card 
-                    key={course.id} 
+                  <Card
+                    key={course.id}
                     className="group flex flex-col bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 hover:border-orange-500/30 transition-all duration-300"
                   >
                     {/* Course Image / Thumbnail */}
                     <div className="relative h-60 overflow-hidden bg-gray-100 dark:bg-gray-900">
                       {course.thumbnail ? (
-                        <img 
-                          src={course.thumbnail.startsWith('http') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`} 
-                          alt={course.title} 
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
+                        <img
+                          src={course.thumbnail.startsWith('http') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`}
+                          alt={course.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                         />
                       ) : (
                         <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center group-hover:scale-105 transition-transform duration-700`}>
                           <IconComponent className="w-24 h-24 text-white/30" />
                         </div>
                       )}
-                      
+
                       {/* Dark overlay on hover */}
                       <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
@@ -445,11 +446,11 @@ export default function CoursesPage() {
                           {course.category}
                         </div>
                       </div>
-                      
+
                       <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors line-clamp-2">
                         {course.title}
                       </h3>
-                      
+
                       <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mb-6 line-clamp-2 flex-1">
                         {course.shortDescription || course.description}
                       </p>
@@ -590,13 +591,13 @@ export default function CoursesPage() {
                   className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-600/30 transform active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-4"
                 >
                   {status.loading ? (
-                     <span className="flex items-center justify-center">
-                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
-                       Processing...
-                     </span>
+                    <span className="flex items-center justify-center">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                      Processing...
+                    </span>
                   ) : (
-                    targetCourse && (targetCourse.discountPrice || targetCourse.price) 
-                      ? `Pay ₹${targetCourse.discountPrice || targetCourse.price} & Enroll` 
+                    targetCourse && (targetCourse.discountPrice || targetCourse.price)
+                      ? `Pay ₹${targetCourse.discountPrice || targetCourse.price} & Enroll`
                       : 'Enroll for Free'
                   )}
                 </button>
