@@ -9,7 +9,7 @@ const getCourses = async (req, res) => {
             where,
             include: { students: false }
         });
-        res.json(courses);
+        res.json({ success: true, message: 'Courses fetched', data: courses });
     } catch (error) {
         console.error('Error fetching courses:', error);
         res.status(500).json({ message: 'Error fetching courses' });
@@ -21,8 +21,8 @@ const getCourse = async (req, res) => {
         const course = await prisma.course.findUnique({
             where: { id: req.params.id }
         });
-        if (!course) return res.status(404).json({ message: 'Course not found' });
-        res.json(course);
+        if (!course) return res.status(404).json({ success: false, message: 'Course not found' });
+        res.json({ success: true, message: 'Course fetched', data: course });
     } catch (error) {
         res.status(500).json({ message: 'Error fetching course' });
     }
@@ -49,10 +49,10 @@ const createCourse = async (req, res) => {
                 isPublished: is_published || false
             }
         });
-        res.status(201).json(course);
+        res.status(201).json({ success: true, message: 'Course created successfully', data: course });
     } catch (error) {
         console.error('Error creating course:', error);
-        res.status(500).json({ message: 'Error creating course' });
+        res.status(500).json({ success: false, message: 'Error creating course' });
     }
 };
 
@@ -78,19 +78,19 @@ const updateCourse = async (req, res) => {
                 isPublished: is_published
             }
         });
-        res.json(course);
+        res.json({ success: true, message: 'Course updated successfully', data: course });
     } catch (error) {
         console.error('Error updating course:', error);
-        res.status(500).json({ message: 'Error updating course' });
+        res.status(500).json({ success: false, message: 'Error updating course' });
     }
 };
 
 const deleteCourse = async (req, res) => {        
     try {
         await prisma.course.delete({ where: { id: req.params.id } });
-        res.json({ message: 'Course deleted' });
+        res.json({ success: true, message: 'Course deleted' });
     } catch (error) {
-        res.status(500).json({ message: 'Error deleting course' });
+        res.status(500).json({ success: false, message: 'Error deleting course' });
     }
 };
 

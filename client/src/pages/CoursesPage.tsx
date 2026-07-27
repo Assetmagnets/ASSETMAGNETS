@@ -56,6 +56,15 @@ export default function CoursesPage() {
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '' });
   const [status, setStatus] = useState({ loading: false, msg: '', type: '' });
   const navigate = useNavigate();
+  const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+
+  const toggleDescription = (id: string) => {
+    const newSet = new Set(expandedCourses);
+    if (newSet.has(id)) newSet.delete(id);
+    else newSet.add(id);
+    setExpandedCourses(newSet);
+  };
   /* =====================
        FETCH FROM DATABASE
   ===================== */
@@ -65,7 +74,8 @@ export default function CoursesPage() {
         setIsLoading(true);
         const res = await fetch(`${API_BASE_URL}/api/courses`);
         const json = await res.json();
-        const rawData = Array.isArray(json.data) ? json.data : [];
+        // Handle both standardized { success, data } and raw array responses
+        const rawData = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
         const publishedCourses = rawData.filter((c: any) => c.isPublished !== false);
         setCourses(publishedCourses);
       } catch (error) {
@@ -408,12 +418,20 @@ export default function CoursesPage() {
                     className="group flex flex-col bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 shadow-lg hover:shadow-2xl hover:shadow-orange-500/10 hover:border-orange-500/30 transition-all duration-300"
                   >
                     {/* Course Image / Thumbnail */}
-                    <div className="relative h-60 overflow-hidden bg-gray-100 dark:bg-gray-900">
+                    <div 
+                      className="relative h-60 overflow-hidden bg-gray-100 dark:bg-gray-900 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (course.thumbnail) {
+                          setZoomedImage(course.thumbnail.startsWith('http') || course.thumbnail.startsWith('data:') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`);
+                        }
+                      }}
+                    >
                       {course.thumbnail ? (
                         <img
-                          src={course.thumbnail.startsWith('http') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`}
+                          src={course.thumbnail.startsWith('http') || course.thumbnail.startsWith('data:') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`}
                           alt={course.title}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700"
                         />
                       ) : (
                         <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center group-hover:scale-105 transition-transform duration-700`}>
@@ -422,7 +440,13 @@ export default function CoursesPage() {
                       )}
 
                       {/* Dark overlay on hover */}
-                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                      <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                         {course.thumbnail && (
+                           <div className="bg-black/60 text-white px-4 py-2 rounded-full font-bold text-sm flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                             <Eye className="w-4 h-4" /> View Image
+                           </div>
+                         )}
+                      </div>
 
                       {/* Floating Badges */}
                       <div className="absolute top-4 left-4 flex flex-col gap-2">
@@ -451,9 +475,20 @@ export default function CoursesPage() {
                         {course.title}
                       </h3>
 
-                      <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mb-6 line-clamp-2 flex-1">
-                        {course.shortDescription || course.description}
-                      </p>
+                      <div className="mb-6 flex-1">
+                        <p className={`text-sm md:text-base text-gray-600 dark:text-gray-400 whitespace-pre-line ${expandedCourses.has(course.id) ? '' : 'line-clamp-3'}`}>
+                          {course.description}
+                        </p>
+                        {course.description && course.description.length > 120 && (
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); toggleDescription(course.id); }}
+                            className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline mt-2 flex items-center gap-1"
+                          >
+                            {expandedCourses.has(course.id) ? 'Show Less' : 'Read More'}
+                            <ArrowDown className={`w-3 h-3 transition-transform duration-300 ${expandedCourses.has(course.id) ? 'rotate-180' : ''}`} />
+                          </button>
+                        )}
+                      </div>
 
                       <div className="grid grid-cols-2 gap-4 py-5 border-t border-gray-100 dark:border-gray-700 mb-6">
                         <div className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -472,15 +507,19 @@ export default function CoursesPage() {
 
                       {/* Footer / Price / Enroll */}
                       <div className="flex items-center justify-between mt-auto">
-                        <div className="flex flex-col">
-                          {course.discountPrice ? (
-                            <>
-                              <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">₹{course.discountPrice}</span>
-                              <span className="text-sm text-gray-400 line-through font-medium mt-0.5">₹{course.price}</span>
-                            </>
+                        <div className="flex items-center gap-2">
+                          {course.discountPrice && Number(course.discountPrice) < Number(course.price) ? (
+                            <div className="flex flex-col justify-center">
+                              <span className="text-sm text-gray-400 line-through font-medium mb-0.5">₹{course.price}</span>
+                              <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white leading-none">
+                                ₹{course.discountPrice}<span className="text-sm md:text-base font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span>
+                              </span>
+                            </div>
                           ) : (
                             <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
-                              {course.price === 0 ? 'Free' : `₹${course.price}`}
+                              {Number(course.price) === 0 ? 'Free' : (
+                                <>₹{course.price}<span className="text-sm md:text-base font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span></>
+                              )}
                             </span>
                           )}
                         </div>
@@ -603,6 +642,31 @@ export default function CoursesPage() {
                 </button>
               </form>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================
+           IMAGE ZOOM MODAL
+      ===================== */}
+      {zoomedImage && (
+        <div 
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out"
+          onClick={() => setZoomedImage(null)}
+        >
+          <button 
+            onClick={(e) => { e.stopPropagation(); setZoomedImage(null); }}
+            className="absolute top-4 right-4 md:top-8 md:right-8 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full p-2 transition-all cursor-pointer"
+          >
+            <X className="w-8 h-8" />
+          </button>
+          <div className="relative max-w-full max-h-full overflow-auto bg-white/5 p-2 rounded-2xl shadow-2xl">
+            <img 
+              src={zoomedImage} 
+              alt="Course Thumbnail Expanded" 
+              className="max-w-[90vw] max-h-[90vh] object-contain rounded-xl animate-in zoom-in duration-300" 
+              onClick={(e) => e.stopPropagation()} 
+            />
           </div>
         </div>
       )}

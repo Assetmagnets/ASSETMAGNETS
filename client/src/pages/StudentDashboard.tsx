@@ -4,36 +4,37 @@ import { Card, Button, Modal } from '../components/ui';
 import {
   BookOpen, CheckCircle, Star, Play, Clock,
   ArrowRight, Award, Zap, TrendingUp, Target, User, ChevronRight,
-  Layout, Calendar
+  Layout, Calendar,
+  ArrowDown
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_BASE_URL } from '../config';
 
-  const handleViewPdf = (base64String: string | undefined) => {
-    if (!base64String) return;
-    try {
-      if (base64String.startsWith('data:')) {
-        const base64Data = base64String.split(',')[1];
-        if (!base64Data) throw new Error("Invalid base64 string");
-        
-        const byteCharacters = atob(base64Data);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: 'application/pdf' });
-        
-        const fileURL = URL.createObjectURL(blob);
-        window.open(fileURL, '_blank');
-      } else {
-        window.open(base64String, '_blank');
+const handleViewPdf = (base64String: string | undefined) => {
+  if (!base64String) return;
+  try {
+    if (base64String.startsWith('data:')) {
+      const base64Data = base64String.split(',')[1];
+      if (!base64Data) throw new Error("Invalid base64 string");
+
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
-    } catch (e) {
-      console.error("Error displaying PDF:", e);
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+
+      const fileURL = URL.createObjectURL(blob);
+      window.open(fileURL, '_blank');
+    } else {
       window.open(base64String, '_blank');
     }
-  };
+  } catch (e) {
+    console.error("Error displaying PDF:", e);
+    window.open(base64String, '_blank');
+  }
+};
 
 interface EnrolledCourse {
   id: string;
@@ -64,6 +65,14 @@ export default function StudentDashboard() {
   const [feedback, setFeedback] = useState({ rating: 5, comment: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [starRating, setStarRating] = useState(5);
+  const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+
+  const toggleDescription = (id: string) => {
+    const newSet = new Set(expandedCourses);
+    if (newSet.has(id)) newSet.delete(id);
+    else newSet.add(id);
+    setExpandedCourses(newSet);
+  };
 
   const fetchMyCourses = async () => {
     try {
@@ -75,7 +84,7 @@ export default function StudentDashboard() {
       if (data.success) {
         setCourses(data.data);
       }
-      
+
       const certRes = await fetch(`${API_BASE_URL}/api/certificates/my-certificates`, {
         credentials: 'include'
       });
@@ -83,10 +92,10 @@ export default function StudentDashboard() {
       if (certData.success) {
         setCertificates(certData.data);
       }
-      
+
       const allRes = await fetch(`${API_BASE_URL}/api/courses`);
       const allData = await allRes.json();
-      
+
       const rawCourses = Array.isArray(allData) ? allData : (Array.isArray(allData.data) ? allData.data : []);
       const publishedCourses = rawCourses.filter((c: any) => c.isPublished !== false);
       const enrolledIds = new Set(data.success && data.data ? data.data.map((c: any) => c.course?.id || c.id) : []);
@@ -133,7 +142,7 @@ export default function StudentDashboard() {
     }
   };
 
-  const parseLearningPath = (path: string | undefined): Array<{step: string, completed: boolean}> => {
+  const parseLearningPath = (path: string | undefined): Array<{ step: string, completed: boolean }> => {
     if (!path) return [];
     try {
       const parsed = JSON.parse(path);
@@ -228,30 +237,30 @@ export default function StudentDashboard() {
                   <Award className="w-5 h-5 text-orange-600" /> My Certificates
                 </h2>
               </div>
-              
+
               {!isLoading && certificates.length > 0 ? (
                 <div className="grid sm:grid-cols-2 gap-6">
                   {certificates.map(cert => (
                     <Card key={cert.id} className="p-6 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-2xl flex flex-col gap-4">
                       <div className="flex items-center gap-4">
-                         <div className="w-12 h-12 bg-orange-50 dark:bg-gray-800 rounded-xl flex items-center justify-center text-orange-600">
-                           <Award size={24} />
-                         </div>
-                         <div>
-                           <h3 className="font-bold text-gray-900 dark:text-white line-clamp-1">{cert.course.title}</h3>
-                           <p className="text-xs text-gray-500">Issued on {new Date(cert.issuedAt).toLocaleDateString()}</p>
-                         </div>
+                        <div className="w-12 h-12 bg-orange-50 dark:bg-gray-800 rounded-xl flex items-center justify-center text-orange-600">
+                          <Award size={24} />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-gray-900 dark:text-white line-clamp-1">{cert.course.title}</h3>
+                          <p className="text-xs text-gray-500">Issued on {new Date(cert.issuedAt).toLocaleDateString()}</p>
+                        </div>
                       </div>
                       <div className="flex gap-2 w-full mt-2">
-                        <button 
-                          onClick={() => handleViewPdf(cert.fileUrl)} 
+                        <button
+                          onClick={() => handleViewPdf(cert.fileUrl)}
                           className="flex-1 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 font-bold text-sm text-center rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
                         >
                           View
                         </button>
-                        <a 
-                          href={cert.fileUrl} 
-                          download={`Certificate-${cert.course.title}.pdf`} 
+                        <a
+                          href={cert.fileUrl}
+                          download={`Certificate-${cert.course.title}.pdf`}
                           className="flex-1 py-2 bg-orange-50 dark:bg-gray-800 text-orange-600 dark:text-orange-500 font-bold text-sm text-center rounded-xl hover:bg-orange-100 dark:hover:bg-gray-700 transition-colors"
                         >
                           Download
@@ -262,7 +271,7 @@ export default function StudentDashboard() {
                 </div>
               ) : !isLoading ? (
                 <div className="p-6 text-center bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 border-dashed">
-                   <p className="text-sm text-gray-500 font-medium">No certificates earned yet.</p>
+                  <p className="text-sm text-gray-500 font-medium">No certificates earned yet.</p>
                 </div>
               ) : null}
             </div>
@@ -286,7 +295,7 @@ export default function StudentDashboard() {
                       return (
                         <div key={course.id} className="p-4 space-y-3">
                           <div className="font-bold text-sm text-gray-900 dark:text-white">{course.title}</div>
-                          
+
                           <div className="space-y-1 bg-gray-50 dark:bg-gray-800/50 p-2 rounded-lg">
                             {(() => {
                               const firstUncompletedIndex = steps.findIndex(s => !s.completed);
@@ -320,14 +329,13 @@ export default function StudentDashboard() {
                               </div>
                               <span className="text-xs font-bold text-gray-600 dark:text-gray-400 shrink-0">{Math.round(course.progress)}%</span>
                             </div>
-                            
-                            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 ${
-                              course.completedAt 
-                                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-                                : completedCount > 0 
+
+                            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0 ${course.completedAt
+                                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                : completedCount > 0
                                   ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                                   : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
-                            }`}>
+                              }`}>
                               {course.completedAt ? 'Completed' : completedCount > 0 ? `${completedCount}/${steps.length} Done` : 'Not Started'}
                             </span>
                           </div>
@@ -393,13 +401,12 @@ export default function StudentDashboard() {
                                 </div>
                               </td>
                               <td className="p-4">
-                                <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                                  course.completedAt 
-                                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-                                    : completedCount > 0 
+                                <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${course.completedAt
+                                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                    : completedCount > 0
                                       ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                                       : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
-                                }`}>
+                                  }`}>
                                   {course.completedAt ? 'Completed' : completedCount > 0 ? `${completedCount}/${steps.length} Done` : 'Not Started'}
                                 </span>
                               </td>
@@ -453,28 +460,39 @@ export default function StudentDashboard() {
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 leading-snug group-hover:text-orange-600 transition-colors">
                           {course.title}
                         </h3>
-                        <p className="text-sm text-gray-500 line-clamp-2 mb-4">
-                          {course.description}
-                        </p>
-                        
+                        <div className="mb-4">
+                          <p className={`text-sm text-gray-500 whitespace-pre-line ${expandedCourses.has(course.id) ? '' : 'line-clamp-3'}`}>
+                            {course.description}
+                          </p>
+                          {course.description && course.description.length > 120 && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); toggleDescription(course.id); }}
+                              className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline mt-2 flex items-center gap-1"
+                            >
+                              {expandedCourses.has(course.id) ? 'Show Less' : 'Read More'}
+                              <ArrowDown className={`w-3 h-3 transition-transform duration-300 ${expandedCourses.has(course.id) ? 'rotate-180' : ''}`} />
+                            </button>
+                          )}
+                        </div>
+
                         {course.learningPath && (() => {
                           const steps = parseLearningPath(course.learningPath);
                           if (steps.length === 0) return null;
                           const completedCount = steps.filter(s => s.completed).length;
-                          
+
                           const firstUncompletedIndex = steps.findIndex(s => !s.completed);
                           const isCompleted = firstUncompletedIndex === -1;
                           const currentIndex = isCompleted ? steps.length : firstUncompletedIndex;
-                          
+
                           const displaySteps = [];
-                          
+
                           if (currentIndex > 0) {
                             displaySteps.push({ ...steps[currentIndex - 1], originalIndex: currentIndex - 1, type: 'previous' });
                           }
-                          
+
                           if (!isCompleted) {
                             displaySteps.push({ ...steps[currentIndex], originalIndex: currentIndex, type: 'current' });
-                            
+
                             if (currentIndex < steps.length - 1) {
                               displaySteps.push({ ...steps[currentIndex + 1], originalIndex: currentIndex + 1, type: 'next' });
                             }
@@ -504,7 +522,7 @@ export default function StudentDashboard() {
                                   </span>
                                 </div>
                               </div>
-                              
+
                               <div className="relative space-y-0">
                                 <div className="absolute left-[15px] top-4 bottom-4 w-0.5 bg-gray-100 dark:bg-gray-800" />
 
@@ -525,28 +543,25 @@ export default function StudentDashboard() {
                                         </div>
                                       )}
                                     </div>
-                                    
-                                    <div className={`flex-1 min-w-0 p-2.5 md:p-3 rounded-xl border transition-all ${
-                                      s.type === 'current' 
-                                        ? 'bg-white dark:bg-gray-800 border-orange-200 dark:border-orange-900/50 shadow-sm' 
-                                        : s.completed 
-                                          ? 'bg-gray-50/50 dark:bg-gray-800/30 border-green-100 dark:border-green-900/20' 
+
+                                    <div className={`flex-1 min-w-0 p-2.5 md:p-3 rounded-xl border transition-all ${s.type === 'current'
+                                        ? 'bg-white dark:bg-gray-800 border-orange-200 dark:border-orange-900/50 shadow-sm'
+                                        : s.completed
+                                          ? 'bg-gray-50/50 dark:bg-gray-800/30 border-green-100 dark:border-green-900/20'
                                           : 'bg-transparent border-transparent opacity-60'
-                                    }`}>
+                                      }`}>
                                       <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-2">
                                         <div>
-                                          <span className={`text-[9px] font-black uppercase tracking-wider ${
-                                            s.completed ? 'text-green-600' : s.type === 'current' ? 'text-orange-600' : 'text-gray-500'
-                                          }`}>
+                                          <span className={`text-[9px] font-black uppercase tracking-wider ${s.completed ? 'text-green-600' : s.type === 'current' ? 'text-orange-600' : 'text-gray-500'
+                                            }`}>
                                             {s.type === 'previous' ? 'Previous Task' : s.type === 'current' ? 'Latest Task' : 'Up Next'} · Ch {s.originalIndex + 1}
                                           </span>
-                                          <p className={`text-sm mt-0.5 leading-snug ${
-                                            s.completed 
-                                              ? 'text-gray-500 dark:text-gray-400 font-medium' 
+                                          <p className={`text-sm mt-0.5 leading-snug ${s.completed
+                                              ? 'text-gray-500 dark:text-gray-400 font-medium'
                                               : s.type === 'current'
                                                 ? 'text-gray-900 dark:text-white font-bold'
                                                 : 'text-gray-500 dark:text-gray-500 font-medium'
-                                          }`}>
+                                            }`}>
                                             {s.step}
                                           </p>
                                         </div>
@@ -562,7 +577,7 @@ export default function StudentDashboard() {
                                     </div>
                                   </div>
                                 ))}
-                                
+
                                 {displaySteps.length < steps.length && !isCompleted && (
                                   <div className="pl-14 py-2 flex items-center gap-2 text-xs font-bold text-gray-400">
                                     <div className="flex gap-1">
@@ -598,11 +613,10 @@ export default function StudentDashboard() {
                           <button
                             onClick={course.progress === 0 ? () => handleStartCourse(course.id) : undefined}
                             disabled={course.progress > 0}
-                            className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
-                              course.progress === 0 
+                            className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${course.progress === 0
                                 ? 'bg-gray-900 dark:bg-black text-white hover:bg-orange-600 cursor-pointer'
                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-500 cursor-default'
-                            }`}
+                              }`}
                           >
                             <Play size={16} fill="currentColor" />
                             {course.progress === 0 ? 'Start Course' : `In Progress — ${course.progress}%`}
@@ -635,30 +649,54 @@ export default function StudentDashboard() {
                     <Target className="w-5 h-5 text-orange-600" /> Explore More Courses
                   </h2>
                 </div>
-                
+
                 <div className="grid sm:grid-cols-2 gap-6">
                   {availableCourses.map(course => (
                     <Card key={course.id} className="group hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 rounded-2xl overflow-hidden flex flex-col">
                       {course.thumbnail && (
-                        <div className="h-40 w-full overflow-hidden">
-                          <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div className="h-40 w-full overflow-hidden bg-black/5 dark:bg-black/20 flex items-center justify-center">
+                          <img src={course.thumbnail.startsWith('http') || course.thumbnail.startsWith('data:') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`} alt={course.title} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700" />
                         </div>
                       )}
                       <div className="p-6 flex-1 flex flex-col">
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 leading-snug group-hover:text-orange-600 transition-colors">
                           {course.title}
                         </h3>
-                        <p className="text-sm text-gray-500 line-clamp-2 mb-6">
-                          {course.shortDescription || course.description}
-                        </p>
-                        
+                        <div className="mb-6">
+                          <p className={`text-sm text-gray-500 whitespace-pre-line ${expandedCourses.has(course.id) ? '' : 'line-clamp-3'}`}>
+                            {course.description}
+                          </p>
+                          {course.description && course.description.length > 120 && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); toggleDescription(course.id); }}
+                              className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline mt-2 flex items-center gap-1"
+                            >
+                              {expandedCourses.has(course.id) ? 'Show Less' : 'Read More'}
+                              <ArrowDown className={`w-3 h-3 transition-transform duration-300 ${expandedCourses.has(course.id) ? 'rotate-180' : ''}`} />
+                            </button>
+                          )}
+                        </div>
+
                         <div className="mt-auto pt-4 flex items-center justify-between">
-                           <span className="text-lg font-black text-gray-900 dark:text-white">
-                             {course.price === 0 ? 'FREE' : `₹${course.discountPrice || course.price}`}
-                           </span>
-                           <Button onClick={() => window.location.href = '/courses'} className="bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-600/20 px-6">
-                             Enroll Now
-                           </Button>
+                          <div className="flex items-center gap-2">
+                            {course.discountPrice && Number(course.discountPrice) < Number(course.price) ? (
+                              <div className="flex flex-col justify-center">
+                                <span className="text-xs text-gray-400 line-through font-medium mb-0.5">₹{course.price}</span>
+                                <span className="text-lg font-black text-gray-900 dark:text-white leading-none">
+                                  ₹{course.discountPrice}<span className="text-xs font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span>
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-lg font-black text-gray-900 dark:text-white">
+                                {Number(course.price) === 0 ? 'FREE' : (
+                                  <>₹{course.price}<span className="text-xs font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span></>
+                                )}
+                              </span>
+                            )}
+                          </div>
+                          <Button onClick={() => window.location.href = '/courses'} className="bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-600/20 px-6">
+                            Enroll Now
+                          </Button>
                         </div>
                       </div>
                     </Card>

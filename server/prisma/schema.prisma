@@ -119,7 +119,7 @@ model Course {
   title            String
   description      String
   shortDescription String             @map("short_description")
-  thumbnail        String?
+  thumbnail        String?            @db.Text
   price            Float
   discountPrice    Float?             @map("discount_price")
   duration         String
@@ -324,7 +324,7 @@ model Product {
   tagline      String        // Short catchy description
   description  String        @db.Text
   icon         String?       // Emoji or icon class
-  image        String?       // Product image/screenshot URL
+  image        String?       @db.Text // Product image/screenshot URL
   features     String[]      // Key product features
   category     String?       // e.g., "Software", "SaaS", "Tool"
   price        Float?        // Optional pricing

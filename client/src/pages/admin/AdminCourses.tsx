@@ -23,6 +23,7 @@ interface Course {
   rating: number;
   enrollment_count: number;
   is_published: boolean;
+  thumbnail?: string;
   instructor_name?: string;
   paymentUrl?: string;
   createdAt: string;
@@ -59,7 +60,9 @@ export default function AdminCourses() {
     enrollment_count: '',
     rating: '',
     review_count: '',
-    paymentUrl: ''
+    paymentUrl: '',
+    discount_price: '',
+    thumbnail: ''
   });
 
   const fetchCourses = async () => {
@@ -82,6 +85,7 @@ export default function AdminCourses() {
         enrollment_count: c.enrollmentCount !== undefined ? Number(c.enrollmentCount) : (Number(c.enrollment_count) || 0),
         is_published: c.isPublished !== undefined ? c.isPublished : !!c.is_published,
         paymentUrl: c.paymentUrl || c.payment_url || '',
+        thumbnail: c.thumbnail || '',
         createdAt: c.createdAt || c.createdat || new Date().toISOString()
       }));
 
@@ -111,8 +115,8 @@ export default function AdminCourses() {
         rating: parseFloat(courseFormData.rating) || 0,
         review_count: parseInt(courseFormData.review_count) || 0,
         paymentUrl: courseFormData.paymentUrl || undefined,
-        thumbnail: null,
-        discount_price: null,
+        thumbnail: courseFormData.thumbnail || null,
+        discount_price: courseFormData.discount_price ? parseFloat(courseFormData.discount_price) : null,
         instructor_id: null
       };
       
@@ -138,7 +142,7 @@ export default function AdminCourses() {
       }
 
       const result = await response.json();
-      if (response.ok && result.success) {
+      if (response.ok && (result.success || !result.message)) {
         setShowAddModal(false);
         setShowEditModal(false);
         resetForm();
@@ -164,7 +168,9 @@ export default function AdminCourses() {
       enrollment_count: '',
       rating: '',
       review_count: '',
-      paymentUrl: ''
+      paymentUrl: '',
+      discount_price: '',
+      thumbnail: ''
     });
     setSelectedCourse(null);
   };
@@ -182,7 +188,9 @@ export default function AdminCourses() {
       enrollment_count: course.enrollment_count.toString(),
       rating: course.rating.toString(),
       review_count: (course as any).reviewCount?.toString() || '0',
-      paymentUrl: course.paymentUrl || ''
+      paymentUrl: course.paymentUrl || '',
+      discount_price: course.discount_price ? course.discount_price.toString() : '',
+      thumbnail: course.thumbnail || ''
     });
     setShowEditModal(true);
   };
@@ -390,11 +398,19 @@ export default function AdminCourses() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredCourses.map(course => (
             <Card key={course.id} className="group flex flex-col h-full bg-white dark:bg-gray-800 border-0 shadow-sm hover:shadow-2xl rounded-[2rem] overflow-hidden transition-all duration-500 transform hover:-translate-y-2">
-              {/* Card Header (Thumbnail Mock) */}
-              <div className="relative h-48 bg-gradient-to-br from-orange-100 to-orange-50 dark:from-gray-700 dark:to-gray-600">
-                <div className="absolute inset-0 flex items-center justify-center opacity-30">
-                  <BookOpen className="w-20 h-20 text-orange-600" />
-                </div>
+              {/* Card Header (Thumbnail) */}
+              <div className="relative h-48 bg-gradient-to-br from-orange-100 to-orange-50 dark:from-gray-700 dark:to-gray-600 overflow-hidden">
+                {course.thumbnail ? (
+                  <img 
+                    src={course.thumbnail.startsWith('http') || course.thumbnail.startsWith('data:') ? course.thumbnail : `${API_BASE_URL}${course.thumbnail}`}
+                    alt={course.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center opacity-30">
+                    <BookOpen className="w-20 h-20 text-orange-600" />
+                  </div>
+                )}
                 
                 {/* Badges */}
                 <div className="absolute top-4 left-4 flex gap-2">
@@ -486,6 +502,55 @@ export default function AdminCourses() {
         <form onSubmit={handleSaveCourse} className="space-y-6">
           <div className="space-y-4">
             <div>
+              <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest">Course Thumbnail Image</label>
+              <div className="flex flex-col md:flex-row gap-4 items-end">
+                <div className="flex-1 w-full">
+                  <input
+                    type="url"
+                    placeholder="Enter Image URL or Upload File"
+                    className="w-full px-5 py-4 border-gray-100 dark:border-gray-700 rounded-2xl dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 border outline-none text-sm"
+                    value={courseFormData.thumbnail}
+                    onChange={e => setCourseFormData({ ...courseFormData, thumbnail: e.target.value })}
+                  />
+                </div>
+                <div className="relative w-full md:w-auto">
+                  <input 
+                    type="file" 
+                    accept="image/*"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          setCourseFormData({ ...courseFormData, thumbnail: reader.result as string });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  <div className="w-full md:w-auto px-5 py-4 bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400 rounded-2xl font-bold cursor-pointer hover:bg-orange-200 dark:hover:bg-orange-900/50 transition-colors whitespace-nowrap text-center text-sm">
+                    Upload File
+                  </div>
+                </div>
+              </div>
+              {courseFormData.thumbnail && (
+                <div className="mt-4 rounded-2xl overflow-hidden h-40 w-full md:w-2/3 border border-gray-200 dark:border-gray-800 relative group bg-black/5 dark:bg-black/20 flex items-center justify-center">
+                  <img src={courseFormData.thumbnail} alt="Preview" className="w-full h-full object-contain" />
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <button 
+                      type="button"
+                      onClick={() => setCourseFormData({ ...courseFormData, thumbnail: '' })}
+                      className="text-white font-bold text-xs bg-red-600 px-4 py-2 rounded-xl"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            <div>
               <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest">Full Title</label>
               <input
                 required
@@ -541,6 +606,16 @@ export default function AdminCourses() {
                 className="w-full px-5 py-4 border-gray-100 dark:border-gray-700 rounded-2xl dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 border outline-none font-bold text-xl"
                 value={courseFormData.price}
                 onChange={e => setCourseFormData({ ...courseFormData, price: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest">Discount Price</label>
+              <input
+                type="number"
+                className="w-full px-5 py-4 border-gray-100 dark:border-gray-700 rounded-2xl dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 border outline-none font-bold text-xl"
+                value={courseFormData.discount_price}
+                onChange={e => setCourseFormData({ ...courseFormData, discount_price: e.target.value })}
+                placeholder="Optional"
               />
             </div>
             <div>

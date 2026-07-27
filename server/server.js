@@ -156,8 +156,8 @@ const jobApplicationLimiter = rateLimit({
 
 app.use('/api/', apiLimiter); // Apply global limit
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/payments', paymentRoutes);
@@ -275,7 +275,13 @@ const CACHEABLE_ROUTES = [
 ];
 
 app.use((req, res, next) => {
-    if (req.method !== 'GET') return next();
+    if (req.method !== 'GET') {
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method)) {
+            console.log(`🧹 [GLOBAL CACHE CLEAR] Mutation detected via ${req.method} ${req.originalUrl}`);
+            cacheStore.clear();
+        }
+        return next();
+    }
 
     // Only cache routes that are explicitly whitelisted as public
     const isCacheable = CACHEABLE_ROUTES.some(route => {
