@@ -14,7 +14,7 @@ router.post('/enroll/:id', authenticateUser, enrollCourse);
 // Admin only operations
 router.post('/admin/update-progress', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
-        const { studentId, courseId, progress, completedAt } = req.body;
+        const { studentId, courseId, progress, completedAt, learningPath } = req.body;
         const prisma = (await import('../config/prisma.js')).default;
         
         let enrollment = await prisma.courseEnrollment.findUnique({
@@ -27,7 +27,8 @@ router.post('/admin/update-progress', authenticateUser, authorizeRole('ADMIN'), 
                     courseId,
                     studentId,
                     progress: parseFloat(progress) || 0,
-                    completedAt: completedAt ? new Date(completedAt) : null
+                    completedAt: completedAt ? new Date(completedAt) : null,
+                    learningPath: learningPath || null
                 }
             });
         } else {
@@ -35,7 +36,8 @@ router.post('/admin/update-progress', authenticateUser, authorizeRole('ADMIN'), 
                 where: { courseId_studentId: { courseId, studentId } },
                 data: {
                     progress: parseFloat(progress) || 0,
-                    completedAt: completedAt ? new Date(completedAt) : null
+                    completedAt: completedAt ? new Date(completedAt) : null,
+                    learningPath: learningPath !== undefined ? learningPath : enrollment.learningPath
                 }
             });
         }

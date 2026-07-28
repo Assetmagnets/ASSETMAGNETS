@@ -27,11 +27,13 @@ if (!process.env.DIRECT_URL) {
 if (!process.env.JWT_SECRET) {
     if (process.env.NODE_ENV === 'production') {
         console.error("FATAL ERROR: JWT_SECRET is not defined in production environment!");
-        // We removed process.exit(1) here because it crashes the Vercel Serverless Function instantly
-        // which results in a generic 500 error instead of a helpful API response.
-        process.env.JWT_SECRET = 'fallback_jwt_secret_change_me_in_production';
+        // Generate a random secret per boot so the app doesn't crash on Vercel,
+        // but no pre-existing tokens (including forged ones) will validate.
+        const crypto = await import('crypto');
+        process.env.JWT_SECRET = crypto.randomBytes(64).toString('hex');
+        console.error("⚠️ Using a random ephemeral JWT_SECRET. All users will be logged out. Set JWT_SECRET in env vars!");
     } else {
-        process.env.JWT_SECRET = 'fallback_jwt_secret_change_me_in_production';
-        console.warn("WARNING: Mapped fallback JWT_SECRET. Do not use in production.");
+        process.env.JWT_SECRET = 'dev_only_jwt_secret_not_for_production';
+        console.warn("WARNING: Using development-only JWT_SECRET. Do not use in production.");
     }
 }

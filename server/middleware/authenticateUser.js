@@ -4,8 +4,6 @@ const authenticateUser = (req, res, next) => {
     try {
         let token = req.cookies?.token;
         const authHeader = req.headers.authorization;
-        
-        console.log('🔥 authenticateUser middleware hit');
 
         if (!token && authHeader && authHeader.startsWith('Bearer ')) {
             token = authHeader.split(' ')[1];

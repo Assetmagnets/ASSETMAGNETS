@@ -108,6 +108,12 @@ const enrollCourse = async (req, res) => {
             return res.status(404).json({ message: 'Course not found' });
         }
 
+        // 🛡️ SECURITY: Prevent free enrollment in paid courses
+        const effectivePrice = course.discountPrice !== null ? course.discountPrice : course.price;
+        if (effectivePrice > 0) {
+            return res.status(403).json({ message: 'This course requires payment. Please use the checkout process.' });
+        }
+
         // 2. Check if already enrolled
         const existingEnrollment = await prisma.courseEnrollment.findUnique({
             where: {

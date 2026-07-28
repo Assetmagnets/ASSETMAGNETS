@@ -7,8 +7,8 @@ const router = express.Router();
 
 router.get('/', getTestimonials);
 
-// Authenticated/Admin operations
-router.post('/', authenticateUser, createTestimonial);
+// Admin only operations
+router.post('/', authenticateUser, authorizeRole('ADMIN'), createTestimonial);
 router.put('/:id', authenticateUser, authorizeRole('ADMIN'), updateTestimonial);
 router.delete('/:id', authenticateUser, authorizeRole('ADMIN'), deleteTestimonial);
 

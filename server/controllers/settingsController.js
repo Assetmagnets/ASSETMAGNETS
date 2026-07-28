@@ -48,7 +48,7 @@ export const getSettings = async (req, res) => {
         res.json(settingRow.data);
     } catch (error) {
         console.error('Error fetching system settings:', error);
-        res.status(500).json({ message: 'Error fetching system settings', error: error.message });
+        res.status(500).json({ message: 'Error fetching system settings' });
     }
 };
 
@@ -65,6 +65,6 @@ export const updateSettings = async (req, res) => {
         res.json(updatedRow.data);
     } catch (error) {
         console.error('Error updating system settings:', error);
-        res.status(500).json({ message: 'Error updating system settings', error: error.message });
+        res.status(500).json({ message: 'Error updating system settings' });
     }
 };

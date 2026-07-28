@@ -3,10 +3,12 @@ import prisma from '../config/prisma.js';
 // Get all testimonials
 export const getTestimonials = async (req, res) => {
   try {
-    const { isAdmin } = req.query; // Check if the request is from admin 
+    // 🛡️ SECURITY FIX: Check actual authenticated user role, not client query param
+    // Previously used `req.query.isAdmin` which allowed any user to bypass the active filter
+    const isAdminUser = req.user && req.user.role === 'ADMIN';
     
     // For public frontend, only return active ones. For admin, return all.
-    const query = isAdmin ? {} : { where: { isActive: true } };
+    const query = isAdminUser ? {} : { where: { isActive: true } };
     
     // Sort by creation date descending
     const testimonials = await prisma.testimonial.findMany({
@@ -19,7 +21,7 @@ export const getTestimonials = async (req, res) => {
     res.json(testimonials);
   } catch (error) {
     console.error('Error fetching testimonials:', error);
-    res.status(500).json({ message: 'Error fetching testimonials', error: error.message });
+    res.status(500).json({ message: 'Error fetching testimonials' });
   }
 };
 
@@ -38,7 +40,7 @@ export const getTestimonial = async (req, res) => {
     res.json(testimonial);
   } catch (error) {
     console.error('Error fetching testimonial:', error);
-    res.status(500).json({ message: 'Error fetching testimonial', error: error.message });
+    res.status(500).json({ message: 'Error fetching testimonial' });
   }
 };
 
@@ -61,7 +63,7 @@ export const createTestimonial = async (req, res) => {
     res.status(201).json(newTestimonial);
   } catch (error) {
     console.error('Error creating testimonial:', error);
-    res.status(500).json({ message: 'Error creating testimonial', error: error.message });
+    res.status(500).json({ message: 'Error creating testimonial' });
   }
 };
 
@@ -92,7 +94,7 @@ export const updateTestimonial = async (req, res) => {
     res.json(updatedTestimonial);
   } catch (error) {
     console.error('Error updating testimonial:', error);
-    res.status(500).json({ message: 'Error updating testimonial', error: error.message });
+    res.status(500).json({ message: 'Error updating testimonial' });
   }
 };
 
@@ -116,6 +118,6 @@ export const deleteTestimonial = async (req, res) => {
     res.json({ message: 'Testimonial deleted successfully' });
   } catch (error) {
     console.error('❌ Error deleting testimonial:', error);
-    res.status(500).json({ message: 'Error deleting testimonial', error: error.message });
+    res.status(500).json({ message: 'Error deleting testimonial' });
   }
 };

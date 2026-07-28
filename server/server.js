@@ -9,13 +9,10 @@ import multer from 'multer';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import { v4 as uuidv4 } from 'uuid';
 import rateLimit from 'express-rate-limit';
 import authenticateUser from './middleware/authenticateUser.js';
 import authorizeRole from './middleware/authorizeRole.js';
-import { validate, registerSchema, loginSchema, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
+import { validate, contactMessageSchema, jobApplicationSchema } from './utils/validation.js';
 import authRoutes from './routes/authRoutes.js';
 import blogRoutes from './routes/blogRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
@@ -32,7 +29,7 @@ import certificateRoutes from './routes/certificateRoutes.js';
 import chatRoutes from './chatbot/routes/chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
-import { sendWelcomeEmail, sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail } from './services/emailService.js';
+import { sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail } from './services/emailService.js';
 import { createAdminNotification } from './controllers/notificationController.js';
 
 const app = express();
@@ -127,14 +124,7 @@ app.use((req, res, next) => {
 });
 
 // 🚦 Rate Limiting
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 5, // Limit each IP to 5 requests per windowMs
-    message: { success: false, message: 'Too many login attempts, please try again after 15 minutes' },
-    standardHeaders: true,
-    legacyHeaders: false,
-    validate: { xForwardedForHeader: false } // Disable strict validation for Vercel proxies
-});
+// Note: authLimiter is defined in routes/authRoutes.js (not duplicated here)
 
 const apiLimiter = rateLimit({
     windowMs: 60 * 60 * 1000, // 1 hour
@@ -156,8 +146,8 @@ const jobApplicationLimiter = rateLimit({
 
 app.use('/api/', apiLimiter); // Apply global limit
 
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/payments', paymentRoutes);
@@ -165,6 +155,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/certificates', certificateRoutes);
+app.use('/api/users', userRoutes);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -649,7 +640,7 @@ app.get('/api/services', async (req, res) => {
         apiResponse(res, true, 'Services fetched successfully', services.map(convertServiceToResponse));
     } catch (error) {
         console.error('Error fetching services:', error);
-        apiResponse(res, false, 'Failed to fetch services', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch services', null, 500);
     }
 });
 
@@ -741,8 +732,9 @@ app.get('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), a
 
 app.post('/api/contact-messages', contactLimiter, validate(contactMessageSchema), async (req, res) => {
     try {
+        const { name, email, subject, message: msgText, phone } = req.body;
         const message = await prisma.contactMessage.create({
-            data: req.body
+            data: { name, email, subject, message: msgText, phone }
         });
 
         // Send notifications asynchronously
@@ -867,8 +859,9 @@ app.get('/api/contact-info/:id', async (req, res) => {
 
 app.post('/api/contact-info', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { type, title, value, icon, isActive, order } = req.body;
         const contactInfo = await prisma.contactInfo.create({
-            data: req.body
+            data: { type, title, value, icon, isActive, order }
         });
         res.status(201).json(contactInfo);
     } catch (error) {
@@ -879,9 +872,10 @@ app.post('/api/contact-info', authenticateUser, authorizeRole('ADMIN'), async (r
 
 app.put('/api/contact-info/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { type, title, value, icon, isActive, order } = req.body;
         const contactInfo = await prisma.contactInfo.update({
             where: { id: req.params.id },
-            data: req.body
+            data: { type, title, value, icon, isActive, order }
         });
         res.json(contactInfo);
     } catch (error) {
@@ -934,8 +928,9 @@ app.get('/api/global-offices/:id', async (req, res) => {
 
 app.post('/api/global-offices', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { name, address, city, country, phone, email, timezone, isHeadquarters, isActive, latitude, longitude, workingHours } = req.body;
         const office = await prisma.globalOffice.create({
-            data: req.body
+            data: { name, address, city, country, phone, email, timezone, isHeadquarters, isActive, latitude, longitude, workingHours }
         });
         res.status(201).json(office);
     } catch (error) {
@@ -946,9 +941,10 @@ app.post('/api/global-offices', authenticateUser, authorizeRole('ADMIN'), async 
 
 app.put('/api/global-offices/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { name, address, city, country, phone, email, timezone, isHeadquarters, isActive, latitude, longitude, workingHours } = req.body;
         const office = await prisma.globalOffice.update({
             where: { id: req.params.id },
-            data: req.body
+            data: { name, address, city, country, phone, email, timezone, isHeadquarters, isActive, latitude, longitude, workingHours }
         });
         res.json(office);
     } catch (error) {
@@ -1001,8 +997,9 @@ app.get('/api/faqs/:id', async (req, res) => {
 
 app.post('/api/faqs', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { question, answer, category, order, isActive, tags } = req.body;
         const faq = await prisma.fAQ.create({
-            data: req.body
+            data: { question, answer, category, order, isActive, tags }
         });
         res.status(201).json(faq);
     } catch (error) {
@@ -1013,9 +1010,10 @@ app.post('/api/faqs', authenticateUser, authorizeRole('ADMIN'), async (req, res)
 
 app.put('/api/faqs/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
+        const { question, answer, category, order, isActive, tags } = req.body;
         const faq = await prisma.fAQ.update({
             where: { id: req.params.id },
-            data: req.body
+            data: { question, answer, category, order, isActive, tags }
         });
         res.json(faq);
     } catch (error) {
@@ -1043,164 +1041,9 @@ app.delete('/api/faqs/:id', authenticateUser, authorizeRole('ADMIN'), async (req
 });
 
 // ==========================================
-// BLOG ROUTES
+// BLOG ROUTES (mounted from modular route file)
 // ==========================================
-// ...
-
-
-// GET All Blog Posts
-app.get('/api/blogs', async (req, res) => {
-    try {
-        const blogs = await prisma.blogPost.findMany({
-            orderBy: { createdAt: 'desc' }
-        });
-        apiResponse(res, true, 'Blogs fetched successfully', blogs);
-    } catch (error) {
-        console.error('Error fetching blogs:', error);
-        apiResponse(res, false, 'Failed to fetch blogs', error.message, 500);
-    }
-});
-
-// GET Single Blog Post (by ID or Slug)
-app.get('/api/blogs/:idOrSlug', async (req, res) => {
-    try {
-        const { idOrSlug } = req.params;
-
-        const blog = await prisma.blogPost.findFirst({
-            where: {
-                OR: [
-                    { id: idOrSlug },
-                    { slug: idOrSlug }
-                ]
-            }
-        });
-
-        if (!blog) {
-            return apiResponse(res, false, 'Blog post not found', null, 404);
-        }
-
-        apiResponse(res, true, 'Blog fetched successfully', blog);
-    } catch (error) {
-        console.error('Error fetching blog post:', error);
-        apiResponse(res, false, 'Failed to fetch blog post', error.message, 500);
-    }
-});
-
-// CREATE Blog Post (Protected)
-app.post('/api/blogs', authenticateUser, authorizeRole('ADMIN'), uploadMemory.single('image'), async (req, res) => {
-    try {
-        console.log('📝 Creating blog post...');
-        console.log('📄 Request body:', req.body);
-
-        const { title, content, excerpt, author, category, readTime } = req.body;
-        let image = req.body.image || null; // Fallback
-
-        if (req.file) {
-            console.log('📁 Processing uploaded file in memory...');
-            // Convert buffer to Base64
-            const b64 = req.file.buffer.toString('base64');
-            image = `data:${req.file.mimetype};base64,${b64}`;
-            console.log('✅ Image converted to Base64');
-        }
-
-        // Validate required fields
-        if (!title || !content || !excerpt || !author || !category || !readTime) {
-            console.error('❌ Missing required fields');
-            return apiResponse(res, false, 'Missing required fields: title, content, excerpt, author, category, readTime are required', null, 400);
-        }
-
-        // Generate slug from title
-        const slug = title
-            .toLowerCase()
-            .trim()
-            .replace(/[^\w\s-]/g, '')
-            .replace(/[\s_-]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-
-        const newBlog = await prisma.blogPost.create({
-            data: {
-                title,
-                slug: `${slug}-${Date.now().toString().slice(-4)}`,
-                content,
-                excerpt,
-                author,
-                category,
-                image,
-                readTime,
-                isPublished: true
-            }
-        });
-
-        console.log('✅ Blog post created:', newBlog.id);
-        apiResponse(res, true, 'Blog post created successfully', newBlog, 201);
-    } catch (error) {
-        console.error('❌ Error creating blog post:', error);
-        console.error('❌ Error stack:', error.stack);
-        apiResponse(res, false, 'Failed to create blog post', error.message, 500);
-    }
-});
-
-// UPDATE Blog Post (Protected)
-app.put('/api/blogs/:id', authenticateUser, authorizeRole('ADMIN'), uploadMemory.single('image'), async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { title, content, excerpt, author, category, readTime, isPublished } = req.body;
-        let image = req.body.image;
-
-        if (req.file) {
-            // Convert buffer to Base64
-            const b64 = req.file.buffer.toString('base64');
-            image = `data:${req.file.mimetype};base64,${b64}`;
-        }
-
-        const updatedBlog = await prisma.blogPost.update({
-            where: { id },
-            data: {
-                title,
-                content,
-                excerpt,
-                author,
-                category,
-                image,
-                readTime,
-                isPublished: isPublished === 'true' || isPublished === true
-            }
-        });
-
-        apiResponse(res, true, 'Blog post updated successfully', updatedBlog);
-    } catch (error) {
-        console.error('Error updating blog post:', error);
-        apiResponse(res, false, 'Failed to update blog post', error.message, 500);
-    }
-});
-
-// DELETE Blog Post (Protected)
-app.delete('/api/blogs/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
-    try {
-        const { id } = req.params;
-        await prisma.blogPost.delete({
-            where: { id }
-        });
-
-        apiResponse(res, true, 'Blog post deleted successfully');
-    } catch (error) {
-        console.error('Error deleting blog post:', error);
-        apiResponse(res, false, 'Failed to delete blog post', error.message, 500);
-    }
-});
-
-// Users API
-app.get('/api/users', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
-    try {
-        const users = await prisma.user.findMany({
-            orderBy: { createdAt: 'desc' }
-        });
-        apiResponse(res, true, 'Users fetched successfully', users);
-    } catch (error) {
-        console.error('Error fetching users:', error);
-        apiResponse(res, false, 'Failed to fetch users', error.message, 500);
-    }
-});
+app.use('/api/blogs', blogRoutes);
 
 // Courses API
 app.get('/api/courses', async (req, res) => {
@@ -1214,7 +1057,7 @@ app.get('/api/courses', async (req, res) => {
         apiResponse(res, true, 'Courses fetched successfully', courses);
     } catch (error) {
         console.error('Error fetching courses:', error);
-        apiResponse(res, false, 'Failed to fetch courses', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch courses', null, 500);
     }
 });
 
@@ -1237,15 +1080,8 @@ app.post('/api/enroll', authenticateUser, async (req, res) => {
             return apiResponse(res, false, 'This course requires payment. Please use the checkout process.', null, 403);
         }
 
-        // Update User profile with enrollment details
-        await prisma.user.update({
-            where: { id: studentId },
-            data: {
-                name: name || undefined,
-                phone: phone || undefined,
-                company: company || undefined
-            }
-        });
+        // 🛡️ SECURITY: Profile update removed from enrollment endpoint.
+        // User profile should be updated via PUT /api/auth/profile only.
 
         // Check if already enrolled
         const existingEnrollment = await prisma.courseEnrollment.findUnique({
@@ -1281,7 +1117,7 @@ app.post('/api/enroll', authenticateUser, async (req, res) => {
         apiResponse(res, true, 'Enrollment successful', enrollment, 201);
     } catch (error) {
         console.error('Enrollment error:', error);
-        apiResponse(res, false, 'Failed to enroll in course', error.message, 500);
+        apiResponse(res, false, 'Failed to enroll in course', null, 500);
     }
 });
 
@@ -1319,7 +1155,7 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
         apiResponse(res, true, 'Course created successfully', course, 201);
     } catch (error) {
         console.error('Error creating course:', error);
-        apiResponse(res, false, 'Failed to create course', error.message, 500);
+        apiResponse(res, false, 'Failed to create course', null, 500);
     }
 });
 
@@ -1352,7 +1188,7 @@ app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req
         apiResponse(res, true, 'Course updated successfully', course);
     } catch (error) {
         console.error('Error updating course:', error);
-        apiResponse(res, false, 'Failed to update course', error.message, 500);
+        apiResponse(res, false, 'Failed to update course', null, 500);
     }
 });
 
@@ -1369,7 +1205,7 @@ app.delete('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (
         if (error.code === 'P2003') {
             return apiResponse(res, false, 'Cannot delete course because it has enrollments.', null, 400);
         }
-        apiResponse(res, false, 'Failed to delete course', error.message, 500);
+        apiResponse(res, false, 'Failed to delete course', null, 500);
     }
 });
 
@@ -1386,7 +1222,7 @@ app.get('/api/courses/admin/learning-paths', authenticateUser, authorizeRole('AD
         apiResponse(res, true, 'Learning paths fetched', enrollments);
     } catch (error) {
         console.error('Error fetching learning paths:', error);
-        apiResponse(res, false, 'Failed to fetch learning paths', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch learning paths', null, 500);
     }
 });
 
@@ -1484,7 +1320,7 @@ app.post('/api/courses/admin/update-progress', authenticateUser, authorizeRole('
         apiResponse(res, true, 'Progress updated successfully', enrollment);
     } catch (error) {
         console.error('Error updating progress:', error);
-        apiResponse(res, false, 'Internal server error', error.message, 500);
+        apiResponse(res, false, 'Internal server error', null, 500);
     }
 });
 
@@ -1518,7 +1354,7 @@ app.get('/api/courses/my-courses', authenticateUser, async (req, res) => {
         apiResponse(res, true, 'My courses fetched', formatted);
     } catch (error) {
         console.error('Error fetching my courses:', error);
-        apiResponse(res, false, 'Failed to fetch your courses', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch your courses', null, 500);
     }
 });
 
@@ -1571,7 +1407,7 @@ app.post('/api/courses/:id/complete-step', authenticateUser, async (req, res) =>
         });
     } catch (error) {
         console.error('Error completing step:', error);
-        apiResponse(res, false, 'Failed to complete step', error.message, 500);
+        apiResponse(res, false, 'Failed to complete step', null, 500);
     }
 });
 
@@ -1596,7 +1432,7 @@ app.post('/api/courses/:id/complete', authenticateUser, async (req, res) => {
         apiResponse(res, true, 'Course marked as completed', enrollment);
     } catch (error) {
         console.error('Error completing course:', error);
-        apiResponse(res, false, 'Failed to mark course as completed', error.message, 500);
+        apiResponse(res, false, 'Failed to mark course as completed', null, 500);
     }
 });
 
@@ -1620,7 +1456,7 @@ app.post('/api/courses/:id/start', authenticateUser, async (req, res) => {
         apiResponse(res, true, 'Course started', enrollment);
     } catch (error) {
         console.error('Error starting course:', error);
-        apiResponse(res, false, 'Failed to start course', error.message, 500);
+        apiResponse(res, false, 'Failed to start course', null, 500);
     }
 });
 
@@ -1685,7 +1521,7 @@ app.post('/api/courses/:id/review', authenticateUser, async (req, res) => {
         apiResponse(res, true, 'Review submitted successfully', review, 201);
     } catch (error) {
         console.error('Error submitting review:', error);
-        apiResponse(res, false, 'Failed to submit review', error.message, 500);
+        apiResponse(res, false, 'Failed to submit review', null, 500);
     }
 });
 
@@ -1693,7 +1529,7 @@ app.post('/api/courses/:id/review', authenticateUser, async (req, res) => {
 app.use('/api/jobs', jobRoutes);
 
 // Initialize default data
-app.post('/api/initialize-data', async (req, res) => {
+app.post('/api/initialize-data', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
         console.log('🚀 Initializing default data...');
 
@@ -1756,7 +1592,7 @@ app.get('/api/products', async (req, res) => {
         apiResponse(res, true, 'Products fetched successfully', products);
     } catch (error) {
         console.error('Error fetching products:', error);
-        apiResponse(res, false, 'Failed to fetch products', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch products', null, 500);
     }
 });
 
@@ -1769,7 +1605,7 @@ app.get('/api/admin/products', authenticateUser, authorizeRole('ADMIN'), async (
         apiResponse(res, true, 'All products fetched successfully', products);
     } catch (error) {
         console.error('Error fetching all products:', error);
-        apiResponse(res, false, 'Failed to fetch products', error.message, 500);
+        apiResponse(res, false, 'Failed to fetch products', null, 500);
     }
 });
 
@@ -1845,7 +1681,7 @@ app.post('/api/products', authenticateUser, authorizeRole('ADMIN'), uploadMemory
         apiResponse(res, true, 'Product created successfully', product, 201);
     } catch (error) {
         console.error('Error creating product:', error);
-        apiResponse(res, false, 'Failed to create product', error.message, 500);
+        apiResponse(res, false, 'Failed to create product', null, 500);
     }
 });
 
@@ -1899,7 +1735,7 @@ app.put('/api/products/:id', authenticateUser, authorizeRole('ADMIN'), uploadMem
         apiResponse(res, true, 'Product updated successfully', product);
     } catch (error) {
         console.error('Error updating product:', error);
-        apiResponse(res, false, 'Failed to update product', error.message, 500);
+        apiResponse(res, false, 'Failed to update product', null, 500);
     }
 });
 
@@ -1913,7 +1749,7 @@ app.delete('/api/products/:id', authenticateUser, authorizeRole('ADMIN'), async 
         apiResponse(res, true, 'Product deleted successfully');
     } catch (error) {
         console.error('Error deleting product:', error);
-        apiResponse(res, false, 'Failed to delete product', error.message, 500);
+        apiResponse(res, false, 'Failed to delete product', null, 500);
     }
 });
 

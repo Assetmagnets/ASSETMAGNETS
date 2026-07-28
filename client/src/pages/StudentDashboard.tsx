@@ -5,7 +5,7 @@ import {
   BookOpen, CheckCircle, Star, Play, Clock,
   ArrowRight, Award, Zap, TrendingUp, Target, User, ChevronRight,
   Layout, Calendar,
-  ArrowDown
+  ArrowDown, AlertCircle, X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_BASE_URL } from '../config';
@@ -66,6 +66,12 @@ export default function StudentDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [starRating, setStarRating] = useState(5);
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set());
+
+  // Enrollment State
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [targetCourse, setTargetCourse] = useState<any | null>(null);
+  const [enrollFormData, setEnrollFormData] = useState({ name: '', email: '', phone: '', company: '' });
+  const [enrollStatus, setEnrollStatus] = useState({ loading: false, msg: '', type: '' });
 
   const toggleDescription = (id: string) => {
     const newSet = new Set(expandedCourses);
@@ -175,6 +181,138 @@ export default function StudentDashboard() {
       console.error('Error submitting feedback:', error);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleEnrollClick = (course: any) => {
+    setTargetCourse(course);
+    setEnrollFormData({
+      name: user?.name || '',
+      email: user?.email || '',
+      phone: user?.phone || '',
+      company: user?.company || ''
+    });
+    setEnrollStatus({ loading: false, msg: '', type: '' });
+    setIsEnrollModalOpen(true);
+  };
+
+  const handleEnrollFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEnrollFormData({ ...enrollFormData, [e.target.name]: e.target.value });
+  };
+
+  const submitEnrollment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!targetCourse) return;
+
+    setEnrollStatus({ loading: true, msg: '', type: '' });
+
+    try {
+      const price = targetCourse.discountPrice ? targetCourse.discountPrice : targetCourse.price;
+
+      if (!price || price === 0) {
+        const res = await fetch(`${API_BASE_URL}/api/enroll`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: enrollFormData.name,
+            email: enrollFormData.email,
+            phone: enrollFormData.phone,
+            company: enrollFormData.company,
+            courseId: targetCourse.id
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok && !data.success) throw new Error(data.error || data.message || 'Enrollment failed');
+
+        setEnrollStatus({ loading: false, msg: 'Enrollment Successful!', type: 'success' });
+        setTimeout(() => {
+          setIsEnrollModalOpen(false);
+          setEnrollFormData({ name: '', email: '', phone: '', company: '' });
+          fetchMyCourses();
+        }, 2000);
+        return;
+      }
+
+      // Paid Course (Razorpay)
+      const loadRazorpay = () => new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+      });
+
+      const isLoaded = await loadRazorpay();
+      if (!isLoaded) throw new Error('Razorpay SDK failed to load. Check your connection.');
+
+      const orderRes = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId: targetCourse.id })
+      });
+
+      const orderData = await orderRes.json();
+      if (!orderData.success) throw new Error(orderData.message || 'Failed to create payment order');
+
+      const options = {
+        key: orderData.key_id,
+        amount: orderData.order.amount,
+        currency: orderData.order.currency,
+        name: "ASSETMAGNETS",
+        description: `Enroll in ${targetCourse.title}`,
+        order_id: orderData.order.id,
+        handler: async function (response: any) {
+          try {
+            setEnrollStatus({ loading: true, msg: 'Verifying payment and enrolling...', type: 'info' });
+            const verifyRes = await fetch(`${API_BASE_URL}/api/payments/verify`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                courseId: targetCourse.id
+              })
+            });
+
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              setEnrollStatus({ loading: false, msg: 'Payment Successful! You are automatically enrolled.', type: 'success' });
+              setTimeout(() => { 
+                setIsEnrollModalOpen(false); 
+                fetchMyCourses(); 
+              }, 3000);
+            } else {
+              setEnrollStatus({ loading: false, msg: verifyData.message || 'Payment Verification Failed', type: 'error' });
+            }
+          } catch (verifyErr: any) {
+            setEnrollStatus({ loading: false, msg: verifyErr.message || 'Verification Error', type: 'error' });
+          }
+        },
+        prefill: {
+          name: enrollFormData.name,
+          email: enrollFormData.email,
+          contact: enrollFormData.phone
+        },
+        theme: { color: "#ea580c" }
+      };
+
+      const rzp1 = new (window as any).Razorpay(options);
+      rzp1.on('payment.failed', function (response: any) {
+        setEnrollStatus({ loading: false, msg: response.error.description || 'Payment Failed', type: 'error' });
+      });
+      rzp1.open();
+
+      setEnrollStatus({ loading: false, msg: 'Please complete the payment in the popup...', type: 'info' });
+
+    } catch (error: any) {
+      setEnrollStatus({ loading: false, msg: error.message, type: 'error' });
     }
   };
 
@@ -694,7 +832,7 @@ export default function StudentDashboard() {
                               </span>
                             )}
                           </div>
-                          <Button onClick={() => window.location.href = '/courses'} className="bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-600/20 px-6">
+                          <Button onClick={() => handleEnrollClick(course)} className="bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-600/20 px-6">
                             Enroll Now
                           </Button>
                         </div>
@@ -822,6 +960,105 @@ export default function StudentDashboard() {
           </Modal>
         )}
       </AnimatePresence>
+
+      {/* Enrollment Modal */}
+      {isEnrollModalOpen && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden relative animate-in fade-in zoom-in duration-300 border border-gray-100 dark:border-gray-700">
+
+            <div className="bg-gradient-to-r from-gray-900 to-gray-800 dark:from-orange-600 dark:to-orange-800 p-8 text-white relative">
+              <button
+                onClick={() => setIsEnrollModalOpen(false)}
+                className="absolute top-4 right-4 text-gray-400 hover:text-white hover:bg-white/10 rounded-full p-2 transition"
+              >
+                <X size={20} />
+              </button>
+              <h2 className="text-2xl font-extrabold mb-1">Join the Course</h2>
+              <p className="text-gray-300 dark:text-orange-100 text-sm font-medium line-clamp-1">{targetCourse?.title}</p>
+            </div>
+
+            <div className="p-8">
+              <form onSubmit={submitEnrollment} className="space-y-5">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    value={enrollFormData.name}
+                    onChange={handleEnrollFormChange}
+                    placeholder="Enter your full name"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    value={enrollFormData.email}
+                    onChange={handleEnrollFormChange}
+                    placeholder="Enter your email address"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Contact Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    value={enrollFormData.phone}
+                    onChange={handleEnrollFormChange}
+                    placeholder="Enter your contact number"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Company / Organization</label>
+                  <input
+                    type="text"
+                    name="company"
+                    required
+                    value={enrollFormData.company}
+                    onChange={handleEnrollFormChange}
+                    placeholder="Enter your company or college name"
+                    className="w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition shadow-sm"
+                  />
+                </div>
+
+                {enrollStatus.msg && (
+                  <div className={`p-4 rounded-xl text-sm font-medium flex items-center ${enrollStatus.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
+                    {enrollStatus.type === 'success' ? <CheckCircle className="w-5 h-5 mr-3 flex-shrink-0" /> : <AlertCircle className="w-5 h-5 mr-3 flex-shrink-0" />}
+                    {enrollStatus.msg}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={enrollStatus.loading}
+                  className="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-600/30 transform active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed mt-4"
+                >
+                  {enrollStatus.loading ? (
+                    <span className="flex items-center justify-center">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                      Processing...
+                    </span>
+                  ) : (
+                    targetCourse && (targetCourse.discountPrice || targetCourse.price)
+                      ? `Pay ₹${targetCourse.discountPrice || targetCourse.price} & Enroll`
+                      : 'Enroll for Free'
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -62,12 +62,25 @@ export default function AdminLearningPaths() {
     try {
       setIsUpdatingProgress(true);
       
-      const steps = progressForm.learningSteps
+      const existingPath = learningPaths.find(lp => lp.studentId === progressForm.studentId && lp.courseId === progressForm.courseId);
+      let existingSteps: any[] = [];
+      if (existingPath && existingPath.learningPath) {
+        try {
+          existingSteps = JSON.parse(existingPath.learningPath);
+          if (!Array.isArray(existingSteps)) existingSteps = [];
+        } catch (e) {
+          existingSteps = [];
+        }
+      }
+
+      const newSteps = progressForm.learningSteps
         .split('\n')
         .map(s => s.trim())
         .filter(s => s.length > 0)
         .map(s => ({ step: s, completed: false }));
       
+      const combinedSteps = [...existingSteps, ...newSteps];
+
       const res = await fetch(`${API_BASE_URL}/api/courses/admin/update-progress`, {
         method: 'POST',
         credentials: 'include',
@@ -77,8 +90,8 @@ export default function AdminLearningPaths() {
         body: JSON.stringify({
           studentId: progressForm.studentId,
           courseId: progressForm.courseId,
-          progress: 0,
-          learningPath: JSON.stringify(steps)
+          progress: existingPath ? existingPath.progress : 0,
+          learningPath: JSON.stringify(combinedSteps)
         })
       });
       
