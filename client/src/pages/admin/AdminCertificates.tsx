@@ -49,8 +49,9 @@ export default function AdminCertificates() {
     
     // Kept limit at 3MB because base64 inflates the size, and Vercel has a hard 4.5MB limit.
     // 3MB raw file ~ 4MB base64 string
-    if (file.size > 5 * 1024 * 1024) { 
-      alert("File size exceeds 5MB limit.");
+    // File size limit set to 10MB
+    if (file.size > 10 * 1024 * 1024) { 
+      alert("File size exceeds 10MB limit.");
       e.target.value = '';
       return;
     }
@@ -101,15 +102,6 @@ export default function AdminCertificates() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Safety check: Vercel serverless has a 4.5MB request body limit.
-    // Base64 encoding inflates file size by ~33%, so we reject if too large.
-    // Base64 encoding inflates file size by ~33%.
-    const payloadSize = new Blob([JSON.stringify(formData)]).size;
-    if (payloadSize > 4.4 * 1024 * 1024) { // 4.4MB safety threshold for Vercel
-      alert('Certificate file is too large for Vercel production. Even though the limit is 5MB, Vercel blocks anything over 4.5MB after Base64 encoding. Please compress the PDF.');
-      return;
-    }
 
     try {
       setIsSubmitting(true);
@@ -234,7 +226,7 @@ export default function AdminCertificates() {
               )}
 
               <div>
-                <label className="block text-sm font-medium mb-1">Certificate File (PDF, max 5MB)</label>
+                <label className="block text-sm font-medium mb-1">Certificate File (PDF, max 10MB)</label>
                 <input 
                   required
                   type="file"
