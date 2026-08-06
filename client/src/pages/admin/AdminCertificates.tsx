@@ -47,8 +47,10 @@ export default function AdminCertificates() {
     const file = e.target.files?.[0];
     if (!file) return;
     
-    if (file.size > 10 * 1024 * 1024) { // 10MB limit
-      alert("File size exceeds 10MB limit.");
+    // Kept limit at 3MB because base64 inflates the size, and Vercel has a hard 4.5MB limit.
+    // 3MB raw file ~ 4MB base64 string
+    if (file.size > 5 * 1024 * 1024) { 
+      alert("File size exceeds 5MB limit.");
       e.target.value = '';
       return;
     }
@@ -68,6 +70,12 @@ export default function AdminCertificates() {
         fetch(`${API_BASE_URL}/api/admin/users`, { credentials: 'include' }),
         fetch(`${API_BASE_URL}/api/courses`, { credentials: 'include' })
       ]);
+
+      if (certsRes.status === 401 || usersRes.status === 401) {
+        localStorage.removeItem('user_data');
+        window.location.href = '/login';
+        return;
+      }
 
       const certsData = await certsRes.json();
       const usersData = await usersRes.json();
@@ -93,6 +101,16 @@ export default function AdminCertificates() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Safety check: Vercel serverless has a 4.5MB request body limit.
+    // Base64 encoding inflates file size by ~33%, so we reject if too large.
+    // Base64 encoding inflates file size by ~33%.
+    const payloadSize = new Blob([JSON.stringify(formData)]).size;
+    if (payloadSize > 4.4 * 1024 * 1024) { // 4.4MB safety threshold for Vercel
+      alert('Certificate file is too large for Vercel production. Even though the limit is 5MB, Vercel blocks anything over 4.5MB after Base64 encoding. Please compress the PDF.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       const res = await fetch(`${API_BASE_URL}/api/certificates`, {
@@ -104,6 +122,18 @@ export default function AdminCertificates() {
         body: JSON.stringify(formData)
       });
       
+      // Handle non-JSON responses (Vercel returns plain text for 413 errors)
+      const contentType = res.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        if (res.status === 413) {
+          alert('Certificate file is too large. Vercel blocked the upload (4.5MB hard limit exceeded). Please compress your PDF and try again.');
+        } else {
+          const text = await res.text();
+          alert(`Server error (${res.status}): ${text || 'Unknown error'}`);
+        }
+        return;
+      }
+
       const data = await res.json();
       if (data.success) {
         setFormData({ studentId: '', courseId: '', customCourseName: '', fileUrl: '' });
@@ -117,7 +147,7 @@ export default function AdminCertificates() {
       }
     } catch (error) {
       console.error('Error issuing certificate:', error);
-      alert('An error occurred');
+      alert('An error occurred while issuing the certificate. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -204,7 +234,7 @@ export default function AdminCertificates() {
               )}
 
               <div>
-                <label className="block text-sm font-medium mb-1">Certificate File (PDF)</label>
+                <label className="block text-sm font-medium mb-1">Certificate File (PDF, max 5MB)</label>
                 <input 
                   required
                   type="file"

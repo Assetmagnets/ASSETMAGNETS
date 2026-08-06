@@ -9,10 +9,10 @@ const apiResponse = (res, success, message, data = null, status = 200) => {
 
 export const createCertificate = async (req, res) => {
     try {
-        const { studentId, courseId, fileUrl, customCourseName } = req.body;
+        const { studentId, courseId, customCourseName, fileUrl } = req.body;
 
         if (!studentId || !courseId || !fileUrl) {
-            return apiResponse(res, false, 'Missing required fields (studentId, courseId, fileUrl)', null, 400);
+            return apiResponse(res, false, 'Missing required fields', null, 400);
         }
 
         // Verify student exists

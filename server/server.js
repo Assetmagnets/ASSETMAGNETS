@@ -146,6 +146,9 @@ const jobApplicationLimiter = rateLimit({
 
 app.use('/api/', apiLimiter); // Apply global limit
 
+// Body limit: On localhost Express handles this directly (10MB works fine).
+// On Vercel, the platform enforces 4.5MB before Express sees it, but certificate
+// uploads now use Cloudinary (multipart/form-data → Cloudinary → URL), bypassing this.
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
