@@ -1,13 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button } from '../../components/ui';
 import { Award, Plus, Trash2, Mail, Eye, Download } from 'lucide-react';
 import { API_BASE_URL } from '../../config';
 
-const handleViewPdf = (base64String: string | undefined) => {
-  if (!base64String) return;
+/**
+ * View a PDF from either a Cloudinary URL or a legacy base64 data URI.
+ */
+const handleViewPdf = (fileUrl: string | undefined) => {
+  if (!fileUrl) return;
   try {
-    if (base64String.startsWith('data:')) {
-      const base64Data = base64String.split(',')[1];
+    // Legacy base64 data URI — convert to Blob and open
+    if (fileUrl.startsWith('data:')) {
+      const base64Data = fileUrl.split(',')[1];
       if (!base64Data) throw new Error("Invalid base64 string");
       
       const byteCharacters = atob(base64Data);
@@ -18,14 +22,15 @@ const handleViewPdf = (base64String: string | undefined) => {
       const byteArray = new Uint8Array(byteNumbers);
       const blob = new Blob([byteArray], { type: 'application/pdf' });
       
-      const fileURL = URL.createObjectURL(blob);
-      window.open(fileURL, '_blank');
+      const blobURL = URL.createObjectURL(blob);
+      window.open(blobURL, '_blank');
     } else {
-      window.open(base64String, '_blank');
+      // Cloudinary URL or any HTTP URL — open directly
+      window.open(fileUrl, '_blank');
     }
   } catch (e) {
     console.error("Error displaying PDF:", e);
-    window.open(base64String, '_blank');
+    window.open(fileUrl, '_blank');
   }
 };
 
@@ -36,31 +41,24 @@ export default function AdminCertificates() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [formData, setFormData] = useState({
-    studentId: '',
-    courseId: '',
-    customCourseName: '',
-    fileUrl: ''
-  });
+  // Form state — file is stored as a File object (not base64!)
+  const [studentId, setStudentId] = useState('');
+  const [courseId, setCourseId] = useState('');
+  const [customCourseName, setCustomCourseName] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     
-    // Kept limit at 3MB because base64 inflates the size, and Vercel has a hard 4.5MB limit.
-    // 3MB raw file ~ 4MB base64 string
-    // File size limit set to 10MB
-    if (file.size > 10 * 1024 * 1024) { 
+    if (file.size > 10 * 1024 * 1024) { // 10MB limit (works on both localhost and production via Cloudinary)
       alert("File size exceeds 10MB limit.");
       e.target.value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData(prev => ({ ...prev, fileUrl: reader.result as string }));
-    };
-    reader.readAsDataURL(file);
+    setSelectedFile(file);
   };
 
   const fetchData = async () => {
@@ -72,6 +70,7 @@ export default function AdminCertificates() {
         fetch(`${API_BASE_URL}/api/courses`, { credentials: 'include' })
       ]);
 
+      // If any auth-protected request returns 401, session expired — redirect to login
       if (certsRes.status === 401 || usersRes.status === 401) {
         localStorage.removeItem('user_data');
         window.location.href = '/login';
@@ -100,37 +99,55 @@ export default function AdminCertificates() {
     fetchData();
   }, []);
 
+  /**
+   * Submit certificate using FormData (multipart/form-data).
+   * The PDF file is sent as a binary file upload — NOT as base64 in JSON.
+   * This bypasses Vercel's 4.5MB JSON body limit because multipart streams
+   * are handled differently and the file goes to Cloudinary on the server.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!selectedFile) {
+      alert('Please select a certificate PDF file.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
+
+      // Build FormData — sends as multipart/form-data (no base64 encoding!)
+      const formPayload = new FormData();
+      formPayload.append('studentId', studentId);
+      formPayload.append('courseId', courseId);
+      if (courseId === 'OTHER') {
+        formPayload.append('customCourseName', customCourseName);
+      }
+      formPayload.append('certificateFile', selectedFile);
+
       const res = await fetch(`${API_BASE_URL}/api/certificates`, {
         method: 'POST',
         credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
+        // Do NOT set Content-Type — browser sets it automatically with the correct boundary
+        body: formPayload
       });
       
-      // Handle non-JSON responses (Vercel returns plain text for 413 errors)
+      // Handle non-JSON responses (Vercel may return plain text for errors)
       const contentType = res.headers.get('content-type');
       if (!contentType || !contentType.includes('application/json')) {
-        if (res.status === 413) {
-          alert('Certificate file is too large. Vercel blocked the upload (4.5MB hard limit exceeded). Please compress your PDF and try again.');
-        } else {
-          const text = await res.text();
-          alert(`Server error (${res.status}): ${text || 'Unknown error'}`);
-        }
+        const text = await res.text();
+        alert(`Server error (${res.status}): ${text || 'Unknown error'}`);
         return;
       }
 
       const data = await res.json();
       if (data.success) {
-        setFormData({ studentId: '', courseId: '', customCourseName: '', fileUrl: '' });
-        const formElement = e.target as HTMLFormElement;
-        formElement.reset();
+        // Reset form
+        setStudentId('');
+        setCourseId('');
+        setCustomCourseName('');
+        setSelectedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
         
         fetchData();
         alert('Certificate issued successfully and email sent!');
@@ -184,8 +201,8 @@ export default function AdminCertificates() {
                 <label className="block text-sm font-medium mb-1">Student</label>
                 <select 
                   required
-                  value={formData.studentId}
-                  onChange={(e) => setFormData({...formData, studentId: e.target.value})}
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
                   className="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 focus:ring-2 focus:ring-orange-500"
                 >
                   <option value="">Select a Student...</option>
@@ -199,8 +216,8 @@ export default function AdminCertificates() {
                 <label className="block text-sm font-medium mb-1">Course</label>
                 <select 
                   required
-                  value={formData.courseId}
-                  onChange={(e) => setFormData({...formData, courseId: e.target.value})}
+                  value={courseId}
+                  onChange={(e) => setCourseId(e.target.value)}
                   className="w-full px-3 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-700 focus:ring-2 focus:ring-orange-500"
                 >
                   <option value="">Select a Course...</option>
@@ -211,24 +228,25 @@ export default function AdminCertificates() {
                 </select>
               </div>
 
-              {formData.courseId === 'OTHER' && (
+              {courseId === 'OTHER' && (
                 <div>
                   <label className="block text-sm font-medium mb-1 text-orange-600">Custom Course Name</label>
                   <input 
                     required
                     type="text"
                     placeholder="E.g., Python Bootcamp 2026"
-                    value={formData.customCourseName}
-                    onChange={(e) => setFormData({...formData, customCourseName: e.target.value})}
+                    value={customCourseName}
+                    onChange={(e) => setCustomCourseName(e.target.value)}
                     className="w-full px-3 py-2 border border-orange-300 rounded-lg dark:bg-gray-800 dark:border-orange-700 focus:ring-2 focus:ring-orange-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium mb-1">Certificate File (PDF, max 10MB)</label>
+                <label className="block text-sm font-medium mb-1">Certificate File (PDF, up to 10MB)</label>
                 <input 
                   required
+                  ref={fileInputRef}
                   type="file"
                   accept="application/pdf"
                   onChange={handleFileChange}
@@ -238,7 +256,7 @@ export default function AdminCertificates() {
 
               <Button type="submit" disabled={isSubmitting} className="w-full bg-orange-600 hover:bg-orange-700 flex justify-center items-center gap-2">
                 <Mail size={16} />
-                {isSubmitting ? 'Issuing...' : 'Issue & Email Student'}
+                {isSubmitting ? 'Uploading & Issuing...' : 'Issue & Email Student'}
               </Button>
             </form>
           </Card>
