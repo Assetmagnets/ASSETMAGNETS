@@ -59,6 +59,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initAuth();
   }, []);
 
+  /* ---------- SESSION HEALTH CHECK ---------- */
+  // Periodically verify the session is still valid. When the JWT expires,
+  // the backend returns 401 and we auto-logout to prevent stale "all zeros" state.
+  useEffect(() => {
+    // Only run the check if the user is authenticated
+    if (!authState.isAuthenticated || authState.isLoading) return;
+
+    const SESSION_CHECK_INTERVAL = 2 * 60 * 1000; // Check every 2 minutes
+
+    const checkSession = async () => {
+      try {
+        await authService.getCurrentUser();
+      } catch {
+        // Session expired — auto-logout
+        console.warn('Session expired. Logging out automatically.');
+        await authService.logout();
+        setAuthState({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+          isLoading: false
+        });
+        // Redirect to login page
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
+      }
+    };
+
+    const intervalId = setInterval(checkSession, SESSION_CHECK_INTERVAL);
+
+    // Also check on tab visibility change (user returns to a stale tab)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkSession();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [authState.isAuthenticated, authState.isLoading]);
+
   /* ---------- LOGIN ---------- */
   const login = async (email: string, password: string) => {
     // NOTE: Do NOT set global isLoading here — LoginPage has its own local loading state.

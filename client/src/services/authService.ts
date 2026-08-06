@@ -90,7 +90,15 @@ export const authService = {
 
       return user;
 
-    } catch {
+    } catch (error: any) {
+      // If it's a 401 (token expired/invalid), do NOT fall back to cache — propagate the error
+      // so that the session health check can detect it and trigger logout.
+      if (error?.response?.status === 401 || error?.message?.includes('401')) {
+        localStorage.removeItem('user_data');
+        throw new Error('Session expired');
+      }
+
+      // For network errors only, try the cache as a graceful fallback
       const userData = localStorage.getItem('user_data');
       if (!userData) {
         throw new Error('User not found');

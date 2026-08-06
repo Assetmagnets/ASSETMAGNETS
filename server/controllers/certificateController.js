@@ -33,7 +33,11 @@ export const createCertificate = async (req, res) => {
                     data: {
                         title: customCourseName,
                         description: 'Custom certificate course',
+                        shortDescription: customCourseName,
                         price: 0,
+                        duration: 'N/A',
+                        level: 'BEGINNER',
+                        category: 'Certificate',
                         isPublished: false
                     }
                 });
@@ -77,7 +81,10 @@ export const createCertificate = async (req, res) => {
         apiResponse(res, true, 'Certificate created and email sent successfully', certificate, 201);
     } catch (error) {
         console.error('Error creating certificate:', error);
-        apiResponse(res, false, 'Internal server error', null, 500);
+        const errMsg = process.env.NODE_ENV === 'production'
+            ? 'Failed to issue certificate. Please try again.'
+            : error.message || 'Internal server error';
+        apiResponse(res, false, errMsg, null, 500);
     }
 };
 

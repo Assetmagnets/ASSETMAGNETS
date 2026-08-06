@@ -40,6 +40,11 @@ apiClient.interceptors.response.use(
         localStorage.removeItem('user_data');
         window.location.href = '/login';
       }
+
+      // For auth checks, preserve the original error so getCurrentUser can detect 401
+      if (isAuthCheck) {
+        return Promise.reject(error);
+      }
     }
 
     // Handle network errors
