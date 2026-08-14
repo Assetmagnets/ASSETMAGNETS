@@ -3,7 +3,6 @@ import {
   Briefcase,
   MapPin,
   Clock,
-  DollarSign,
   Users,
   TrendingUp,
   Brain,
@@ -433,7 +432,6 @@ export default function CareerPage() {
                                 </div>
                                 {(job.salaryMin && job.salaryMax) && (
                                   <div className="flex items-center">
-                                    <DollarSign className="w-4 h-4 mr-1 text-orange-500" />
                                     ₹{job.salaryMin.toLocaleString()} - ₹{job.salaryMax.toLocaleString()}
                                   </div>
                                 )}
