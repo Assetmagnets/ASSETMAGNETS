@@ -19,7 +19,10 @@ import {
   Building,
   Calendar,
   ArrowDown,
-  ArrowUp
+  ArrowUp,
+  Search,
+  Filter,
+  ChevronDown
 } from 'lucide-react';
 import { Card, Button } from '../components/ui';
 import { Link, useNavigate } from 'react-router-dom';
@@ -39,6 +42,9 @@ interface Job {
   salaryMax?: number;
   description: string;
   requirements: string[] | string;
+  responsibilities?: string[] | string;
+  category?: string;
+  deadline?: string;
   department: string;
   isActive?: boolean;
   applications?: number;
@@ -50,7 +56,10 @@ export default function CareerPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hoveredJob, setHoveredJob] = useState<string | null>(null);
+  const [expandedJobs, setExpandedJobs] = useState<Record<string, boolean>>({});
   const navigate = useNavigate();
   /* =====================
      FETCH JOBS FROM DB
@@ -72,6 +81,9 @@ export default function CareerPage() {
           salaryMax: job.salaryMax ?? undefined,
           description: job.description,
           requirements: job.requirements ?? [],
+          responsibilities: job.responsibilities ?? [],
+          category: job.category,
+          deadline: job.deadline,
           department: job.department,
           isActive: job.isActive,
           createdAt: job.createdAt,
@@ -88,6 +100,18 @@ export default function CareerPage() {
     };
 
     fetchJobs();
+  }, []);
+
+  useEffect(() => {
+    // Automatically scroll to the department filter section on page load
+    const timer = setTimeout(() => {
+      const section = document.getElementById("department-filter-section");
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
   }, []);
 
   /* =====================
@@ -108,12 +132,13 @@ export default function CareerPage() {
     }))
   ];
 
-  const filteredJobs =
-    selectedDepartment === 'all'
-      ? jobs
-      : jobs.filter(
-        job => job.department?.toLowerCase() === selectedDepartment
-      );
+  const filteredJobs = jobs.filter(job => {
+    const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          (job.description && job.description.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesDept = selectedDepartment === 'all' || job.department?.toLowerCase() === selectedDepartment;
+
+    return matchesSearch && matchesDept;
+  });
 
   /* =====================
      HELPERS (UNCHANGED)
@@ -166,7 +191,7 @@ export default function CareerPage() {
   ];
 
   const scrollToPositions = () => {
-    const section = document.getElementById("open-positions-section");
+    const section = document.getElementById("department-filter-section");
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
     }
@@ -264,24 +289,63 @@ export default function CareerPage() {
         </div>
       </section>
 
-      {/* Department Filter */}
-      <section className="py-12 bg-white dark:bg-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
-            {departments.map((dept, index) => (
-              <button
-                key={dept.id}
-                onClick={() => setSelectedDepartment(dept.id)}
-                className={`px-6 py-3 rounded-full font-medium transition-all duration-300 transform hover:scale-105 animate-fade-in-up {selectedDepartment === dept.id
-                  ? 'bg-gradient-to-r from-orange-600 to-orange-800 text-white shadow-lg'
-                  : 'bg-gray-100 dark:bg-gray-700 dark:text-gray-300 hover:bg-orange-100 dark:hover:bg-orange-900/20'
-                  }`}
-                style={{ animationDelay: `{index * 100}ms` }}
-              >
-                {dept.name} ({dept.count})
+      {/* Search and Filters */}
+      <section className="pt-16 pb-12 bg-gray-50 dark:bg-gray-900" id="department-filter-section">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="animate-fade-in-up relative">
+            {/* Elegant Pill Search Bar */}
+            <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-xl shadow-orange-500/5 border border-gray-100 dark:border-gray-700 p-2 md:pl-6 flex flex-col md:flex-row items-center transition-all duration-300 hover:shadow-2xl hover:shadow-orange-500/10">
+              <div className="flex-1 flex items-center w-full md:w-auto py-3 md:py-0">
+                <Search className="w-5 h-5 text-orange-500 mr-3 shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Search jobs, skills, or keywords..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                  className="w-full bg-transparent border-none text-gray-900 dark:text-white focus:ring-0 placeholder-gray-400 text-lg outline-none"
+                />
+              </div>
+              
+              <div className="hidden md:flex items-center border-l border-gray-200 dark:border-gray-700 pl-6 pr-6 h-10 shrink-0">
+                <MapPin className="w-5 h-5 text-gray-400 mr-2" />
+                <span className="text-gray-600 dark:text-gray-300 font-medium whitespace-nowrap">Bhubaneswar</span>
+              </div>
+
+              <button className="w-full md:w-auto mt-2 md:mt-0 bg-gradient-to-r from-orange-600 to-orange-800 text-white px-10 py-4 rounded-full font-semibold hover:shadow-lg transform hover:scale-[1.02] transition-all duration-300 shrink-0">
+                Search
               </button>
-            ))}
+            </div>
+
+            {/* Auto Suggest Dropdown */}
+            {isSearchFocused && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 max-h-80 overflow-y-auto z-50 py-2 animate-fade-in">
+                {jobs.filter(job => job.title.toLowerCase().includes(searchQuery.toLowerCase())).length > 0 ? (
+                  jobs.filter(job => job.title.toLowerCase().includes(searchQuery.toLowerCase())).map((job) => (
+                    <div
+                      key={job.id}
+                      className="px-6 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer text-gray-700 dark:text-gray-300 transition-colors"
+                      onMouseDown={(e) => {
+                        e.preventDefault(); // Prevents input onBlur from firing before click
+                        setSearchQuery(job.title);
+                        setIsSearchFocused(false);
+                      }}
+                    >
+                      <span className="font-medium text-gray-900 dark:text-white">{job.title}</span> 
+                      <span className="text-gray-500 text-sm ml-1">in {job.department.charAt(0).toUpperCase() + job.department.slice(1)}</span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
+                    No matching positions found
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+          
         </div>
       </section>
 
@@ -357,12 +421,19 @@ export default function CareerPage() {
                                   <MapPin className="w-4 h-4 mr-1 text-orange-500" />
                                   {job.location}
                                 </div>
+                                {job.category && (
+                                  <div className="flex items-center">
+                                    <Briefcase className="w-4 h-4 mr-1 text-orange-500" />
+                                    {job.category}
+                                  </div>
+                                )}
                                 <div className="flex items-center">
                                   <Clock className="w-4 h-4 mr-1 text-orange-500" />
                                   {job.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                 </div>
                                 {(job.salaryMin && job.salaryMax) && (
                                   <div className="flex items-center">
+                                    <DollarSign className="w-4 h-4 mr-1 text-orange-500" />
                                     ₹{job.salaryMin.toLocaleString()} - ₹{job.salaryMax.toLocaleString()}
                                   </div>
                                 )}
@@ -372,36 +443,81 @@ export default function CareerPage() {
                                     {job.experience}
                                   </div>
                                 )}
+                                {job.deadline && (
+                                  <div className="flex items-center text-red-600 dark:text-red-400 font-medium">
+                                    <Calendar className="w-4 h-4 mr-1" />
+                                    Deadline: {job.deadline}
+                                  </div>
+                                )}
                                 <div className="flex items-center">
                                   <Users className="w-4 h-4 mr-1 text-orange-500" />
                                   {job.applications || 0} applications
                                 </div>
                               </div>
 
-                              <p className="text-gray-600 dark:text-gray-300 mb-4 leading-relaxed">
-                                {job.description}
-                              </p>
+                              <div className="relative">
+                                <div className={`text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line transition-all duration-300 ${expandedJobs[job.id] ? 'mb-4' : 'line-clamp-2 mb-2'}`}>
+                                  {job.description}
+                                </div>
+                                
+                                <div className={`overflow-hidden transition-all duration-500 ${expandedJobs[job.id] ? 'max-h-[2000px] opacity-100 mb-4' : 'max-h-0 opacity-0'}`}>
+                                  
+                                  {job.responsibilities && (
+                                    <div className="mt-4">
+                                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Responsibilities:</h4>
+                                      <div className="flex flex-wrap gap-2">
+                                        {Array.isArray(job.responsibilities)
+                                          ? job.responsibilities.map((resp, idx) => (
+                                            <span key={idx} className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-sm rounded-full">
+                                              {resp}
+                                            </span>
+                                          ))
+                                          : job.responsibilities.split(',').map((resp, idx) => (
+                                            <span key={idx} className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-sm rounded-full">
+                                              {resp.trim()}
+                                            </span>
+                                          ))}
+                                      </div>
+                                    </div>
+                                  )}
 
-                              <div className="flex flex-wrap gap-2">
-                                {job.requirements && (
-                                  Array.isArray(job.requirements)
-                                    ? job.requirements.map((req, reqIndex) => (
-                                      <span
-                                        key={reqIndex}
-                                        className="px-3 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-sm rounded-full"
-                                      >
-                                        {req}
-                                      </span>
-                                    ))
-                                    : job.requirements.split(',').map((req, reqIndex) => (
-                                      <span
-                                        key={reqIndex}
-                                        className="px-3 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-sm rounded-full"
-                                      >
-                                        {req.trim()}
-                                      </span>
-                                    ))
-                                )}
+                                  {job.requirements && (
+                                    <div className="mt-4">
+                                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Requirements:</h4>
+                                      <div className="flex flex-wrap gap-2">
+                                        {Array.isArray(job.requirements)
+                                          ? job.requirements.map((req, reqIndex) => (
+                                            <span
+                                              key={reqIndex}
+                                              className="px-3 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-sm rounded-full"
+                                            >
+                                              {req}
+                                            </span>
+                                          ))
+                                          : job.requirements.split(',').map((req, reqIndex) => (
+                                            <span
+                                              key={reqIndex}
+                                              className="px-3 py-1 bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-sm rounded-full"
+                                            >
+                                              {req.trim()}
+                                            </span>
+                                          ))
+                                        }
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                                
+                                <button
+                                  onClick={() => setExpandedJobs(prev => ({ ...prev, [job.id]: !prev[job.id] }))}
+                                  className="text-orange-600 hover:text-orange-700 text-sm font-medium flex items-center mb-4 transition-colors"
+                                >
+                                  {expandedJobs[job.id] ? (
+                                    <>Read Less <ArrowUp className="w-4 h-4 ml-1" /></>
+                                  ) : (
+                                    <>Read More <ArrowDown className="w-4 h-4 ml-1" /></>
+                                  )}
+                                </button>
                               </div>
                             </div>
                           </div>
