@@ -65,6 +65,19 @@ export default function CoursesPage() {
     else newSet.add(id);
     setExpandedCourses(newSet);
   };
+
+  /* =====================
+       AUTO SCROLL TO COURSES
+  ===================== */
+  useEffect(() => {
+    setTimeout(() => {
+      const section = document.getElementById("courses-section");
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 500);
+  }, []);
+
   /* =====================
        FETCH FROM DATABASE
   ===================== */
