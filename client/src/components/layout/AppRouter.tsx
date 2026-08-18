@@ -31,6 +31,7 @@ import ProfilePage from '../../pages/ProfilePage';
 import AdminDashboard from '../../pages/admin/AdminDashboard';
 import AdminCourses from '../../pages/admin/AdminCourses';
 import AdminJobs from '../../pages/admin/AdminJobs';
+import AdminJobApplications from '../../pages/admin/AdminJobApplications';
 import AdminServices from '../../pages/admin/AdminServices';
 import AdminContact from '../../pages/admin/AdminContact';
 import AdminBlog from '../../pages/admin/AdminBlog';
@@ -185,6 +186,7 @@ export default function AppRouter() {
           <Route path="certificates" element={<AdminCertificates />} />
           <Route path="learning-paths" element={<AdminLearningPaths />} />
           <Route path="jobs" element={<AdminJobs />} />
+          <Route path="applications" element={<AdminJobApplications />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="blog" element={<AdminBlog />} />
           <Route path="services" element={<AdminServices />} />

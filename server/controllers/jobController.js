@@ -1,4 +1,5 @@
 import prisma from '../config/prisma.js';
+import { sendApplicantShortlistedEmail, sendApplicantRejectedEmail } from '../services/emailService.js';
 
 const getJobs = async (req, res) => {
     try {
@@ -138,4 +139,70 @@ const deleteJob = async (req, res) => {
     }
 };
 
-export { getJobs, getJob, createJob, applyJob, updateJob, deleteJob };
+const getJobApplications = async (req, res) => {
+    try {
+        const applications = await prisma.jobApplication.findMany({
+            include: {
+                job: { select: { title: true } },
+                applicant: { select: { name: true, email: true } }
+            },
+            orderBy: { applied_at: 'desc' }
+        });
+        res.json({ data: applications });
+    } catch (error) {
+        console.error('Error fetching applications:', error);
+        res.status(500).json({ message: 'Error fetching applications' });
+    }
+};
+
+const updateJobApplicationStatus = async (req, res) => {
+    try {
+        const { status } = req.body;
+
+        const existingApp = await prisma.jobApplication.findUnique({
+            where: { id: req.params.id },
+            include: { applicant: true, job: true }
+        });
+
+        if (!existingApp) {
+            return res.status(404).json({ message: 'Application not found' });
+        }
+
+        const application = await prisma.jobApplication.update({
+            where: { id: req.params.id },
+            data: { status }
+        });
+
+        // Send email based on new status
+        if (status === 'SHORTLISTED') {
+            sendApplicantShortlistedEmail(existingApp.applicant.email, existingApp.applicant.name, existingApp.job.title)
+                .catch(err => console.error('Error sending shortlist email:', err));
+        } else if (status === 'REJECTED') {
+            sendApplicantRejectedEmail(existingApp.applicant.email, existingApp.applicant.name, existingApp.job.title)
+                .catch(err => console.error('Error sending rejection email:', err));
+        }
+
+        res.json(application);
+    } catch (error) {
+        console.error('Error updating application status:', error);
+        res.status(500).json({ message: 'Error updating application status' });
+    }
+};
+
+const getMyApplications = async (req, res) => {
+    try {
+        const applications = await prisma.jobApplication.findMany({
+            where: { applicantId: req.user.id },
+            include: {
+                job: { select: { title: true, location: true, type: true } }
+            },
+            orderBy: { applied_at: 'desc' }
+        });
+        res.json({ success: true, data: applications });
+    } catch (error) {
+        console.error('Error fetching my applications:', error);
+        res.status(500).json({ success: false, message: 'Error fetching your applications' });
+    }
+};
+
+export { getJobs, getJob, createJob, applyJob, updateJob, deleteJob, getJobApplications, updateJobApplicationStatus, getMyApplications };

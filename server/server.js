@@ -29,8 +29,9 @@ import certificateRoutes from './routes/certificateRoutes.js';
 import chatRoutes from './chatbot/routes/chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
-import { sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail } from './services/emailService.js';
+import { sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail, sendJobApplicationConfirmationEmail, sendAdminJobApplicationEmail } from './services/emailService.js';
 import { createAdminNotification } from './controllers/notificationController.js';
+import { uploadToCloudinary } from './utils/cloudinary.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -565,14 +566,20 @@ app.post('/api/job-applications', jobApplicationLimiter, authenticateUser, uploa
         let resumeUrl = null;
 
         if (req.file) {
-            // Convert buffer to Base64 data URI for DB storage (Serverless compatible)
-            const b64 = req.file.buffer.toString('base64');
-            resumeUrl = `data:${req.file.mimetype};base64,${b64}`;
+            try {
+                // Upload resume to Cloudinary instead of storing base64
+                // This fixes the Vercel 4.5MB payload limit error that caused the server crash
+                const result = await uploadToCloudinary(req.file.buffer, 'resumes');
+                resumeUrl = result.secure_url;
+            } catch (uploadError) {
+                console.error('Cloudinary upload failed:', uploadError);
+                return apiResponse(res, false, 'Failed to upload resume file to Cloudinary', null, 500);
+            }
         } else {
             return apiResponse(res, false, 'Resume file is required', null, 400);
         }
 
-        const app = await prisma.jobApplication.create({
+        const application = await prisma.jobApplication.create({
             data: {
                 jobId,
                 applicantId: req.user.userId,
@@ -580,7 +587,50 @@ app.post('/api/job-applications', jobApplicationLimiter, authenticateUser, uploa
                 coverLetter
             }
         });
-        apiResponse(res, true, 'Application submitted successfully', app, 201);
+
+        // Fetch applicant and job details for email notifications
+        try {
+            const applicantUser = await prisma.user.findUnique({ where: { id: req.user.userId } });
+            const job = await prisma.job.findUnique({ where: { id: jobId } });
+
+            if (applicantUser && job) {
+                // Parse contact details from the compiled coverLetter field
+                const nameMatch = coverLetter.match(/Name:\s*(.+)/i);
+                const emailMatch = coverLetter.match(/Email:\s*(.+)/i);
+                const phoneMatch = coverLetter.match(/Contact Number:\s*(.+)/i);
+
+                const applicantName = nameMatch ? nameMatch[1].trim() : applicantUser.name;
+                const applicantEmail = emailMatch ? emailMatch[1].trim() : applicantUser.email;
+                const applicantPhone = phoneMatch ? phoneMatch[1].trim() : applicantUser.phone;
+
+                // 1. Send confirmation email to applicant (async, non-blocking)
+                sendJobApplicationConfirmationEmail(applicantEmail, applicantName, job.title)
+                    .catch(err => console.error('Job confirmation email error:', err));
+
+                // 2. Send notification email to admin with resume attached (async, non-blocking)
+                sendAdminJobApplicationEmail({
+                    applicantName,
+                    applicantEmail,
+                    applicantPhone,
+                    jobTitle: job.title,
+                    coverLetter,
+                    resumeUrl
+                }).catch(err => console.error('Admin job notification email error:', err));
+
+                // 3. Create in-app admin notification
+                createAdminNotification(
+                    'New Job Application',
+                    `${applicantName} applied for ${job.title}`,
+                    'INFO',
+                    '/admin/careers'
+                ).catch(err => console.error('Admin DB notification error:', err));
+            }
+        } catch (emailErr) {
+            // Email errors should never block the API response
+            console.error('Error sending job application notifications:', emailErr);
+        }
+
+        apiResponse(res, true, 'Application submitted successfully', application, 201);
     } catch (error) {
         console.error('Job application error:', error);
         apiResponse(res, false, 'Internal server error', null, 500);

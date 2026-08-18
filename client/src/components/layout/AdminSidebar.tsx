@@ -18,7 +18,8 @@ import {
   Palette,
   Package,
   Award,
-  TrendingUp
+  TrendingUp,
+  ClipboardList
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
@@ -39,6 +40,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { name: 'Certificates', href: '/admin/certificates', icon: Award },
     { name: 'Learning Paths', href: '/admin/learning-paths', icon: TrendingUp },
     { name: 'Jobs', href: '/admin/jobs', icon: Briefcase },
+    { name: 'Applications', href: '/admin/applications', icon: ClipboardList },
     { name: 'Products', href: '/admin/products', icon: Package },
     { name: 'Blog', href: '/admin/blog', icon: Edit2 },
     { name: 'Services', href: '/admin/services', icon: Wrench },

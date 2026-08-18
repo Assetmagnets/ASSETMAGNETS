@@ -19,6 +19,9 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  
+  const [myApplications, setMyApplications] = useState<any[]>([]);
+  const [loadingApps, setLoadingApps] = useState(true);
 
   useEffect(() => {
     const fetchCourses = async () => {
@@ -38,8 +41,28 @@ export default function ProfilePage() {
         setLoadingCourses(false);
       }
     };
+
+    const fetchApplications = async () => {
+      try {
+        const token = localStorage.getItem('auth_token');
+        if (!token) return;
+        const res = await fetch(`${API_BASE_URL}/api/jobs/my-applications`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          setMyApplications(data.data);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingApps(false);
+      }
+    };
+
     if (user) {
       fetchCourses();
+      fetchApplications();
     }
   }, [user]);
 
@@ -300,6 +323,55 @@ export default function ProfilePage() {
                            <div className="w-full sm:w-32 h-2 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
                              <div className="h-full bg-orange-500 rounded-full" style={{ width: `${course.progress}%` }}></div>
                            </div>
+                        </div>
+                     </div>
+                   ))}
+                 </div>
+              )}
+            </Card>
+
+            {/* My Job Applications Section */}
+            <Card className="p-8 bg-white dark:bg-gray-800 border-0 shadow-lg rounded-3xl mt-8">
+              <h2 className="text-xl font-bold dark:text-white mb-6 flex items-center">
+                <Briefcase className="w-5 h-5 mr-3 text-orange-500" />
+                My Job Applications
+              </h2>
+              
+              {loadingApps ? (
+                 <div className="flex justify-center py-8">
+                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+                 </div>
+              ) : myApplications.length === 0 ? (
+                 <div className="text-center py-8 bg-gray-50 dark:bg-gray-700/30 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
+                   <Briefcase className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                   <p className="text-gray-500 dark:text-gray-400">You haven't applied to any jobs yet.</p>
+                   <Button variant="outline" className="mt-4 border-orange-200 text-orange-600 hover:bg-orange-50" onClick={() => window.location.href = '/careers'}>
+                     Explore Careers
+                   </Button>
+                 </div>
+              ) : (
+                 <div className="space-y-4">
+                   {myApplications.map((app) => (
+                     <div key={app.id} className="flex flex-col sm:flex-row items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-100 dark:border-gray-700 hover:border-orange-300 transition-colors">
+                        <div className="flex items-center gap-4 w-full sm:w-auto mb-4 sm:mb-0">
+                          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0">
+                             <Briefcase className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-gray-900 dark:text-white text-lg">{app.job?.title || 'Unknown Job'}</h3>
+                            <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mt-1">
+                              <span className="flex items-center"><Clock className="w-3.5 h-3.5 mr-1" /> Applied {new Date(app.applied_at).toLocaleDateString()}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="w-full sm:w-auto flex justify-end">
+                            <span className={`px-4 py-1.5 rounded-full text-sm font-bold shadow-sm ${
+                              app.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                              app.status === 'SHORTLISTED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                              'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                            }`}>
+                              {app.status}
+                            </span>
                         </div>
                      </div>
                    ))}

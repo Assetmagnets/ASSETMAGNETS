@@ -335,93 +335,9 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Recent Activity Section */}
-        <div className="lg:col-span-2">
-          <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Job Application</h3>
-              <Button variant="outline" size="sm">
-                <Eye className="w-4 h-4 mr-2" /> View All
-              </Button>
-            </div>
-
-            <div className="space-y-4">
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="flex items-center space-x-4 p-3 rounded-lg">
-                    <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
-                    <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
-                    </div>
-                  </div>
-                ))
-              ) : recentActivity.length > 0 ? (
-                recentActivity.map((activity) => {
-                  // Determine Icons based on data
-                  let ActivityIcon = UserCheck;
-                  if (activity.type === 'user') ActivityIcon = Users;
-                  if (activity.type === 'course') ActivityIcon = BookOpen;
-                  if (activity.type === 'job') ActivityIcon = Briefcase;
-
-                  // Determine Status Icon
-                  let StatusIcon = Clock; // default pending
-                  let statusColor = 'text-yellow-500';
-
-                  if (activity.status === 'success') {
-                    StatusIcon = CheckCircle;
-                    statusColor = 'text-green-500';
-                  } else if (activity.status === 'error') {
-                    StatusIcon = AlertCircle;
-                    statusColor = 'text-red-500';
-                  }
-
-                  return (
-                    <div key={activity.id} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200">
-                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center">
-                        <ActivityIcon className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
-                          {activity.action}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          by {activity.user} • {new Date(activity.timestamp).toLocaleString()}
-                        </p>
-                        {activity.type === 'application' && activity.resumeUrl && (
-                          <div className="mt-2 flex space-x-4">
-                            <button
-                              onClick={() => handleViewPdf(activity.resumeUrl)}
-                              className="text-xs text-orange-600 hover:text-orange-700 underline flex items-center"
-                            >
-                              <Eye className="w-3 h-3 mr-1" /> View Resume
-                            </button>
-                            <a
-                              href={activity.resumeUrl}
-                              download={`Resume_${activity.user.replace(/\s+/g, '_')}.pdf`}
-                              className="text-xs text-blue-600 hover:text-blue-700 underline flex items-center"
-                            >
-                              <Download className="w-3 h-3 mr-1" /> Download
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                      <StatusIcon className={`w-5 h-5 ${statusColor}`} />
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p>No recent activity found</p>
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Quick Actions */}
-        <div>
+        <div className="md:col-span-1">
           <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Quick Actions</h3>
             <div className="space-y-3">
