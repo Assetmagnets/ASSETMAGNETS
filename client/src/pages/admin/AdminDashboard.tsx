@@ -294,10 +294,13 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      {/* Dashboard Main Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
+        
+        {/* Left Side: Statistics Cards (Takes 3 columns) */}
+        <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {isLoading ? (
-          Array.from({ length: 4 }).map((_, index) => (
+          Array.from({ length: 6 }).map((_, index) => (
             <Card key={index} className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
@@ -332,13 +335,11 @@ export default function AdminDashboard() {
             );
           })
         )}
-      </div>
+        </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {/* Quick Actions */}
-        <div className="md:col-span-1">
-          <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0">
+        {/* Right Side: Quick Actions & Status */}
+        <div className="lg:col-span-1">
+          <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0 h-full">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Quick Actions</h3>
             <div className="space-y-3">
               <Button className="w-full justify-start bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700" onClick={() => window.location.href = '/admin/users'}>

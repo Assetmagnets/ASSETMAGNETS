@@ -25,16 +25,31 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
 
   // 2. LOGIC: Fetch notifications on mount
   useEffect(() => {
+    let isMounted = true;
+    
     const fetchNotifications = async () => {
       try {
         const { databaseService } = await import('../../services/httpClient');
         const data = await databaseService.getNotifications();
-        setNotifications(data);
+        if (isMounted) {
+          setNotifications(data);
+        }
       } catch (error) {
         console.error('Failed to fetch notifications:', error);
       }
     };
+    
+    // Initial fetch on load
     fetchNotifications();
+    
+    // Setup real-time polling every 10 seconds
+    const intervalId = setInterval(fetchNotifications, 10000);
+    
+    // Cleanup interval on unmount
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
   }, []);
 
   // 3. LOGIC: Calculate unread count
@@ -110,11 +125,10 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
             >
               <Bell className="w-5 h-5" />
               
-              {/* Red Dot Logic */}
+              {/* Number Badge Logic */}
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 ring-2 ring-white dark:ring-gray-800"></span>
+                <span className="absolute top-0 right-0 flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-gray-800 shadow-sm transform translate-x-1/4 -translate-y-1/4 animate-bounce-short">
+                  {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
             </button>
