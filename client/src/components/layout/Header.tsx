@@ -84,10 +84,13 @@ export default function Header() {
     { name: 'Courses', href: '/courses' },
     { name: 'Career', href: '/career' },
     { name: 'Blog', href: '/blog' },
-    { name: 'Contact', href: '/contact' },
+    { name: 'Contact', href: '/contact#contact-section' },
   ];
 
-  const isActive = (href: string) => location.pathname === href;
+  const isActive = (href: string) => {
+    const path = href.split('#')[0];
+    return location.pathname === path;
+  };
 
   const DropdownContent = () => (
     <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 animate-fade-in-up">

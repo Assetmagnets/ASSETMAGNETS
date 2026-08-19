@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Mail,
   Phone,
@@ -20,6 +20,7 @@ import {
 import { Card, Button } from '../components/ui';
 import { databaseService } from '../services/httpClient';
 import SEO from '../components/common/SEO';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 // ContactInfo type definition
 interface ContactInfo {
@@ -43,10 +44,12 @@ export default function ContactPage() {
     service: 'general'
   });
   const [contactInfo, setContactInfo] = useState<ContactInfo[]>([]);
-  const [globalOffices, setGlobalOffices] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
 
   // Helper function to get icon component for contact info type
   const getIconForType = (type: string) => {
@@ -68,12 +71,6 @@ export default function ContactPage() {
         // Only show active contact info
         const activeContactInfo = dbContactInfo.filter(info => info.isActive);
         setContactInfo(activeContactInfo);
-
-        // Load global offices
-        const dbGlobalOffices = await databaseService.getGlobalOffices();
-        // Only show active offices
-        const activeOffices = dbGlobalOffices.filter(office => office.isActive);
-        setGlobalOffices(activeOffices);
 
       } catch (error) {
         console.error('Error loading data:', error);
@@ -117,26 +114,25 @@ export default function ContactPage() {
           }
         ]);
 
-        // Fallback to static global offices
-        setGlobalOffices([
-          {
-            id: '1',
-            name: 'ASSETMAGNET',
-            address: '7th Floor, DLF Cybercity',
-            city: 'Bhubaneswar',
-            country: 'India',
-            phone: '+91 9777295707',
-            email: 'assetmagnets@gmail.com',
-            workingHours: 'Mon - Fri: 9:00 AM - 6:00 PM',
-            isHeadquarters: true,
-          }
-        ]);
       } finally {
         setIsLoading(false);
       }
     };
 
     loadData();
+  }, []);
+
+  // Handle direct navigation to #contact-section
+  useEffect(() => {
+    if (window.location.hash === '#contact-section') {
+      // Small delay to ensure the page has rendered
+      setTimeout(() => {
+        const section = document.getElementById('contact-section');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    }
   }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -148,6 +144,12 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!captchaToken) {
+      alert("Please complete the CAPTCHA verification to prove you are not a robot.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -165,7 +167,8 @@ ${formData.message}`;
         name: formData.name,
         email: formData.email,
         subject: formData.subject,
-        message: enrichedMessage
+        message: enrichedMessage,
+        recaptchaToken: captchaToken
       });
 
       setIsSubmitted(true);
@@ -182,6 +185,8 @@ ${formData.message}`;
           message: '',
           service: 'general'
         });
+        setCaptchaToken(null);
+        recaptchaRef.current?.reset();
       }, 3000);
     } catch (error) {
       console.error('Error submitting contact form:', error);
@@ -545,6 +550,14 @@ ${formData.message}`;
                       />
                     </div>
 
+                    <div className="flex justify-center my-6">
+                      <ReCAPTCHA
+                        ref={recaptchaRef}
+                        sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"} 
+                        onChange={(token) => setCaptchaToken(token)}
+                      />
+                    </div>
+
                     <Button
                       type="submit"
                       disabled={isSubmitting}
@@ -571,11 +584,11 @@ ${formData.message}`;
             <div className="animate-fade-in-up animation-delay-200">
               <Card className="p-8 bg-white dark:bg-gray-700 shadow-xl border-0 h-full">
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                  Our Global Offices
+                  Our Location
                 </h3>
 
-                {/* Simulated Map */}
-                <div className="bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg shadow-lg overflow-hidden mb-6 h-96 w-full">
+                {/* Map */}
+                <div className="bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg shadow-lg overflow-hidden h-96 w-full">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7147.139000915056!2d85.80523933161498!3d20.349830128129!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a1908e025984c55%3A0xee1fcd1f11e55141!2sDLF%20Cyber%20City!5e0!3m2!1sen!2sin!4v1767003303922!5m2!1sen!2sin" width="100%"
                     height="100%"
@@ -585,42 +598,6 @@ ${formData.message}`;
                     referrerPolicy="no-referrer-when-downgrade"
                     title="Google Map"
                   />
-                </div>
-
-                <div className="space-y-4">
-                  {globalOffices.map((office, index) => (
-                    <div key={office.id} className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors duration-300">
-                      <div className="flex items-center mb-2">
-                        <h4 className="font-semibold text-gray-900 dark:text-white">
-                          {office.name}
-                        </h4>
-                        {office.isHeadquarters && (
-                          <span className="ml-2 px-2 py-1 text-xs bg-orange-100 text-orange-800 rounded-full">
-                            HQ
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">
-                        📍 {office.address}, {office.city}, {office.country}
-                      </p>
-                      <p className="text-sm text-orange-600 dark:text-orange-400 mb-1">
-                        📞 {office.phone}
-                      </p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-                        📧 {office.email}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        🕒 {office.workingHours}
-                      </p>
-                    </div>
-                  ))}
-                  {globalOffices.length === 0 && (
-                    <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
-                      <p className="text-gray-500 dark:text-gray-400">
-                        Loading office locations...
-                      </p>
-                    </div>
-                  )}
                 </div>
               </Card>
             </div>

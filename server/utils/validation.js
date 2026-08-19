@@ -22,6 +22,7 @@ export const contactMessageSchema = z.object({
     subject: z.string().min(3, 'Subject is required'),
     message: z.string().min(10, 'Message must be at least 10 characters'),
     phone: z.string().optional(),
+    recaptchaToken: z.string().optional(),
 });
 
 // Job Application Schema

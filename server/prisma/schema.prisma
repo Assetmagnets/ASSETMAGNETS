@@ -111,6 +111,8 @@ model User {
   reviews         CourseReview[]
   certificates    Certificate[]
 
+  chatSessions    ChatSession[]
+
   @@map("users")
 }
 
@@ -393,4 +395,28 @@ model Certificate {
   course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@map("certificates")
+}
+
+model ChatSession {
+  id        String        @id @default(uuid())
+  visitorId String?       @map("visitor_id")  // anonymous session ID
+  userId    String?       @map("user_id")      // logged-in user
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User?         @relation(fields: [userId], references: [id])
+
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  sessionId String      @map("session_id")
+  role      String      // 'user' | 'assistant' | 'tool'
+  content   String      @db.Text
+  metadata  Json?       // tool calls, confidence, etc.
+  createdAt DateTime    @default(now())
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("chat_messages")
 }

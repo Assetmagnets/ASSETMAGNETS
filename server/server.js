@@ -25,8 +25,9 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js';
 
-// Chatbot imports
-import chatRoutes from './chatbot/routes/chat.js';
+// Chatbot imports — LangGraph Agent (upgraded from raw Groq SDK)
+// Old files kept as backup: chatbot/routes/chat.js, chatbot/services/llm.js
+import chatRoutes from './chatbot/routes/langchain-chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
 import { sendContactAutoReplyEmail, sendAdminContactNotificationEmail, sendAdminReplyEmail, sendLearningPathEmail, sendJobApplicationConfirmationEmail, sendAdminJobApplicationEmail } from './services/emailService.js';
@@ -785,13 +786,27 @@ app.get('/api/contact-messages/:id', authenticateUser, authorizeRole('ADMIN'), a
 
 app.post('/api/contact-messages', contactLimiter, validate(contactMessageSchema), async (req, res) => {
     try {
-        const { name, email, subject, message: msgText, phone } = req.body;
+        const { name, email, subject, message: msgText, phone, recaptchaToken } = req.body;
+
+        // --- VERIFY RECAPTCHA ---
+        if (!recaptchaToken) {
+            return res.status(400).json({ error: 'Please complete the reCAPTCHA verification.' });
+        }
+        
+        const verifyUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${recaptchaToken}`;
+        const recaptchaRes = await fetch(verifyUrl, { method: 'POST' });
+        const recaptchaData = await recaptchaRes.json();
+        
+        if (!recaptchaData.success) {
+            return res.status(400).json({ error: 'reCAPTCHA verification failed. Please try again.' });
+        }
+        // ------------------------
+
         const message = await prisma.contactMessage.create({
             data: { name, email, subject, message: msgText, phone }
         });
 
         // Send notifications asynchronously
-        sendContactAutoReplyEmail(message.email, message.name).catch(err => console.error("Auto-reply error:", err));
         sendAdminContactNotificationEmail(message).catch(err => console.error("Admin notification error:", err));
         createAdminNotification('New Contact Message', `Message from ${message.name}: ${message.subject}`, 'INFO', '/admin/contact').catch(err => console.error("Admin DB notification error:", err));
 

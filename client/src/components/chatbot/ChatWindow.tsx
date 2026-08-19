@@ -37,58 +37,7 @@ function cleanTextForSpeech(text: string): string {
     .trim();
 }
 
-/**
- * Robust JSON streaming answer extractor.
- * Handles partial JSON being built up token-by-token from the LLM stream.
- * Extracts the "answer" field content even while JSON is still incomplete.
- */
-function extractAnswerFromStream(fullJsonBuffer: string): string {
-  // Find the start of the "answer" value
-  const answerKeyIdx = fullJsonBuffer.indexOf('"answer"');
-  if (answerKeyIdx === -1) return '';
 
-  // Find the colon after "answer"
-  const colonIdx = fullJsonBuffer.indexOf(':', answerKeyIdx + 8);
-  if (colonIdx === -1) return '';
-
-  // Find the opening quote of the value
-  const openQuoteIdx = fullJsonBuffer.indexOf('"', colonIdx + 1);
-  if (openQuoteIdx === -1) return '';
-
-  // Extract everything after the opening quote
-  const contentStart = openQuoteIdx + 1;
-  const rawContent = fullJsonBuffer.substring(contentStart);
-
-  // Find the closing quote of the answer value
-  // Must handle escaped quotes (\") properly
-  let closingQuoteIdx = -1;
-  let i = 0;
-  while (i < rawContent.length) {
-    if (rawContent[i] === '\\') {
-      // Skip escaped character (e.g., \", \\, \n)
-      i += 2;
-      continue;
-    }
-    if (rawContent[i] === '"') {
-      closingQuoteIdx = i;
-      break;
-    }
-    i++;
-  }
-
-  // Get the content — either up to closing quote or everything we have so far
-  const extractedRaw = closingQuoteIdx !== -1
-    ? rawContent.substring(0, closingQuoteIdx)
-    : rawContent;
-
-  // Unescape JSON string escapes
-  return extractedRaw
-    .replace(/\\n/g, '\n')
-    .replace(/\\r/g, '')
-    .replace(/\\t/g, '  ')
-    .replace(/\\"/g, '"')
-    .replace(/\\\\/g, '\\');
-}
 
 export default function ChatWindow() {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
@@ -98,6 +47,40 @@ export default function ChatWindow() {
   const [usedQuestions, setUsedQuestions] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // ============================================
+  // Session ID for Persistent Memory
+  // ============================================
+  const [sessionId] = useState(() => {
+    let sid = localStorage.getItem('chatSessionId');
+    if (!sid) {
+      sid = typeof crypto !== 'undefined' && crypto.randomUUID 
+        ? crypto.randomUUID() 
+        : Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+      localStorage.setItem('chatSessionId', sid);
+    }
+    return sid;
+  });
+
+  // Load chat history on mount
+  useEffect(() => {
+    async function loadHistory() {
+      try {
+        const res = await fetch(`/api/chat/history?sessionId=${sessionId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.messages && data.messages.length > 0) {
+            // Prepend welcome message so returning users still see the onboarding
+            setMessages([WELCOME_MESSAGE, ...data.messages]);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load chat history', err);
+      }
+    }
+    loadHistory();
+  }, [sessionId]);
 
   // ============================================
   // TTS State
@@ -267,6 +250,13 @@ export default function ChatWindow() {
     // Stop any ongoing speech when user sends a new message
     stopSpeaking();
 
+    // Cancel any in-progress stream
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
     // Add user message
     const userMsg: Message = { role: 'user', content: trimmed };
     const updatedMessages = [...messages, userMsg];
@@ -284,7 +274,8 @@ export default function ChatWindow() {
       const res = await fetch('/api/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: trimmed, history }),
+        body: JSON.stringify({ message: trimmed, history, sessionId }),
+        signal: abortController.signal,
       });
 
       // Handle non-200 responses
@@ -301,7 +292,6 @@ export default function ChatWindow() {
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let botReply = '';
-      let fullRawJsonBuffer = '';
 
       if (reader) {
         // Add empty bot message that we'll fill token by token
@@ -332,25 +322,24 @@ export default function ChatWindow() {
                 if (data.metadata?.needsHumanHandoff) {
                   console.log("Human handoff requested based on topics:", data.metadata.topics);
                 }
+                // Log tools used by LangGraph agent (if available)
+                if (data.metadata?.toolsUsed?.length) {
+                  console.log("🔧 Agent used tools:", data.metadata.toolsUsed);
+                }
                 continue;
               }
 
-              if (data.rawJsonToken) {
-                fullRawJsonBuffer += data.rawJsonToken;
-                
-                // Use the robust extractor instead of fragile regex
-                const extracted = extractAnswerFromStream(fullRawJsonBuffer);
-                if (extracted) {
-                  botReply = extracted;
-                  setMessages((prev) => {
-                    const updated = [...prev];
-                    updated[updated.length - 1] = {
-                      role: 'assistant',
-                      content: botReply,
-                    };
-                    return updated;
-                  });
-                }
+              // LangGraph agent streams plain text tokens directly
+              if (data.token) {
+                botReply += data.token;
+                setMessages((prev) => {
+                  const updated = [...prev];
+                  updated[updated.length - 1] = {
+                    role: 'assistant',
+                    content: botReply,
+                  };
+                  return updated;
+                });
               }
             } catch (parseErr) {
               if (parseErr instanceof Error && parseErr.message !== 'Unexpected end of JSON input') {
