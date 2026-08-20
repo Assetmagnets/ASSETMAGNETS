@@ -11,6 +11,7 @@ export interface User {
   updatedAt: string;
   phone: string | null;
   company: string | null;
+  location: string | null;
   is_approved: boolean;
 }
 

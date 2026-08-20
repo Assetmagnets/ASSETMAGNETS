@@ -14,7 +14,7 @@ const apiResponse = (res, success, message, data = null, status = 200) => {
 
 const register = async (req, res) => {
     try {
-        const { email, password, name, role } = req.body;
+        const { email, password, name, role, phone, company, location } = req.body;
 
         // Check if user exists
         const existingUser = await prisma.user.findUnique({
@@ -40,6 +40,9 @@ const register = async (req, res) => {
                 passwordHash: hashedPassword,
                 name,
                 role: userRole,
+                phone: phone || undefined,
+                company: company || undefined,
+                location: location || undefined,
             },
             select: { id: true, name: true, email: true, role: true, createdAt: true }
         });

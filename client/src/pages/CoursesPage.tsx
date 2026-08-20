@@ -16,6 +16,8 @@ import {
   ArrowDown,
   AlertCircle
 } from 'lucide-react';
+import coursesHeroImg from '../assets/courses.png';
+import landingVideo from '../assets/landing_video.mp4';
 import { Card, Button } from '../components/ui';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/common/SEO';
@@ -52,6 +54,7 @@ export default function CoursesPage() {
 
   // --- NEW: ENROLLMENT STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [targetCourse, setTargetCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '' });
   const [status, setStatus] = useState({ loading: false, msg: '', type: '' });
@@ -332,52 +335,63 @@ export default function CoursesPage() {
         jsonLd={courseSchema}
       />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 border-b border-gray-200 dark:border-gray-800">
-        {/* Background Gradients */}
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-          {/* Animated floating elements */}
-          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
-          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
-          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+      {/* Hero Section - Always Dark for Premium Asset Presentation */}
+      <section className="relative overflow-hidden lg:min-h-[calc(100vh-80px)] flex items-center bg-black border-b border-gray-800">
+        
+        {/* Constrained Background Image (Pushed to Right to prevent text overlap) */}
+        <div 
+          className="absolute inset-y-0 right-0 w-full lg:w-[60%] z-0"
+          style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, black 20%)', maskImage: 'linear-gradient(to right, transparent, black 20%)' }}
+        >
+          <img 
+            src={coursesHeroImg} 
+            alt="Students learning AI" 
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center lg:object-right opacity-80 lg:opacity-100" 
+          />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20 text-center">
-          <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-medium mb-6 shadow-sm">
-            <BookOpen className="w-4 h-4 mr-2" />
-            Premium Learning Experience
-          </div>
-          <div className="flex justify-center mb-6">
-            <img src="/Assetmagnet_logo.png" className="w-20 h-20 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
-          </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-4 leading-tight">
-            Master AI with <br className="hidden sm:block" />
-            <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
-              Expert-Led Courses
-            </span>
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed">
-            Transform your career with comprehensive, project-based courses designed by industry leaders. Learn practical skills that get you hired.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pb-4">
-            <Button
-              onClick={scrollToCourses}
-              size="lg"
-              className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-            >
-              Explore Catalog
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-            <Button
-              onClick={() => navigate('/services')}
-              variant="outline"
-              size="lg"
-              className="border-2 border-orange-600 text-orange-600 hover:bg-orange-600 hover:text-white shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center justify-center"
-            >
-              Our Services
-            </Button>
+        {/* Background glow effects - rendered ON TOP of the image so it doesn't get cut off and create a seam */}
+        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[600px] lg:w-[800px] h-[600px] lg:h-[800px] bg-orange-600/10 rounded-full blur-[120px] lg:blur-[150px] pointer-events-none z-0"></div>
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 flex items-center">
+          {/* Left Content */}
+          <div className="w-full lg:w-[60%] text-left pt-4 lg:pt-0">
+            {/* Badge */}
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 backdrop-blur-sm border border-orange-500/30 text-yellow-500 text-xs font-semibold mb-6 shadow-sm">
+              <Star className="w-3.5 h-3.5 mr-2 fill-yellow-500 text-yellow-500" />
+              Premium Learning Experience
+            </div>
+            
+            {/* Heading */}
+            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold text-white mb-6 leading-[1.15] tracking-tight">
+              Explore. Learn. Master <span className="text-[#ea580c]">AI.</span><br/>
+              <span className="text-[#ea580c]">Advance Your Career.</span>
+            </h1>
+            
+            {/* Paragraph */}
+            <p className="text-gray-300 text-base md:text-lg mb-10 max-w-[480px] leading-relaxed font-medium">
+              Industry-focused, project-based courses designed to equip you with in-demand AI skills and real-world experience that get you hired.
+            </p>
+
+            {/* Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <Button
+                onClick={scrollToCourses}
+                size="lg"
+                className="bg-gradient-to-r from-[#ea580c] to-[#c2410c] text-white hover:from-[#c2410c] hover:to-[#9a3412] border-none shadow-[0_4px_14px_0_rgba(234,88,12,0.39)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.23)] px-8 py-4 md:py-5 rounded-xl font-bold text-base transform hover:-translate-y-1 transition-all duration-300"
+              >
+                Explore Courses
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </div>
+            
+            {/* Trusted by */}
+            <div className="mt-10 border-t border-gray-800 pt-5 w-max">
+               <p className="text-[11px] text-gray-500 font-bold tracking-wider uppercase">Trusted by learners from top companies</p>
+            </div>
           </div>
         </div>
       </section>
@@ -679,6 +693,29 @@ export default function CoursesPage() {
               alt="Course Thumbnail Expanded" 
               className="max-w-[90vw] max-h-[90vh] object-contain rounded-xl animate-in zoom-in duration-300" 
               onClick={(e) => e.stopPropagation()} 
+            />
+          </div>
+        </div>
+      )}
+
+      {/* =====================
+           VIDEO MODAL
+      ===================== */}
+      {isVideoModalOpen && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+          <div className="relative w-full max-w-4xl bg-black rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(234,88,12,0.15)] border border-white/10 animate-in zoom-in duration-300">
+            <button
+              onClick={() => setIsVideoModalOpen(false)}
+              className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-orange-600 text-white rounded-full p-2 transition-colors duration-300 backdrop-blur-sm"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <video 
+              src={landingVideo} 
+              autoPlay 
+              controls 
+              preload="metadata"
+              className="w-full h-auto max-h-[80vh] object-contain"
             />
           </div>
         </div>

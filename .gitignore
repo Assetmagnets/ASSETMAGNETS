@@ -31,6 +31,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+
+# Build logs
+build.log
+build-log.txt
 
 # Editor directories and files
 .vscode/*
@@ -42,3 +47,22 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Security: Prevent debug/test scripts from being committed
+test_*.js
+test-*.js
+test-*.cjs
+verify_*.js
+check_*.js
+*_test.js
+*_test.cjs
+copy_*.js
+fix_*.cjs
+security_cleanup.ps1
+
+# Uploads (user-uploaded content should not be in git)
+server/uploads/*
+!server/uploads/.gitkeep
+
+# API test pages
+test-api.html

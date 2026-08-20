@@ -101,6 +101,7 @@ model User {
   updatedAt       DateTime           @default(now()) @updatedAt
   phone              String?            @db.VarChar(20)
   company            String?            @db.VarChar(255)
+  location           String?            @db.VarChar(255)
   isApproved         Boolean?           @default(true) @map("is_approved")
   resetPasswordToken String?            @map("reset_password_token")
   resetPasswordExpires DateTime?        @map("reset_password_expires")

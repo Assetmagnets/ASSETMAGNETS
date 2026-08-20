@@ -148,11 +148,11 @@ export default function ProfilePage() {
             <div className="relative group">
               <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-orange-400 to-orange-600 p-1 shadow-inner shadow-orange-900/20 transform hover:-translate-y-2 transition-transform duration-300">
                 <div className="w-full h-full rounded-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden">
-                  {avatarPreview || user.avatar ? (
-                    <img src={avatarPreview || user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  {avatarPreview || user?.avatar ? (
+                    <img src={avatarPreview || user?.avatar || undefined} alt={user?.name || 'User'} className="w-full h-full object-cover" />
                   ) : (
                     <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-500 to-orange-700">
-                      {user.name.charAt(0).toUpperCase()}
+                      {(user?.name || 'U').charAt(0).toUpperCase()}
                     </span>
                   )}
                 </div>

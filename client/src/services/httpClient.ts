@@ -1,5 +1,43 @@
 // HTTP client for API requests
-import type { CreateServiceRequest, ServiceResponse } from '../api/services';
+// Service types (inlined from deleted api/services.ts)
+export interface CreateServiceRequest {
+  title: string;
+  shortDescription: string;
+  description: string;
+  icon?: string;
+  features: string[];
+  category: string;
+  status: 'active' | 'inactive' | 'draft';
+  price: {
+    basic: number;
+    premium: number;
+    enterprise: number;
+  };
+  popularity?: number;
+  clients?: number;
+  rating?: number;
+}
+
+export interface ServiceResponse {
+  id: string;
+  title: string;
+  shortDescription: string;
+  description: string;
+  icon: string;
+  features: string[];
+  category: string;
+  status: 'active' | 'inactive' | 'draft';
+  price: {
+    basic: number;
+    premium: number;
+    enterprise: number;
+  };
+  popularity: number;
+  clients: number;
+  rating: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
 const API_BASE_URL = '/api';
 

@@ -27,6 +27,7 @@ import { Card, Button } from '../components/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import SEO from '../components/common/SEO';
 import { API_BASE_URL } from '../config';
+import careerHeroImg from '../assets/carrier.png';
 
 /* =====================
    Job Interface (DB)
@@ -203,6 +204,13 @@ export default function CareerPage() {
     }
   };
 
+  const scrollToBenefits = () => {
+    const section = document.getElementById("benefits-section");
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   /* =====================
      SEO SCHEMA GENERATION
   ===================== */
@@ -233,56 +241,110 @@ export default function CareerPage() {
         description="Join the ASSETMAGNETS team. View our open positions in AI, Engineering, and more."
         jsonLd={jobSchema}
       />
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 py-24">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-          {/* Animated background elements */}
-          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
-          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
-          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+      {/* Hero Section - Always Dark for Premium Asset Presentation */}
+      <section className="relative overflow-hidden lg:min-h-[calc(100vh-80px)] flex items-center bg-black border-b border-gray-800">
+        
+        {/* Constrained Background Image (Pushed to Right to prevent text overlap) */}
+        <div 
+          className="absolute inset-y-0 right-0 w-full lg:w-[75%] z-0"
+          style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, black 30%)', maskImage: 'linear-gradient(to right, transparent, black 30%)' }}
+        >
+          <img 
+            src={careerHeroImg} 
+            alt="Careers at ASSETMAGNETS" 
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center lg:object-[60%_center] opacity-80 lg:opacity-100" 
+          />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-medium mb-8 shadow-sm animate-fade-in">
-              <Briefcase className="w-4 h-4 mr-2" />
-              Join the AI Revolution
+        {/* Background glow effects - rendered ON TOP of the image so it doesn't get cut off and create a seam */}
+        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[600px] lg:w-[800px] h-[600px] lg:h-[800px] bg-orange-600/10 rounded-full blur-[120px] lg:blur-[150px] pointer-events-none z-0"></div>
+        
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 flex items-center">
+          {/* Left Content */}
+          <div className="w-full lg:w-[60%] text-left pt-4 lg:pt-0">
+            {/* Badge */}
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 backdrop-blur-sm border border-orange-500/30 text-yellow-500 text-xs font-semibold mb-6 shadow-sm">
+              <Star className="w-3.5 h-3.5 mr-2 fill-yellow-500 text-yellow-500" />
+              Build Your Future with Us
             </div>
-
-            <div className="flex justify-center mb-8 animate-slide-up">
-              <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
-              Build the Future of{' '}
-              <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
-                AI with Us
-              </span>
+            
+            {/* Heading */}
+            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold text-white mb-6 leading-[1.15] tracking-tight">
+              Build. Grow.<br/>
+              Innovate. Succeed.<br/>
+              <span className="text-[#ea580c]">Your Future Starts Here.</span>
             </h1>
-
-            <p className="text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed mb-12 animate-slide-up animation-delay-200">
-              Join a team of world-class AI experts, researchers, and innovators who are shaping
-              the future of artificial intelligence and transforming industries worldwide.
+            
+            {/* Paragraph */}
+            <p className="text-gray-300 text-base md:text-lg mb-10 max-w-[480px] leading-relaxed font-medium">
+              Join a team of passionate innovators, problem solvers,
+              and dreamers working together to build impactful
+              AI solutions that shape the future.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up animation-delay-400">
+            {/* Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center flex-wrap w-full sm:w-auto">
               <Button
-                onClick={scrollToPositions} // Add this line
+                onClick={scrollToPositions}
                 size="lg"
-                className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+                className="w-full sm:w-auto justify-center bg-[#ea580c] text-white hover:bg-[#c2410c] border-none shadow-[0_4px_14px_0_rgba(234,88,12,0.39)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.23)] px-8 py-4 md:py-5 rounded-xl font-bold text-base whitespace-nowrap transform hover:-translate-y-1 transition-all duration-300"
               >
                 View Open Positions
-                <ArrowDown className="w-5 h-5 ml-2" />
+                <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
-              <Link to="/courses">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"                >
-                  View All Courses
-                </Button>
-              </Link>
+              <Button
+                onClick={scrollToBenefits}
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto justify-center bg-transparent backdrop-blur-sm border-2 border-orange-500/50 text-white hover:bg-orange-500/10 hover:border-orange-500 px-8 py-4 md:py-5 rounded-xl font-bold text-base flex items-center whitespace-nowrap transform hover:-translate-y-1 transition-all duration-300"
+              >
+                <Building className="w-5 h-5 text-yellow-500 mr-2" />
+                Life at ASSETMAGNETS
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Impact Section */}
+      <section className="py-20 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">Our Impact in Numbers</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-16 max-w-2xl mx-auto">
+            Measurable results that speak to our commitment to excellence
+          </p>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 bg-[#ea580c] rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20 transform hover:scale-110 transition-transform duration-300">
+                <Globe className="w-8 h-8 text-white" />
+              </div>
+              <div className="text-3xl md:text-4xl font-bold text-[#ea580c] mb-2">100+</div>
+              <div className="text-gray-900 dark:text-gray-300 font-medium text-sm md:text-base">Businesses Transformed</div>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 bg-[#ea580c] rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20 transform hover:scale-110 transition-transform duration-300">
+                <Users className="w-8 h-8 text-white" />
+              </div>
+              <div className="text-3xl md:text-4xl font-bold text-[#ea580c] mb-2">3+</div>
+              <div className="text-gray-900 dark:text-gray-300 font-medium text-sm md:text-base">Countries Served</div>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 bg-[#ea580c] rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20 transform hover:scale-110 transition-transform duration-300">
+                <Heart className="w-8 h-8 text-white" />
+              </div>
+              <div className="text-3xl md:text-4xl font-bold text-[#ea580c] mb-2">99%</div>
+              <div className="text-gray-900 dark:text-gray-300 font-medium text-sm md:text-base">Client Satisfaction</div>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="w-16 h-16 bg-[#ea580c] rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20 transform hover:scale-110 transition-transform duration-300">
+                <Zap className="w-8 h-8 text-white" />
+              </div>
+              <div className="text-3xl md:text-4xl font-bold text-[#ea580c] mb-2">24/7</div>
+              <div className="text-gray-900 dark:text-gray-300 font-medium text-sm md:text-base">AI-Powered Support</div>
             </div>
           </div>
         </div>
@@ -546,7 +608,7 @@ export default function CareerPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
+      <section className="py-24 bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800" id="benefits-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
@@ -620,34 +682,7 @@ export default function CareerPage() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { number: "10+", label: "Team Members", icon: Users },
-              { number: "3+", label: "Countries", icon: Globe },
-              { number: "4.9/5", label: "Employee Rating", icon: Star },
-              { number: "95%", label: "Retention Rate", icon: Award }
-            ].map((stat, index) => {
-              const IconComponent = stat.icon;
-              return (
-                <div key={index} className="text-center group animate-fade-in-up" style={{ animationDelay: `{index * 150}ms` }}>
-                  <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300">
-                    <IconComponent className="w-8 h-8 text-white" />
-                  </div>
-                  <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-orange-600 to-orange-700 bg-clip-text text-transparent mb-2">
-                    {stat.number}
-                  </div>
-                  <div className="text-gray-600 dark:text-gray-300 font-medium">
-                    {stat.label}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+
 
       {/* CTA Section */}
       <section className="py-24 bg-gradient-to-r from-orange-600 to-orange-800 text-white">

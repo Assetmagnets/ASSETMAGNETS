@@ -11,6 +11,7 @@ export interface RegisterPayload {
   role: User['role'];
   phone?: string;
   company?: string;
+  location?: string;
 }
 
 interface AuthContextType extends AuthState {

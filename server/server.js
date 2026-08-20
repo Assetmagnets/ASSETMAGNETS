@@ -25,8 +25,7 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import certificateRoutes from './routes/certificateRoutes.js';
 
-// Chatbot imports — LangGraph Agent (upgraded from raw Groq SDK)
-// Old files kept as backup: chatbot/routes/chat.js, chatbot/services/llm.js
+// Chatbot imports — LangGraph Agent
 import chatRoutes from './chatbot/routes/langchain-chat.js';
 import { initModel } from './chatbot/services/embedding.js';
 import { loadVectorStore } from './chatbot/services/vectorStore.js';
@@ -321,9 +320,6 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get('/api/test', (req, res) => {
-    res.json({ message: 'API is working' });
-});
 
 app.get('/api/db-test', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
     try {
@@ -1100,12 +1096,6 @@ app.delete('/api/faqs/:id', authenticateUser, authorizeRole('ADMIN'), async (req
         console.error('Error deleting FAQ:', error);
         res.status(500).json({ error: 'Failed to delete FAQ' });
     }
-    // ... (previous code)
-
-    // ==========================================
-    // FAQ ROUTES
-    // ==========================================
-    // ... (FAQ routes)
 });
 
 // ==========================================

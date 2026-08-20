@@ -10,16 +10,19 @@ import {
   GraduationCap,
   Shield,
   UserCheck,
-  ArrowRight,
   ArrowLeft,
   AlertCircle,
   CheckCircle,
   Phone,
-  Building
+  Building,
+  MapPin,
+  ChevronRight,
+  Headset
 } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { User as UserType } from '../types';
+import registerBg from '../assets/register-bg.jpg.png';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -33,6 +36,7 @@ export default function RegisterPage() {
     confirmPassword: '',
     phone: '',
     company: '',
+    location: '',
     role: searchParams.get('role') === 'admin' ? 'student' : (searchParams.get('role') || 'student'),
     agreeToTerms: false
   });
@@ -127,7 +131,8 @@ export default function RegisterPage() {
         password: formData.password,
         role: formData.role as UserType['role'],
         phone: formData.phone || undefined,
-        company: formData.company || undefined
+        company: formData.company || undefined,
+        location: formData.location || undefined
       });
 
       console.log('Registration successful, navigating to login...');
@@ -140,6 +145,7 @@ export default function RegisterPage() {
         confirmPassword: '',
         phone: '',
         company: '',
+        location: '',
         role: 'student',
         agreeToTerms: false
       });
@@ -172,7 +178,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex bg-gray-50 dark:bg-gray-900">
       
       {/* Left Side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 lg:p-24 relative overflow-y-auto">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative overflow-y-auto overflow-x-hidden scrollbar-hide">
          {/* Back to Home & Mobile Logo */}
          <div className="absolute top-8 left-8 flex flex-col space-y-4 z-10">
             <Link to="/" className="flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 transition-colors group">
@@ -187,45 +193,39 @@ export default function RegisterPage() {
             </div>
          </div>
 
-         <div className="w-full max-w-xl space-y-8 mt-12 lg:mt-0">
-            <div className="text-left animate-fade-in-up">
-              <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-2">
-                Join ASSETMAGNETS
+          <div className="w-full max-w-xl space-y-6 mt-10 lg:mt-0">
+            <div className="text-center animate-fade-in-up mb-5">
+              <h2 className="text-2xl lg:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-1">
+                Join <span className="text-orange-500">ASSETMAGNETS</span>
               </h2>
-              <p className="text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Create your account and start your AI journey.
               </p>
             </div>
 
             {/* Role Selection */}
-            <div className="animate-fade-in-up animation-delay-200">
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                I want to join as a...
-              </label>
+            <div className="animate-fade-in-up animation-delay-200 mb-5">
               <div className="grid grid-cols-2 gap-3">
-                {roleOptions.map((option) => {
-                  const IconComponent = option.icon;
-                  return (
-                    <button
-                      type="button"
-                      key={option.value}
-                      onClick={() => handleRoleSelect(option.value)}
-                      className={`p-4 rounded-xl border transition-all duration-300 text-left flex flex-col items-center justify-center space-y-2 ${formData.role === option.value
-                        ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20 shadow-sm'
-                        : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'
-                        }`}
-                    >
-                      <IconComponent className={`w-6 h-6 ${formData.role === option.value ? 'text-orange-600' : 'text-gray-400'}`} />
-                      <span className={`text-sm font-medium ${formData.role === option.value ? 'text-orange-700 dark:text-orange-400' : 'text-gray-600 dark:text-gray-300'}`}>
-                        {option.label}
-                      </span>
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => handleRoleSelect('student')}
+                  className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-300 border-2 ${formData.role === 'student' ? 'border-orange-500 text-orange-500 bg-white shadow-sm' : 'border-gray-100 text-gray-400 hover:border-gray-200 hover:text-gray-500 bg-white dark:bg-gray-800'}`}
+                >
+                  <GraduationCap className="w-5 h-5 mb-1.5" />
+                  <span className="text-xs font-semibold">Student/Learner</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRoleSelect('applicant')}
+                  className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-300 border-2 ${formData.role === 'applicant' ? 'border-orange-500 text-orange-500 bg-white shadow-sm' : 'border-gray-100 text-gray-400 hover:border-gray-200 hover:text-gray-500 bg-white dark:bg-gray-800'}`}
+                >
+                  <Building className="w-5 h-5 mb-1.5" />
+                  <span className="text-xs font-semibold">Job Candidate</span>
+                </button>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 animate-fade-in-up animation-delay-400">
+            <form onSubmit={handleSubmit} className="space-y-4 animate-fade-in-up animation-delay-400">
               {error && (
                 <div className="flex items-center space-x-3 p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-r-lg animate-fade-in">
                   <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
@@ -242,213 +242,203 @@ export default function RegisterPage() {
                 </div>
               )}
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Full Name *
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Full Name <span className="text-red-500">*</span>
                   </label>
                   <div className="relative group">
-                    <User className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <User className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="text"
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                      placeholder="Your full name"
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="Enter your full name"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Email Address *
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Email Address <span className="text-red-500">*</span>
                   </label>
                   <div className="relative group">
-                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type="email"
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                      placeholder="your@email.com"
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="yourname@email.com"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4 animate-fade-in-up">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Contact Number
+                  </label>
+                  <div className="relative group">
+                    <Phone className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="+91 98765 43210"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Location
+                  </label>
+                  <div className="relative group">
+                    <MapPin className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      name="location"
+                      value={formData.location}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="City, Country"
                     />
                   </div>
                 </div>
               </div>
 
               {formData.role === 'applicant' && (
-                <div className="grid md:grid-cols-2 gap-5 animate-fade-in-up">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                      Phone Number
-                    </label>
-                    <div className="relative group">
-                      <Phone className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                        placeholder="+1 (555) 123-4567"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                      Company / Organization
-                    </label>
-                    <div className="relative group">
-                      <Building className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
-                      <input
-                        type="text"
-                        name="company"
-                        value={formData.company}
-                        onChange={handleInputChange}
-                        className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                        placeholder="Your company name"
-                      />
-                    </div>
+                <div className="animate-fade-in-up mt-4">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Previous Company / Organization <span className="text-gray-500 font-normal ml-1">(If none, enter N/A)</span>
+                  </label>
+                  <div className="relative group">
+                    <Building className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      name="company"
+                      value={formData.company}
+                      onChange={handleInputChange}
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="E.g., Tech Corp or N/A"
+                    />
                   </div>
                 </div>
               )}
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Password *
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Password <span className="text-red-500">*</span>
                   </label>
                   <div className="relative group">
-                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                      placeholder="Create a password"
+                      className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus:outline-none"
+                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {formData.password && (
-                    <div className="mt-2 animate-fade-in">
-                      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                        <span>Password strength</span>
-                        <span className={`font-medium ${passwordStrength <= 2 ? 'text-red-500' : passwordStrength <= 3 ? 'text-yellow-500' : 'text-green-500'}`}>
-                          {getPasswordStrengthText()}
-                        </span>
-                      </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                    <div className="mt-2 flex items-center justify-between animate-fade-in">
+                      <div className="w-3/4 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-1.5 rounded-full transition-all duration-500 ${getPasswordStrengthColor()}`}
                           style={{ width: `${(passwordStrength / 5) * 100}%` }}
                         ></div>
                       </div>
+                      <span className={`text-xs font-bold ml-2 ${passwordStrength <= 2 ? 'text-red-500' : passwordStrength <= 3 ? 'text-yellow-500' : 'text-green-500'}`}>
+                        {getPasswordStrengthText()}
+                      </span>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Confirm Password *
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Confirm Password <span className="text-red-500">*</span>
                   </label>
                   <div className="relative group">
-                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                      placeholder="Confirm password"
+                      className="w-full pl-10 pr-10 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none text-sm"
+                      placeholder="Confirm your password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus:outline-none"
+                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
                     >
-                      {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  {formData.confirmPassword && (
-                    <div className="mt-2 flex items-center text-xs animate-fade-in">
-                      {formData.password === formData.confirmPassword ? (
-                        <div className="flex items-center text-green-500 font-medium">
-                          <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                          Passwords match
-                        </div>
-                      ) : (
-                        <div className="flex items-center text-red-500 font-medium">
-                          <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                          Passwords don't match
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
               </div>
 
-
-
-              <div className="flex items-start space-x-3 pt-2">
+              <div className="flex items-center space-x-2 pt-1">
                 <input
                   id="agreeToTerms"
                   name="agreeToTerms"
                   type="checkbox"
                   checked={formData.agreeToTerms}
                   onChange={handleInputChange}
-                  className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded mt-0.5 cursor-pointer transition-colors"
+                  className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500 cursor-pointer"
                 />
-                <label htmlFor="agreeToTerms" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-                  I agree to the{' '}
-                  <Link to="/terms" className="font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 transition-colors">
-                    Terms of Service
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/privacy" className="font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 transition-colors">
-                    Privacy Policy
-                  </Link>
+                <label htmlFor="agreeToTerms" className="text-xs font-medium text-gray-600 dark:text-gray-400 cursor-pointer">
+                  I agree to the <Link to="/terms" className="text-orange-500 hover:underline">Terms of Service</Link> and <Link to="/privacy" className="text-orange-500 hover:underline">Privacy Policy</Link>
                 </label>
               </div>
 
               <Button
                 type="submit"
                 disabled={isLoading || !formData.agreeToTerms}
-                className="w-full py-3.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-lg shadow-orange-600/30 hover:shadow-orange-600/40 transform hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center text-sm font-bold tracking-wide mt-4"
+                className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center text-sm font-bold mt-2"
               >
                 {isLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-3"></div>
                     Creating Account...
                   </>
                 ) : (
                   <>
                     Create Account
-                    <UserPlus className="w-5 h-5 ml-2" />
+                    <UserPlus className="w-4 h-4 ml-2" />
                   </>
                 )}
               </Button>
             </form>
 
-            <div className="mt-8 pt-8 border-t border-gray-100 dark:border-gray-800 animate-fade-in-up animation-delay-600">
-               <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+            <div className="mt-4 text-center animate-fade-in-up">
+               <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                  Already have an account?{' '}
                  <Link
                    to={`/login?role=${formData.role}`}
-                   className="font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 transition-colors"
+                   className="font-bold text-orange-500 hover:text-orange-600 transition-colors"
                  >
                    Sign in here
                  </Link>
@@ -458,56 +448,85 @@ export default function RegisterPage() {
       </div>
 
       {/* Right Side - Visuals & Branding */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-orange-600 to-orange-900 overflow-hidden">
-         {/* Background graphics */}
-         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80')] opacity-20 bg-cover bg-center mix-blend-overlay"></div>
+      <div className="hidden lg:flex lg:w-1/2 relative flex-col overflow-hidden bg-gray-950">
+         {/* Background graphics with Instant Loading */}
+         <img 
+           src={registerBg} 
+           alt="Students studying" 
+           fetchPriority="high"
+           className="absolute inset-0 w-full h-full object-cover"
+         />
          
-         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-600/80 to-amber-900/90 z-10"></div>
+         <div className="absolute inset-0 bg-gradient-to-r from-orange-500/50 via-gray-900/80 to-gray-950 z-10 mix-blend-multiply"></div>
+         <div className="absolute inset-0 bg-gradient-to-r from-orange-600/30 via-transparent to-gray-950/90 z-10"></div>
          
-         {/* Floating Elements */}
-         <div className="absolute top-20 right-10 w-32 h-32 bg-white rounded-full opacity-10 animate-float z-20 blur-xl"></div>
-         <div className="absolute bottom-40 left-20 w-48 h-48 bg-amber-300 rounded-full opacity-10 animate-float animation-delay-200 z-20 blur-xl"></div>
-         <div className="absolute top-1/2 right-1/3 w-24 h-24 bg-yellow-200 rounded-full opacity-20 animate-float animation-delay-400 z-20 blur-xl"></div>
-
-         <div className="relative z-30 flex flex-col justify-between h-full p-16 text-white w-full items-end text-right">
-            <div>
-              <Link to="/" className="flex items-center space-x-3 group justify-end">
-                <span className="text-2xl font-bold tracking-tight">ASSETMAGNETS</span>
-                <img src="/Assetmagnet_logo.png" className="w-12 h-12 object-contain bg-white rounded-xl p-1 shadow-lg group-hover:scale-105 transition-transform" alt="Logo" />
+         <div className="relative z-20 flex-1 flex flex-col pt-12 pb-8 px-12 md:px-20 w-full">
+            {/* Branding */}
+            <div className="flex justify-end w-full mb-20">
+              <Link to="/" className="flex items-center space-x-3 group">
+                <span className="text-xl font-bold text-white tracking-wider">ASSETMAGNETS</span>
+                <div className="bg-white p-1 rounded-lg">
+                  <img src="/Assetmagnet_logo.png" className="w-6 h-6 object-contain" alt="Logo" />
+                </div>
               </Link>
             </div>
-            
-            <div className="max-w-md ml-auto">
-              <h1 className="text-4xl font-extrabold mb-6 leading-tight">
-                Empower Your <span className="text-amber-300">Future</span> Today
+
+            {/* Content */}
+            <div className="flex-1 flex flex-col justify-center items-end text-right w-full">
+              <h1 className="text-4xl lg:text-5xl font-extrabold mb-4 text-white leading-tight tracking-tight">
+                Empower Your <span className="text-orange-500">Future</span> Today
               </h1>
-              <p className="text-lg text-orange-100 mb-8 leading-relaxed">
+              <p className="text-sm text-gray-300 mb-10 leading-relaxed max-w-sm text-right">
                 Whether you're looking to master AI through our expert-led courses or seeking your next career opportunity, you're in the right place.
               </p>
               
-              <div className="space-y-6">
-                <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/20 transition-colors">
-                  <div className="flex items-center justify-end space-x-3 text-orange-50 mb-2">
-                    <h3 className="font-semibold text-lg text-white">Expert Learning</h3>
-                    <div className="p-2 bg-white/20 rounded-lg text-white"><GraduationCap size={20} /></div>
+              <div className="space-y-4 w-full max-w-md ml-auto">
+                {/* Card 1 */}
+                <div className="bg-gray-800/60 backdrop-blur-md p-5 rounded-xl border border-gray-700/50 flex items-center justify-between hover:bg-gray-800/80 transition-all cursor-pointer">
+                  <div className="flex items-center space-x-4">
+                    <div className="p-3 bg-orange-700/80 rounded-full text-white">
+                      <GraduationCap className="w-6 h-6" />
+                    </div>
+                    <div className="text-left">
+                      <h3 className="font-bold text-white text-base">Expert Learning</h3>
+                      <p className="text-xs text-gray-400 mt-0.5">Learn from industry experts with hands-on,<br/>practical projects.</p>
+                    </div>
                   </div>
-                  <p className="text-sm text-orange-100">Learn from industry experts with hands-on, practical projects.</p>
+                  <ChevronRight className="text-gray-500 w-5 h-5" />
                 </div>
 
-                <div className="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/20 transition-colors">
-                  <div className="flex items-center justify-end space-x-3 text-orange-50 mb-2">
-                    <h3 className="font-semibold text-lg text-white">Career Growth</h3>
-                    <div className="p-2 bg-white/20 rounded-lg text-white"><UserCheck size={20} /></div>
+                {/* Card 2 */}
+                <div className="bg-gray-800/60 backdrop-blur-md p-5 rounded-xl border border-gray-700/50 flex items-center justify-between hover:bg-gray-800/80 transition-all cursor-pointer">
+                  <div className="flex items-center space-x-4">
+                    <div className="p-3 bg-orange-700/80 rounded-full text-white">
+                      <Building className="w-6 h-6" />
+                    </div>
+                    <div className="text-left">
+                      <h3 className="font-bold text-white text-base">Career Growth</h3>
+                      <p className="text-xs text-gray-400 mt-0.5">Access exclusive job opportunities and<br/>career guidance.</p>
+                    </div>
                   </div>
-                  <p className="text-sm text-orange-100">Access exclusive job opportunities and professional guidance.</p>
+                  <ChevronRight className="text-gray-500 w-5 h-5" />
                 </div>
               </div>
             </div>
-            
-            <div className="flex items-center justify-end space-x-4 text-sm text-orange-200">
-               <Link to="/contact" className="hover:text-white transition-colors">Contact Support</Link>
-               <span>•</span>
-               <Link to="/about" className="hover:text-white transition-colors">About Us</Link>
+         </div>
+         
+         {/* Bottom Bar */}
+         <div className="relative z-20 w-full bg-gray-950 py-5 px-8 flex items-center justify-center space-x-8 text-xs text-gray-400 font-medium border-t border-gray-800/50">
+            <div className="flex items-center space-x-2">
+              <Shield className="w-4 h-4 text-gray-500" />
+              <span>Trusted by thousands of learners</span>
+            </div>
+            <div className="w-px h-3 bg-gray-700"></div>
+            <div className="flex items-center space-x-2">
+              <Lock className="w-4 h-4 text-gray-500" />
+              <span>Secure & Private</span>
+            </div>
+            <div className="w-px h-3 bg-gray-700"></div>
+            <div className="flex items-center space-x-2">
+              <Headset className="w-4 h-4 text-gray-500" />
+              <span>24/7 Support</span>
             </div>
          </div>
       </div>
