@@ -41,7 +41,8 @@ export default function ContactPage() {
     company: '',
     subject: '',
     message: '',
-    service: 'general'
+    service: 'general',
+    otherService: ''
   });
   const [contactInfo, setContactInfo] = useState<ContactInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -155,8 +156,9 @@ export default function ContactPage() {
     try {
       // FIX: Combine extra fields into message to ensure backend receives them 
       // without breaking strictly typed phone/email columns.
+      const actualService = formData.service === 'other' ? formData.otherService : formData.service;
       const enrichedMessage = `
-Service Interest: ${formData.service}
+Service Interest: ${actualService}
 Company: ${formData.company}
 Phone: ${formData.phone}
 --------------------------------
@@ -183,7 +185,8 @@ ${formData.message}`;
           company: '',
           subject: '',
           message: '',
-          service: 'general'
+          service: 'general',
+          otherService: ''
         });
         setCaptchaToken(null);
         recaptchaRef.current?.reset();
@@ -517,8 +520,26 @@ ${formData.message}`;
                         <option value="consulting">AI Consulting</option>
                         <option value="training">Training & Courses</option>
                         <option value="partnership">Interns</option>
+                        <option value="other">Other</option>
                       </select>
                     </div>
+
+                    {formData.service === 'other' && (
+                      <div className="animate-fade-in-up">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Please Specify Service *
+                        </label>
+                        <input
+                          type="text"
+                          name="otherService"
+                          value={formData.otherService}
+                          onChange={handleInputChange}
+                          required
+                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
+                          placeholder="e.g. Web Development"
+                        />
+                      </div>
+                    )}
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

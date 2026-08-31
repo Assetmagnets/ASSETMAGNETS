@@ -6,4 +6,5 @@ content = content.replace(
   '  CheckCircle,\r\n  AlertCircle,\r\n  X,'
 );
 fs.writeFileSync(filePath, content);
-console.log('Done - AlertCircle import added');
+console.log('Done - AlertCircle import added'); 
+  

@@ -1,24 +1,24 @@
-import React, { useState, Component, type ReactNode } from 'react';
+import React, { Component, type ReactNode } from 'react';
 import {
-  Laptop,
+  Monitor,
   Palette,
   Utensils,
   Share2,
-  HeartHandshake,
+  Heart,
   Facebook,
   Users,
-  Video,
-  Brain,
+  Youtube,
   Bot,
+  Camera,
   Database,
   Eye,
-  MessageSquare,
-  TrendingUp,
-  Zap,
+  MessageSquareText,
+  LineChart,
   ArrowRight,
-  CheckCircle
+  Share,
+  BrainCircuit,
+  BarChart3
 } from 'lucide-react';
-import { Card, Button } from '../components/ui';
 import { Link } from 'react-router-dom';
 import SEO from '../components/common/SEO';
 
@@ -35,198 +35,205 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { hasError: b
 }
 
 export default function ServicesPage() {
-  const [hoveredService, setHoveredService] = useState<number | null>(null);
-  const isLoading = false;
-
   const staticServices = [
     {
       id: 1,
-      title: "Real-Estate Website Development",
-      description: "Custom digital solutions bridging the property market.",
-      icon: Laptop,
-      features: ["Web Designing Solution Service", "Online Shopping System"],
-      gradient: "from-blue-500 to-cyan-500",
+      title: "Full-Stack Website Development",
+      description: "Custom, scalable websites built for performance.",
+      icon: Monitor,
+      gradient: "bg-blue-500/20 text-blue-400",
     },
     {
       id: 2,
       title: "Graphic Designing Services",
-      description: "Visually stunning brand and aesthetic designs.",
+      description: "Visually stunning designs that build your brand.",
       icon: Palette,
-      features: ["Creative Webdesign Services", "Design And Creative Services"],
-      gradient: "from-purple-500 to-pink-500",
+      gradient: "bg-purple-500/20 text-purple-400",
     },
     {
       id: 3,
       title: "Restaurant Billing Software",
-      description: "Robust POS mapping for flawless restaurant service.",
+      description: "Smart billing solution for restaurants & cafes.",
       icon: Utensils,
-      features: ["Restaurant POS Software", "Restaurant Billing Software"],
-      gradient: "from-orange-500 to-red-500",
+      gradient: "bg-orange-500/20 text-orange-400",
     },
     {
       id: 4,
       title: "Social Media Marketing",
-      description: "Empowering your brand's digital identity.",
+      description: "Grow your brand and engage your audience.",
       icon: Share2,
-      features: ["Social Media Management for Hospital", "E-Commerce Marketing Services"],
-      gradient: "from-emerald-500 to-teal-500",
+      gradient: "bg-emerald-500/20 text-emerald-400",
     },
     {
       id: 5,
-      title: "Ngo Website Designing Service",
-      description: "Connecting hearts with impactful interfaces.",
-      icon: HeartHandshake,
-      features: ["Dynamic Web Designing Services", "Static Website Designing Services"],
-      gradient: "from-rose-400 to-red-500",
+      title: "NGO Website Designing Services",
+      description: "Creative websites with impactful functionality.",
+      icon: Heart,
+      gradient: "bg-pink-500/20 text-pink-400",
     },
     {
       id: 6,
       title: "Facebook Marketing Service",
-      description: "Master level ad-targeting frameworks.",
+      description: "Boost reach and drive results with Facebook ads.",
       icon: Facebook,
-      features: ["Instagram Marketing Service"],
-      gradient: "from-blue-600 to-blue-800",
+      gradient: "bg-blue-600/20 text-blue-500",
     },
     {
       id: 7,
       title: "Multi User ERP Software Services",
-      description: "Scalable enterprise architectures.",
+      description: "Powerful ERP solutions for multiple users & roles.",
       icon: Users,
-      features: ["Software Development Services"],
-      gradient: "from-indigo-500 to-purple-600",
+      gradient: "bg-indigo-500/20 text-indigo-400",
     },
     {
       id: 8,
       title: "YouTube Thumbnail Design Service",
-      description: "High CTR magnetic visuals.",
-      icon: Video,
-      features: ["Custom Thumbnail Strategy", "Analytics Review"],
-      gradient: "from-red-500 to-red-700",
+      description: "Eye-catching thumbnails that get more clicks.",
+      icon: Youtube,
+      gradient: "bg-red-500/20 text-red-400",
     },
     {
       id: 9,
       title: "Machine Learning Solutions",
-      description: "Custom ML models tailored to your business needs.",
-      icon: Brain,
-      features: ["Predictive Analytics", "Custom Model Gen"],
-      gradient: "from-orange-500 to-red-500",
+      description: "Custom ML models to solve real-world problems.",
+      icon: Bot,
+      gradient: "bg-orange-600/20 text-orange-500",
     },
     {
       id: 10,
       title: "AI Chatbots & Virtual Assistants",
-      description: "Intelligent conversational AI.",
-      icon: Bot,
-      features: ["NLP", "24/7 Support"],
-      gradient: "from-orange-500 to-amber-500",
+      description: "Intelligent chatbots for better customer support.",
+      icon: Camera,
+      gradient: "bg-amber-500/20 text-amber-400",
     },
     {
       id: 11,
-      title: "Data Analytics",
-      description: "Transform data into insights.",
+      title: "Data Analytics Services",
+      description: "Transform data into insightful decisions.",
       icon: Database,
-      features: ["Real-time Analytics", "Dashboards"],
-      gradient: "from-amber-500 to-yellow-500",
+      gradient: "bg-purple-600/20 text-purple-400",
     },
     {
       id: 12,
-      title: "Computer Vision",
-      description: "Image and video analysis.",
+      title: "Computer Vision Solutions",
+      description: "Image & video analysis powered by AI.",
       icon: Eye,
-      features: ["Object Detection", "Quality Control"],
-      gradient: "from-orange-600 to-orange-400",
+      gradient: "bg-orange-500/20 text-orange-400",
     },
     {
       id: 13,
       title: "NLP Services",
-      description: "Text analysis and processing.",
-      icon: MessageSquare,
-      features: ["Sentiment Analysis", "Content Gen"],
-      gradient: "from-red-500 to-orange-500",
+      description: "Text analysis and processing for smarter interactions.",
+      icon: MessageSquareText,
+      gradient: "bg-rose-500/20 text-rose-400",
     },
     {
       id: 14,
-      title: "AI Strategy",
-      description: "Expert guidance on AI adoption.",
-      icon: TrendingUp,
-      features: ["Roadmap Planning", "ROI Analysis"],
-      gradient: "from-orange-500 to-yellow-600",
+      title: "AI Strategy Consulting",
+      description: "Expert guidance to adopt AI the right way.",
+      icon: LineChart,
+      gradient: "bg-orange-500/20 text-orange-400",
     }
   ];
 
   return (
     <PageErrorBoundary>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        {/* SEO Commented out for debug
+      <div className="min-h-screen bg-[#0f1523] font-sans selection:bg-orange-500/30">
         <SEO
           title="Our Services"
           description="Explore ASSETMAGNETS' AI services: Machine Learning, Chatbots, Data Analytics, and more."
-        /> */}
+        />
 
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 min-h-[calc(100vh-4rem)] flex flex-col justify-center py-24">
-          <div className="absolute inset-0">
-            <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-            {/* Animated floating elements */}
-            <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
-            <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
-            <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
-            <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
+        <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-28">
+          {/* Abstract Backgrounds */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute -top-40 -left-40 w-[800px] h-[800px] bg-indigo-900/20 rounded-full blur-[120px] mix-blend-screen"></div>
+            <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-orange-900/10 rounded-full blur-[120px] mix-blend-screen"></div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-900/10 rounded-full blur-[120px] mix-blend-screen"></div>
           </div>
+
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-medium mb-8">
-              <Zap className="w-4 h-4 mr-2" />
+            {/* Floating Icons */}
+            <div className="hidden lg:flex absolute top-10 left-20 w-14 h-14 rounded-full border border-white/5 bg-white/5 items-center justify-center animate-bounce backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.05)]" style={{animationDuration: '4s'}}>
+              <MessageSquareText className="w-6 h-6 text-purple-400/80" />
+            </div>
+            <div className="hidden lg:flex absolute top-1/2 left-10 w-12 h-12 rounded-full border border-white/5 bg-white/5 items-center justify-center animate-bounce backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.05)]" style={{animationDuration: '5s', animationDelay: '1s'}}>
+              <Share className="w-5 h-5 text-indigo-400/80" />
+            </div>
+            <div className="hidden lg:flex absolute top-10 right-32 w-16 h-16 rounded-full border border-white/5 bg-white/5 items-center justify-center animate-bounce backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.05)]" style={{animationDuration: '4.5s', animationDelay: '0.5s'}}>
+              <BrainCircuit className="w-7 h-7 text-orange-400/80" />
+            </div>
+            <div className="hidden lg:flex absolute top-2/3 right-20 w-14 h-14 rounded-full border border-white/5 bg-white/5 items-center justify-center animate-bounce backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.05)]" style={{animationDuration: '5.5s', animationDelay: '1.5s'}}>
+              <BarChart3 className="w-6 h-6 text-yellow-500/80" />
+            </div>
+
+            {/* Pill */}
+            <div className="inline-flex items-center px-5 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 text-sm font-medium mb-8 backdrop-blur-md shadow-lg shadow-orange-500/5">
+              <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
               AI-Powered Solutions
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-              Transform Your Business with <span className="text-orange-600">AI Services</span>
+            
+            {/* Headlines */}
+            <h1 className="text-4xl md:text-6xl lg:text-[4.5rem] font-extrabold text-white mb-6 tracking-tight leading-[1.1]">
+              Powerful AI Services <br />
+              <span className="text-[#f97316]">for Modern Businesses</span>
             </h1>
-            <p className="text-xl text-gray-600 max-w-4xl mx-auto mb-12">
-              Accelerate growth with our expert AI solutions.
+            
+            <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 font-light">
+              We deliver intelligent, innovative, and scalable AI solutions<br className="hidden md:block" /> to help your business grow, automate, and lead the future.
             </p>
           </div>
         </section>
 
-        {/* Services Grid */}
-        <section className="py-24 bg-white dark:bg-gray-800">
+        {/* Services Grid Section */}
+        <section className="pb-24 relative z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {staticServices.map((service, index) => {
+            
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center text-[#f97316] text-sm font-medium mb-4">
+                <div className="h-px w-10 bg-orange-500/30 mr-3"></div>
+                <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></svg>
+                Our Services
+                <div className="h-px w-10 bg-orange-500/30 ml-3"></div>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold text-white">
+                End-to-End AI Solutions to Drive Your Success
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {staticServices.map((service) => {
                 const IconComponent = service.icon;
                 return (
                   <div
                     key={service.id}
-                    className="group"
-                    onMouseEnter={() => setHoveredService(index)}
-                    onMouseLeave={() => setHoveredService(null)}
+                    className="group bg-[#151d2e] border border-gray-800 rounded-2xl p-6 flex flex-col hover:border-gray-700 hover:bg-[#1a2336] transition-all duration-300"
                   >
-                    <Card className="p-8 h-full bg-white dark:bg-gray-700 shadow-lg border-0 relative overflow-hidden">
-                      <div className={`w-16 h-16 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center mb-6`}>
-                        <IconComponent className="w-8 h-8 text-white" />
+                    <div className="flex items-start space-x-4 h-full">
+                      <div className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center ${service.gradient} transition-transform group-hover:scale-110 duration-300`}>
+                        <IconComponent className="w-6 h-6" />
                       </div>
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                        {service.title}
-                      </h3>
-                      <p className="text-gray-600 dark:text-gray-300 mb-6">
-                        {service.description}
-                      </p>
-                      <ul className="space-y-2 mb-6">
-                        {service.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-center text-sm text-gray-600 dark:text-gray-300">
-                            <CheckCircle className="w-4 h-4 text-orange-500 mr-2" />
-                            {feature}
-                          </li>
-                        ))}
-                      </ul>
-                      <Link to="/contact">
-                        <Button size="sm" className="w-full">Learn More</Button>
-                      </Link>
-                    </Card>
+                      <div className="flex flex-col h-full">
+                        <h3 className="text-base font-semibold text-gray-100 mb-2 leading-snug">
+                          {service.title}
+                        </h3>
+                        <p className="text-sm text-gray-400 mb-4 flex-grow line-clamp-3">
+                          {service.description}
+                        </p>
+                        <Link to="/contact#contact-section" className="inline-flex items-center text-orange-500 text-sm font-medium hover:text-orange-400 transition-colors mt-auto">
+                          Contact <ArrowRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
             </div>
+
           </div>
         </section>
+
       </div>
     </PageErrorBoundary>
   );
