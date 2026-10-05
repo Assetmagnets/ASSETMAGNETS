@@ -14,8 +14,10 @@ import {
   CheckCircle,
   X, // Added X icon for the close button
   ArrowDown,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
+import BrochureModal from '../components/courses/BrochureModal';
 import coursesHeroImg from '../assets/courses.png';
 import landingVideo from '../assets/landing_video.mp4';
 import { Card, Button } from '../components/ui';
@@ -42,6 +44,8 @@ interface Course {
   enrollmentCount: number;
   isPublished: boolean;
   paymentUrl?: string;
+  brochureUrl?: string;
+  brochureFilename?: string;
 }
 
 export default function CoursesPage() {
@@ -55,6 +59,7 @@ export default function CoursesPage() {
   // --- NEW: ENROLLMENT STATE ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [isBrochureModalOpen, setIsBrochureModalOpen] = useState(false);
   const [targetCourse, setTargetCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '' });
   const [status, setStatus] = useState({ loading: false, msg: '', type: '' });
@@ -124,6 +129,11 @@ export default function CoursesPage() {
     });
     setStatus({ loading: false, msg: '', type: '' });
     setIsModalOpen(true);
+  };
+
+  const handleBrochureClick = (course: Course) => {
+    setTargetCourse(course);
+    setIsBrochureModalOpen(true);
   };
 
   // 2. Handle Input Typing
@@ -533,32 +543,30 @@ export default function CoursesPage() {
                       </div>
 
                       {/* Footer / Price / Enroll */}
-                      <div className="flex items-center justify-between mt-auto">
-                        <div className="flex items-center gap-2">
-                          {course.discountPrice && Number(course.discountPrice) < Number(course.price) ? (
-                            <div className="flex flex-col justify-center">
-                              <span className="text-sm text-gray-400 line-through font-medium mb-0.5">₹{course.price}</span>
-                              <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white leading-none">
-                                ₹{course.discountPrice}<span className="text-sm md:text-base font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span>
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white">
-                              {Number(course.price) === 0 ? 'Free' : (
-                                <>₹{course.price}<span className="text-sm md:text-base font-bold text-gray-500 dark:text-gray-400 ml-1">/month</span></>
-                              )}
-                            </span>
-                          )}
+                      <div className="flex flex-col mt-auto pt-4 gap-3 border-t border-gray-100 dark:border-gray-700">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleBrochureClick(course);
+                            }}
+                            className="flex-1 px-4 py-2.5 rounded-xl font-bold bg-orange-600 hover:bg-orange-500 text-white shadow-md hover:shadow-lg transition-all flex items-center justify-center text-sm"
+                          >
+                            <Download className="w-4 h-4 mr-2" /> Download brochure
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEnrollClick(course);
+                            }}
+                            className="flex-1 px-4 py-2.5 rounded-xl font-bold border-2 border-gray-900 dark:border-white text-gray-900 dark:text-white hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 transition-all flex items-center justify-center text-sm"
+                          >
+                            Enroll
+                          </button>
                         </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEnrollClick(course);
-                          }}
-                          className="px-6 py-3 rounded-xl font-bold bg-gray-900 hover:bg-orange-600 text-white dark:bg-white dark:text-gray-900 dark:hover:bg-orange-500 dark:hover:text-white shadow-md hover:shadow-xl transform active:scale-95 transition-all flex items-center"
-                        >
-                          Enroll <ArrowRight className="w-4 h-4 ml-2 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-2 transition-all" />
-                        </button>
+                        <p className="text-xs text-center text-gray-500 dark:text-gray-400">
+                          Fees shared in the brochure and by our counselor
+                        </p>
                       </div>
                     </div>
                   </Card>
@@ -572,6 +580,11 @@ export default function CoursesPage() {
       {/* =====================
            POPUP MODAL FORM
       ===================== */}
+      <BrochureModal 
+        isOpen={isBrochureModalOpen} 
+        onClose={() => setIsBrochureModalOpen(false)} 
+        course={targetCourse} 
+      />
       {isModalOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-sm">
           <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden relative animate-in fade-in zoom-in duration-300 border border-gray-100 dark:border-gray-700">

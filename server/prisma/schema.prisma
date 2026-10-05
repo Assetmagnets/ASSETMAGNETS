@@ -134,6 +134,8 @@ model Course {
   enrollmentCount  Int                @default(0) @map("enrollment_count")
   isPublished      Boolean            @default(false) @map("is_published")
   paymentUrl       String?            @map("payment_url")
+  brochureUrl      String?            @map("brochure_url")
+  brochureFilename String?            @map("brochure_filename")
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @default(now()) @updatedAt
   enrollments      CourseEnrollment[]
@@ -141,8 +143,24 @@ model Course {
   instructor       User?              @relation(fields: [instructorId], references: [id], onDelete: Restrict)
   reviews          CourseReview[]
   certificates     Certificate[]
+  brochureLeads    BrochureLead[]
 
   @@map("courses")
+}
+
+model BrochureLead {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(255)
+  email       String   @db.VarChar(255)
+  phone       String   @db.VarChar(50)
+  comment     String?  @db.Text
+  emailStatus String   @default("PENDING") @map("email_status")
+  courseId    String   @map("course_id")
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("brochure_leads")
 }
 
 model CourseModule {

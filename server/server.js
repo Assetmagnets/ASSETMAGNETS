@@ -6,6 +6,7 @@ import prisma from './config/prisma.js';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import fs from 'fs';
@@ -1179,34 +1180,49 @@ app.post('/api/enroll', authenticateUser, async (req, res) => {
     }
 });
 
-app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+const courseUpload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { fieldSize: 25 * 1024 * 1024 } // 25MB for large base64 thumbnails
+});
+app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), courseUpload.single('brochurePdf'), async (req, res) => {
     try {
         const {
-            title, description, shortDescription, price,
-            duration, level, category, thumbnail, discountPrice,
-            enrollment_count, rating, review_count, paymentUrl
+            title, description, short_description, price,
+            duration, level, category, thumbnail, discount_price,
+            enrollment_count, rating, review_count, paymentUrl, is_published
         } = req.body;
 
         if (!title || !description || !price || !category) {
             return apiResponse(res, false, 'Missing required fields', null, 400);
         }
 
+        let brochureUrl = null;
+        let brochureFilename = null;
+
+        if (req.file) {
+            const uploadResult = await uploadToCloudinary(req.file.buffer, 'course_brochures', 'raw');
+            brochureUrl = uploadResult.secure_url;
+            brochureFilename = req.file.originalname;
+        }
+
         const course = await prisma.course.create({
             data: {
                 title,
                 description,
-                shortDescription: shortDescription || '',
-                price: parseFloat(price),
+                shortDescription: short_description || '',
+                price: parseFloat(price) || 0,
                 duration: duration || '0 hours',
                 level: level || 'BEGINNER',
                 category,
                 thumbnail,
-                discountPrice: discountPrice ? parseFloat(discountPrice) : null,
-                instructorId: req.user.userId, // Admin as instructor by default
+                brochureUrl,
+                brochureFilename,
+                discountPrice: discount_price ? parseFloat(discount_price) : null,
+                instructorId: req.user.userId,
                 enrollmentCount: enrollment_count ? parseInt(enrollment_count) : 0,
                 rating: rating ? parseFloat(rating) : 0,
                 reviewCount: review_count ? parseInt(review_count) : 0,
-                isPublished: true,
+                isPublished: is_published === 'true' || is_published === true,
                 paymentUrl: paymentUrl || null
             }
         });
@@ -1217,30 +1233,43 @@ app.post('/api/courses', authenticateUser, authorizeRole('ADMIN'), async (req, r
     }
 });
 
-app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+app.put('/api/courses/:id', authenticateUser, authorizeRole('ADMIN'), courseUpload.single('brochurePdf'), async (req, res) => {
     try {
         const { id } = req.params;
         const {
-            title, description, price, duration, level, category, is_published,
-            discount_price, enrollment_count, rating, review_count, paymentUrl
+            title, description, short_description, price, duration, level, category, is_published,
+            discount_price, enrollment_count, rating, review_count, paymentUrl, thumbnail, brochureRemoved
         } = req.body;
+
+        const updateData = {
+            title,
+            description,
+            shortDescription: short_description,
+            price: price !== undefined ? parseFloat(price) : undefined,
+            duration,
+            level,
+            category,
+            thumbnail,
+            isPublished: is_published === 'true' || is_published === true,
+            discountPrice: discount_price ? parseFloat(discount_price) : null,
+            enrollmentCount: enrollment_count !== undefined ? parseInt(enrollment_count) : undefined,
+            rating: rating !== undefined ? parseFloat(rating) : undefined,
+            reviewCount: review_count !== undefined ? parseInt(review_count) : undefined,
+            paymentUrl: paymentUrl !== undefined ? paymentUrl : undefined
+        };
+
+        if (req.file) {
+            const uploadResult = await uploadToCloudinary(req.file.buffer, 'course_brochures', 'raw');
+            updateData.brochureUrl = uploadResult.secure_url;
+            updateData.brochureFilename = req.file.originalname;
+        } else if (brochureRemoved === 'true') {
+            updateData.brochureUrl = null;
+            updateData.brochureFilename = null;
+        }
 
         const course = await prisma.course.update({
             where: { id },
-            data: {
-                title,
-                description,
-                price: parseFloat(price),
-                duration,
-                level,
-                category,
-                isPublished: is_published,
-                discountPrice: discount_price ? parseFloat(discount_price) : null,
-                enrollmentCount: enrollment_count !== undefined ? parseInt(enrollment_count) : undefined,
-                rating: rating !== undefined ? parseFloat(rating) : undefined,
-                reviewCount: review_count !== undefined ? parseInt(review_count) : undefined,
-                paymentUrl: paymentUrl !== undefined ? paymentUrl : undefined
-            }
+            data: updateData
         });
 
         apiResponse(res, true, 'Course updated successfully', course);
@@ -1839,6 +1868,93 @@ app.post('/api/testimonials/upload-logo', authenticateUser, authorizeRole('ADMIN
 
 // Testimonials API
 app.use('/api/testimonials', testimonialRoutes);
+
+// Brochure APIs
+app.post('/api/brochure-request', async (req, res) => {
+    try {
+        const { name, email, phone, comment, courseId, honeypot } = req.body;
+        if (honeypot) return res.status(400).json({ error: 'Bot detected' });
+        if (!name || !email || !phone || !courseId) return res.status(400).json({ error: 'Missing fields' });
+
+        const course = await prisma.course.findUnique({ where: { id: courseId } });
+        if (!course) return res.status(404).json({ error: 'Course not found' });
+        if (!course.brochureUrl) return res.status(400).json({ error: 'No brochure available' });
+
+        const lead = await prisma.brochureLead.create({
+            data: { name, email, phone, comment: comment || '', courseId, emailStatus: 'PENDING' }
+        });
+
+        try {
+            const transporter = nodemailer.createTransport({
+                host: process.env.SMTP_HOST || 'smtp.gmail.com',
+                port: parseInt(process.env.SMTP_PORT) || 587,
+                secure: process.env.SMTP_PORT === '465',
+                auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+            });
+            await transporter.sendMail({
+                from: process.env.SMTP_USER,
+                to: email,
+                subject: `Your Brochure for ${course.title}`,
+                html: `<p>Hi ${name},</p><p>Here is the requested brochure for <b>${course.title}</b>. We hope it helps!</p>`,
+                attachments: [{ filename: course.brochureFilename || 'brochure.pdf', path: course.brochureUrl }]
+            });
+            await prisma.brochureLead.update({ where: { id: lead.id }, data: { emailStatus: 'SENT' } });
+        } catch (e) {
+            console.error('Email error:', e);
+            await prisma.brochureLead.update({ where: { id: lead.id }, data: { emailStatus: 'FAILED' } });
+        }
+
+        res.json({ success: true, message: 'Brochure requested successfully' });
+    } catch (e) {
+        console.error(e);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
+app.get('/api/brochure-leads', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const { courseId } = req.query;
+        const whereClause = courseId ? { courseId } : {};
+        const leads = await prisma.brochureLead.findMany({
+            where: whereClause,
+            include: { course: { select: { title: true } } },
+            orderBy: { createdAt: 'desc' }
+        });
+        res.json({ success: true, data: leads });
+    } catch (e) {
+        res.status(500).json({ success: false, message: 'Failed to fetch leads' });
+    }
+});
+
+app.post('/api/brochure-leads/:id/resend', authenticateUser, authorizeRole('ADMIN'), async (req, res) => {
+    try {
+        const lead = await prisma.brochureLead.findUnique({
+            where: { id: req.params.id },
+            include: { course: true }
+        });
+        if (!lead || !lead.course || !lead.course.brochureUrl) {
+            return res.status(400).json({ success: false, message: 'Invalid lead or no brochure' });
+        }
+
+        const transporter = nodemailer.createTransport({
+            host: process.env.SMTP_HOST || 'smtp.gmail.com',
+            port: parseInt(process.env.SMTP_PORT) || 587,
+            secure: process.env.SMTP_PORT === '465',
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+        });
+        await transporter.sendMail({
+            from: process.env.SMTP_USER,
+            to: lead.email,
+            subject: `Your Brochure for ${lead.course.title}`,
+            html: `<p>Hi ${lead.name},</p><p>Here is the requested brochure for <b>${lead.course.title}</b>.</p>`,
+            attachments: [{ filename: lead.course.brochureFilename || 'brochure.pdf', path: lead.course.brochureUrl }]
+        });
+        await prisma.brochureLead.update({ where: { id: lead.id }, data: { emailStatus: 'SENT' } });
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ success: false, message: 'Resend failed' });
+    }
+});
 
 // Chatbot API
 app.use('/api', chatRoutes);

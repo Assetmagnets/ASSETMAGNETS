@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles, Zap, Shield, Globe, Database, Brain, Rocket, Monitor, Cloud, Star, Check, ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
 import { Button, Card } from '../components/ui';
@@ -148,7 +149,13 @@ export default function HomePage() {
       <section className="py-24 bg-gray-50 dark:bg-gray-950 transition-colors duration-300 relative border-t border-gray-200 dark:border-gray-900">
         <div className="absolute inset-0 bg-gradient-to-b from-white/50 dark:from-gray-900/50 to-transparent pointer-events-none transition-colors duration-300"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-16"
+          >
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 drop-shadow-sm dark:drop-shadow-md transition-colors duration-300">
               Why Choose ASSETMAGNETS?
             </h2>
@@ -156,11 +163,17 @@ export default function HomePage() {
               We combine cutting-edge AI technology with industry expertise to deliver
               transformative solutions that attract and optimize your digital assets.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {/* CARD 1 */}
-            <div className="group">
+            <motion.div 
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="group"
+            >
               <Card className="p-8 text-center h-full bg-white/70 dark:bg-gray-900/40 backdrop-blur-xl shadow-lg border border-gray-200 dark:border-gray-800 hover:border-orange-500/50 dark:hover:border-orange-500/50 transform hover:-translate-y-2 transition-all duration-500">
                 <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-[0_0_15px_rgba(249,115,22,0.3)] group-hover:shadow-[0_0_25px_rgba(249,115,22,0.6)] transition-all duration-300">
                   <Zap className="w-8 h-8 text-white drop-shadow-sm" />
@@ -173,10 +186,16 @@ export default function HomePage() {
                   frameworks, reducing time-to-market significantly.
                 </p>
               </Card>
-            </div>
+            </motion.div>
 
             {/* CARD 2 */}
-            <div className="group">
+            <motion.div 
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="group"
+            >
               <Card className="p-8 text-center h-full bg-white/70 dark:bg-gray-900/40 backdrop-blur-xl shadow-lg border border-gray-200 dark:border-gray-800 hover:border-amber-500/50 dark:hover:border-amber-500/50 transform hover:-translate-y-2 transition-all duration-500">
                 <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-[0_0_15px_rgba(245,158,11,0.3)] group-hover:shadow-[0_0_25px_rgba(245,158,11,0.6)] transition-all duration-300">
                   <Shield className="w-8 h-8 text-white drop-shadow-sm" />
@@ -189,10 +208,16 @@ export default function HomePage() {
                   industry standards, and data privacy protection.
                 </p>
               </Card>
-            </div>
+            </motion.div>
 
             {/* CARD 3 */}
-            <div className="group">
+            <motion.div 
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="group"
+            >
               <Card className="p-8 text-center h-full bg-white/70 dark:bg-gray-900/40 backdrop-blur-xl shadow-lg border border-gray-200 dark:border-gray-800 hover:border-orange-500/50 dark:hover:border-orange-500/50 transform hover:-translate-y-2 transition-all duration-500">
                 <div className="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-700 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-[0_0_15px_rgba(249,115,22,0.3)] group-hover:shadow-[0_0_25px_rgba(249,115,22,0.6)] transition-all duration-300">
                   <Sparkles className="w-8 h-8 text-white drop-shadow-sm" />
@@ -205,7 +230,7 @@ export default function HomePage() {
                   processing, and computer vision technologies.
                 </p>
               </Card>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>

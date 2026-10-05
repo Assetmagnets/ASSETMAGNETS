@@ -26,6 +26,8 @@ interface Course {
   thumbnail?: string;
   instructor_name?: string;
   paymentUrl?: string;
+  brochureUrl?: string;
+  brochureFilename?: string;
   createdAt: string;
 }
 
@@ -45,8 +47,11 @@ export default function AdminCourses() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showApplicantsModal, setShowApplicantsModal] = useState(false);
+  const [showLeadsModal, setShowLeadsModal] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [applicants, setApplicants] = useState<any[]>([]);
+  const [courseLeads, setCourseLeads] = useState<any[]>([]);
+  const [loadingLeads, setLoadingLeads] = useState(false);
 
   // Form State
   const [courseFormData, setCourseFormData] = useState({
@@ -62,7 +67,10 @@ export default function AdminCourses() {
     review_count: '',
     paymentUrl: '',
     discount_price: '',
-    thumbnail: ''
+    thumbnail: '',
+    brochureUrl: '',
+    brochureFilename: '',
+    brochureFile: null as File | null
   });
 
   const fetchCourses = async () => {
@@ -86,6 +94,8 @@ export default function AdminCourses() {
         is_published: c.isPublished !== undefined ? c.isPublished : !!c.is_published,
         paymentUrl: c.paymentUrl || c.payment_url || '',
         thumbnail: c.thumbnail || '',
+        brochureUrl: c.brochureUrl || c.brochure_url || '',
+        brochureFilename: c.brochureFilename || c.brochure_filename || '',
         createdAt: c.createdAt || c.createdat || new Date().toISOString()
       }));
 
@@ -102,42 +112,40 @@ export default function AdminCourses() {
     e.preventDefault();
     try {
       const token = localStorage.getItem('auth_token');
-      const payload = {
-        title: courseFormData.title,
-        description: courseFormData.description,
-        short_description: courseFormData.description.substring(0, 100),
-        category: courseFormData.category.toLowerCase(),
-        level: courseFormData.level.toUpperCase(),
-        duration: courseFormData.duration,
-        price: parseFloat(courseFormData.price) || 0,
-        is_published: courseFormData.is_published,
-        enrollment_count: parseInt(courseFormData.enrollment_count) || 0,
-        rating: parseFloat(courseFormData.rating) || 0,
-        review_count: parseInt(courseFormData.review_count) || 0,
-        paymentUrl: courseFormData.paymentUrl || undefined,
-        thumbnail: courseFormData.thumbnail || null,
-        discount_price: courseFormData.discount_price ? parseFloat(courseFormData.discount_price) : null,
-        instructor_id: null
-      };
+      const formData = new FormData();
+      formData.append('title', courseFormData.title);
+      formData.append('description', courseFormData.description);
+      formData.append('short_description', courseFormData.description.substring(0, 100));
+      formData.append('category', courseFormData.category.toLowerCase());
+      formData.append('level', courseFormData.level.toUpperCase());
+      formData.append('duration', courseFormData.duration);
+      formData.append('price', (parseFloat(courseFormData.price) || 0).toString());
+      formData.append('is_published', String(courseFormData.is_published));
+      formData.append('enrollment_count', (parseInt(courseFormData.enrollment_count) || 0).toString());
+      formData.append('rating', (parseFloat(courseFormData.rating) || 0).toString());
+      formData.append('review_count', (parseInt(courseFormData.review_count) || 0).toString());
+      if (courseFormData.paymentUrl) formData.append('paymentUrl', courseFormData.paymentUrl);
+      if (courseFormData.thumbnail) formData.append('thumbnail', courseFormData.thumbnail);
+      if (courseFormData.discount_price) formData.append('discount_price', courseFormData.discount_price);
+      if (courseFormData.brochureFile) formData.append('brochurePdf', courseFormData.brochureFile);
+      if (showEditModal && !courseFormData.brochureFilename) formData.append('brochureRemoved', 'true');
       
       let response;
       if (showEditModal && selectedCourse) {
         response = await fetch(`${API_BASE_URL}/api/courses/${selectedCourse.id}`, {
           method: 'PUT',
           headers: {
-            'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify(payload),
+          body: formData,
         });
       } else {
         response = await fetch(`${API_BASE_URL}/api/courses`, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify(payload),
+          body: formData,
         });
       }
 
@@ -170,7 +178,10 @@ export default function AdminCourses() {
       review_count: '',
       paymentUrl: '',
       discount_price: '',
-      thumbnail: ''
+      thumbnail: '',
+      brochureUrl: '',
+      brochureFilename: '',
+      brochureFile: null
     });
     setSelectedCourse(null);
   };
@@ -190,7 +201,10 @@ export default function AdminCourses() {
       review_count: (course as any).reviewCount?.toString() || '0',
       paymentUrl: course.paymentUrl || '',
       discount_price: course.discount_price ? course.discount_price.toString() : '',
-      thumbnail: course.thumbnail || ''
+      thumbnail: course.thumbnail || '',
+      brochureUrl: course.brochureUrl || '',
+      brochureFilename: course.brochureFilename || '',
+      brochureFile: null
     });
     setShowEditModal(true);
   };
@@ -220,6 +234,29 @@ export default function AdminCourses() {
   useEffect(() => {
     fetchCourses();
   }, []);
+
+  const handleViewLeads = async (course: Course) => {
+    setSelectedCourse(course);
+    setShowLeadsModal(true);
+    setLoadingLeads(true);
+    try {
+      const token = localStorage.getItem('auth_token');
+      const res = await fetch(`${API_BASE_URL}/api/brochure-leads?courseId=${course.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCourseLeads(data.data);
+      } else {
+        setCourseLeads([]);
+      }
+    } catch (error) {
+      console.error('Failed to fetch leads:', error);
+      setCourseLeads([]);
+    } finally {
+      setLoadingLeads(false);
+    }
+  };
 
   const fetchApplicants = async () => {
     try {
@@ -466,22 +503,28 @@ export default function AdminCourses() {
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-2">
                   <button 
                     onClick={() => { setSelectedCourse(course); setShowViewModal(true); }}
-                    className="flex-1 py-3 bg-gray-50 dark:bg-gray-700/50 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-gray-600 dark:text-gray-300 hover:text-blue-600 rounded-xl transition-all font-bold flex items-center justify-center"
+                    className="flex-1 min-w-[30%] py-2.5 bg-gray-50 dark:bg-gray-700/50 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-gray-600 dark:text-gray-300 hover:text-blue-600 rounded-xl transition-all font-bold flex items-center justify-center text-sm"
                   >
-                    <Eye className="w-4 h-4 mr-2" /> View
+                    <Eye className="w-4 h-4 mr-1.5" /> View
+                  </button>
+                  <button 
+                    onClick={() => handleViewLeads(course)}
+                    className="flex-1 min-w-[30%] py-2.5 bg-gray-50 dark:bg-gray-700/50 hover:bg-orange-50 dark:hover:bg-orange-900/20 text-gray-600 dark:text-gray-300 hover:text-orange-600 rounded-xl transition-all font-bold flex items-center justify-center text-sm"
+                  >
+                    <Users className="w-4 h-4 mr-1.5" /> Leads
                   </button>
                   <button 
                     onClick={() => handleEditClick(course)}
-                    className="flex-1 py-3 bg-gray-50 dark:bg-gray-700/50 hover:bg-orange-50 dark:hover:bg-orange-900/20 text-gray-600 dark:text-gray-300 hover:text-orange-600 rounded-xl transition-all font-bold flex items-center justify-center"
+                    className="flex-1 min-w-[30%] py-2.5 bg-gray-50 dark:bg-gray-700/50 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 text-gray-600 dark:text-gray-300 hover:text-yellow-600 rounded-xl transition-all font-bold flex items-center justify-center text-sm"
                   >
-                    <Edit className="w-4 h-4 mr-2" /> Edit
+                    <Edit className="w-4 h-4 mr-1.5" /> Edit
                   </button>
                   <button 
                     onClick={() => handleDeleteCourse(course.id)}
-                    className="p-3 bg-gray-50 dark:bg-gray-700/50 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-400 hover:text-red-500 rounded-xl transition-all"
+                    className="p-2.5 bg-gray-50 dark:bg-gray-700/50 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-400 hover:text-red-500 rounded-xl transition-all flex items-center justify-center"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -548,6 +591,43 @@ export default function AdminCourses() {
                   </div>
                 </div>
               )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-black uppercase text-gray-400 mb-2 tracking-widest">Brochure (PDF)</label>
+              <div className="flex flex-col md:flex-row gap-4 items-center">
+                <div className="relative w-full md:w-auto">
+                  <input 
+                    type="file" 
+                    accept=".pdf"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file && file.size <= 10 * 1024 * 1024 && file.type === 'application/pdf') {
+                        setCourseFormData({ ...courseFormData, brochureFile: file, brochureFilename: file.name });
+                      } else if (file) {
+                        alert('Please upload a PDF file under 10MB.');
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                  <div className="w-full md:w-auto px-5 py-3 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300 rounded-xl font-bold cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors whitespace-nowrap text-center text-sm border border-gray-200 dark:border-gray-700">
+                    {courseFormData.brochureFilename ? 'Replace PDF' : 'Upload PDF'}
+                  </div>
+                </div>
+                {courseFormData.brochureFilename && (
+                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
+                    <span className="font-medium truncate max-w-[200px]">{courseFormData.brochureFilename}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCourseFormData({ ...courseFormData, brochureFile: null, brochureFilename: '', brochureUrl: '' })}
+                      className="text-red-500 hover:text-red-600"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
             
             <div>
@@ -804,6 +884,64 @@ export default function AdminCourses() {
                         </td>
                         <td className="px-8 py-6 text-right">
                           <span className="text-xs font-black text-gray-500 uppercase">{new Date(app.enrolledAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Brochure Leads Modal */}
+      <Modal isOpen={showLeadsModal} onClose={() => setShowLeadsModal(false)} title={`Brochure Leads: ${selectedCourse?.title || ''}`} size="xl">
+        <div className="p-2">
+          <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+            <div className="overflow-x-auto custom-scrollbar">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 dark:bg-gray-900/50">
+                    <th className="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Contact Identity</th>
+                    <th className="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Phone</th>
+                    <th className="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Date</th>
+                    <th className="px-8 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {loadingLeads ? (
+                    <tr>
+                      <td colSpan={4} className="px-8 py-16 text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600 mx-auto mb-4"></div>
+                        <p className="text-gray-400 font-bold italic">Loading leads...</p>
+                      </td>
+                    </tr>
+                  ) : courseLeads.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-8 py-16 text-center">
+                        <p className="text-gray-400 font-bold italic">No brochure leads found for this course.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    courseLeads.map((lead) => (
+                      <tr key={lead.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                        <td className="px-8 py-6">
+                          <div className="flex flex-col">
+                            <div className="text-sm font-black text-gray-900 dark:text-white">{lead.name}</div>
+                            <div className="text-xs text-gray-500 font-bold">{lead.email}</div>
+                          </div>
+                        </td>
+                        <td className="px-8 py-6">
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{lead.phone}</span>
+                        </td>
+                        <td className="px-8 py-6">
+                          <span className="text-xs font-black text-gray-500 uppercase">{new Date(lead.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        </td>
+                        <td className="px-8 py-6 text-right">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${lead.emailStatus === 'SENT' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : lead.emailStatus === 'FAILED' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>
+                            {lead.emailStatus}
+                          </span>
                         </td>
                       </tr>
                     ))

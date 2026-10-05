@@ -38,10 +38,9 @@ CREATE TYPE "UserRole" AS ENUM ('ADMIN', 'EDITOR', 'INSTRUCTOR', 'STUDENT', 'APP
 BEGIN;
 CREATE TYPE "ApplicationStatus_new" AS ENUM ('PENDING', 'REVIEWING', 'SHORTLISTED', 'REJECTED', 'HIRED');
 ALTER TABLE "Application" ALTER COLUMN "status" DROP DEFAULT;
-ALTER TABLE "job_applications" ALTER COLUMN "status" TYPE "ApplicationStatus_new" USING ("status"::text::"ApplicationStatus_new");
 ALTER TYPE "ApplicationStatus" RENAME TO "ApplicationStatus_old";
 ALTER TYPE "ApplicationStatus_new" RENAME TO "ApplicationStatus";
-DROP TYPE "ApplicationStatus_old";
+DROP TYPE "ApplicationStatus_old" CASCADE;
 COMMIT;
 
 -- DropForeignKey
