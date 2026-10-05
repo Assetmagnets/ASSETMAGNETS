@@ -179,13 +179,13 @@ export default function CareerPage() {
     {
       name: "Mr. Pritam Pattanaik",
       role: "CEO @ ASSETMAGNETS",
-      image: "👩‍💼",
+      image: "/pritam-pattanaik.png",
       quote: "Driving vision, strategy, and innovation to build a future-ready organization.",
     },
     {
       name: "Mr. Pritam Pattanaik",
       role: "R&D Project Manager",
-      image: "👨‍💻",
+      image: "/pritam-pattanaik.png",
       quote: "Transforming ideas into scalable AI solutions through research and execution.",
     }
   ];
@@ -660,8 +660,8 @@ export default function CareerPage() {
                 <Card className="p-8 text-center h-full bg-gray-280 dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 border-0 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-orange-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
 
-                  <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300 text-3xl">
-                    {member.image}
+                  <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300 text-3xl overflow-hidden">
+                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                   </div>
 
                   <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-orange-600 transition-colors duration-300">
