@@ -133,8 +133,8 @@ export default function CareerPage() {
   ];
 
   const filteredJobs = jobs.filter(job => {
-    const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          (job.description && job.description.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch = job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (job.description && job.description.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesDept = selectedDepartment === 'all' || job.department?.toLowerCase() === selectedDepartment;
 
     return matchesSearch && matchesDept;
@@ -243,25 +243,25 @@ export default function CareerPage() {
       />
       {/* Hero Section - Always Dark for Premium Asset Presentation */}
       <section className="relative overflow-hidden lg:min-h-[calc(100vh-80px)] flex items-center bg-black border-b border-gray-800">
-        
+
         {/* Constrained Background Image (Pushed to Right to prevent text overlap) */}
-        <div 
+        <div
           className="absolute inset-y-0 right-0 w-full lg:w-[75%] z-0"
           style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, black 30%)', maskImage: 'linear-gradient(to right, transparent, black 30%)' }}
         >
-          <img 
-            src={careerHeroImg} 
-            alt="Careers at ASSETMAGNETS" 
+          <img
+            src={careerHeroImg}
+            alt="Careers at ASSETMAGNETS"
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-center lg:object-[60%_center] opacity-80 lg:opacity-100" 
+            className="w-full h-full object-cover object-center lg:object-[60%_center] opacity-80 lg:opacity-100"
           />
         </div>
 
         {/* Background glow effects - rendered ON TOP of the image so it doesn't get cut off and create a seam */}
         <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[600px] lg:w-[800px] h-[600px] lg:h-[800px] bg-orange-600/10 rounded-full blur-[120px] lg:blur-[150px] pointer-events-none z-0"></div>
-        
+
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 flex items-center">
           {/* Left Content */}
           <div className="w-full lg:w-[60%] text-left pt-4 lg:pt-0">
@@ -270,14 +270,14 @@ export default function CareerPage() {
               <Star className="w-3.5 h-3.5 mr-2 fill-yellow-500 text-yellow-500" />
               Build Your Future with Us
             </div>
-            
+
             {/* Heading */}
             <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold text-white mb-6 leading-[1.15] tracking-tight">
-              Build. Grow.<br/>
-              Innovate. Succeed.<br/>
+              Build. Grow.<br />
+              Innovate. Succeed.<br />
               <span className="text-[#ea580c]">Your Future Starts Here.</span>
             </h1>
-            
+
             {/* Paragraph */}
             <p className="text-gray-300 text-base md:text-lg mb-10 max-w-[480px] leading-relaxed font-medium">
               Join a team of passionate innovators, problem solvers,
@@ -316,7 +316,7 @@ export default function CareerPage() {
           <p className="text-gray-600 dark:text-gray-400 mb-16 max-w-2xl mx-auto">
             Measurable results that speak to our commitment to excellence
           </p>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="flex flex-col items-center">
               <div className="w-16 h-16 bg-[#ea580c] rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20 transform hover:scale-110 transition-transform duration-300">
@@ -353,7 +353,7 @@ export default function CareerPage() {
       {/* Search and Filters */}
       <section className="pt-16 pb-12 bg-gray-50 dark:bg-gray-900" id="department-filter-section">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="animate-fade-in-up relative">
             {/* Elegant Pill Search Bar */}
             <div className="bg-white dark:bg-gray-800 rounded-[2rem] shadow-xl shadow-orange-500/5 border border-gray-100 dark:border-gray-700 p-2 md:pl-6 flex flex-col md:flex-row items-center transition-all duration-300 hover:shadow-2xl hover:shadow-orange-500/10">
@@ -369,7 +369,7 @@ export default function CareerPage() {
                   className="w-full bg-transparent border-none text-gray-900 dark:text-white focus:ring-0 placeholder-gray-400 text-lg outline-none"
                 />
               </div>
-              
+
               <div className="hidden md:flex items-center border-l border-gray-200 dark:border-gray-700 pl-6 pr-6 h-10 shrink-0">
                 <MapPin className="w-5 h-5 text-gray-400 mr-2" />
                 <span className="text-gray-600 dark:text-gray-300 font-medium whitespace-nowrap">Bhubaneswar</span>
@@ -394,7 +394,7 @@ export default function CareerPage() {
                         setIsSearchFocused(false);
                       }}
                     >
-                      <span className="font-medium text-gray-900 dark:text-white">{job.title}</span> 
+                      <span className="font-medium text-gray-900 dark:text-white">{job.title}</span>
                       <span className="text-gray-500 text-sm ml-1">in {job.department.charAt(0).toUpperCase() + job.department.slice(1)}</span>
                     </div>
                   ))
@@ -406,7 +406,7 @@ export default function CareerPage() {
               </div>
             )}
           </div>
-          
+
         </div>
       </section>
 
@@ -509,19 +509,16 @@ export default function CareerPage() {
                                     Deadline: {job.deadline}
                                   </div>
                                 )}
-                                <div className="flex items-center">
-                                  <Users className="w-4 h-4 mr-1 text-orange-500" />
-                                  {job.applications || 0} applications
-                                </div>
+
                               </div>
 
                               <div className="relative">
                                 <div className={`text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line transition-all duration-300 ${expandedJobs[job.id] ? 'mb-4' : 'line-clamp-2 mb-2'}`}>
                                   {job.description}
                                 </div>
-                                
+
                                 <div className={`overflow-hidden transition-all duration-500 ${expandedJobs[job.id] ? 'max-h-[2000px] opacity-100 mb-4' : 'max-h-0 opacity-0'}`}>
-                                  
+
                                   {job.responsibilities && (
                                     <div className="mt-4">
                                       <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">Responsibilities:</h4>
@@ -567,7 +564,7 @@ export default function CareerPage() {
                                     </div>
                                   )}
                                 </div>
-                                
+
                                 <button
                                   onClick={() => setExpandedJobs(prev => ({ ...prev, [job.id]: !prev[job.id] }))}
                                   className="text-orange-600 hover:text-orange-700 text-sm font-medium flex items-center mb-4 transition-colors"
