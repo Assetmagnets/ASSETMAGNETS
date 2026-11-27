@@ -175,30 +175,8 @@ export default function CareerPage() {
     { icon: Coffee, title: "Great Perks", description: "Free meals, gym membership, and team events" }
   ];
 
-  const team = [
-    {
-      name: "Mr. Pritam Pattanaik",
-      role: "CEO @ ASSETMAGNETS",
-      image: "/pritam-pattanaik.png",
-      quote: "Driving vision, strategy, and innovation to build a future-ready organization.",
-    },
-    {
-      name: "Mr. Pritam Pattanaik",
-      role: "R&D Project Manager",
-      image: "/pritam-pattanaik.png",
-      quote: "Transforming ideas into scalable AI solutions through research and execution.",
-    }
-  ];
-
   const scrollToPositions = () => {
     const section = document.getElementById("department-filter-section");
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const scrollToTeam = () => {
-    const section = document.getElementById("team-section");
     if (section) {
       section.scrollIntoView({ behavior: 'smooth' });
     }
@@ -639,48 +617,6 @@ export default function CareerPage() {
         </div>
       </section>
 
-      {/* Team Section */}
-      <section className="py-24 bg-white dark:bg-gray-800" id="team-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              Meet Our Leadership Team
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Learn from industry pioneers who are shaping the future of AI
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 max-w-4xl mx-auto gap-8">
-            {team.map((member, index) => (
-              <div key={index} className="group animate-fade-in-up" style={{ animationDelay: `{index * 150}ms` }}>
-                <Card className="p-8 text-center h-full bg-gray-280 dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 border-0 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-orange-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
-
-                  <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300 text-3xl overflow-hidden">
-                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
-                  </div>
-
-                  <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-orange-600 transition-colors duration-300">
-                    {member.name}
-                  </h3>
-
-                  <p className="text-orange-600 dark:text-orange-400 font-medium mb-4">
-                    {member.role}
-                  </p>
-
-                  <p className="text-gray-600 dark:text-gray-300 text-sm italic leading-relaxed">
-                    "{member.quote}"
-                  </p>
-                </Card>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-
-
       {/* CTA Section */}
       <section className="py-24 bg-gradient-to-r from-orange-600 to-orange-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -698,14 +634,6 @@ export default function CareerPage() {
                 className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
               >
                 View All Positions
-                <ArrowUp className="w-5 h-5 ml-2" />
-              </Button>
-              <Button
-                onClick={scrollToTeam} // Add this line
-                size="lg"
-                className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-              >
-                Meet our Team
                 <ArrowUp className="w-5 h-5 ml-2" />
               </Button>
             </div>
