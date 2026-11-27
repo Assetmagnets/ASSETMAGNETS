@@ -151,7 +151,13 @@ export default function Header() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0">
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="text-gray-400 hidden sm:inline">Follow us on:</span>
-            
+            <div className="flex items-center gap-3">
+              <a href="https://www.linkedin.com/company/assetmagnets/posts/?feedView=all" target="_blank" rel="noopener noreferrer" className="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-white hover:bg-blue-500 transition-colors"><Linkedin size={14} /></a>
+              <a href="https://www.instagram.com/assetmagnets?stkn=MWI2Ym1hZ3BwcGxvcQ==" target="_blank" rel="noopener noreferrer" className="w-6 h-6 rounded bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-500 flex items-center justify-center text-white hover:opacity-80 transition-opacity"><Instagram size={14} /></a>
+              <a href="https://www.facebook.com/share/18EdgAhyAq/" target="_blank" rel="noopener noreferrer" className="w-6 h-6 rounded bg-blue-700 flex items-center justify-center text-white hover:bg-blue-600 transition-colors"><Facebook size={14} /></a>
+              <a href="https://www.youtube.com/@assetmagnets/videos" target="_blank" rel="noopener noreferrer" className="w-6 h-6 rounded bg-red-600 flex items-center justify-center text-white hover:bg-red-500 transition-colors"><Youtube size={14} /></a>
+              <a href="https://x.com/assetmagnets?t=0YQsy5Ns21ysFPLRhk_Vpw&s=09" target="_blank" rel="noopener noreferrer" className="w-6 h-6 rounded flex items-center justify-center text-white hover:text-gray-300 transition-colors"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+            </div>
           </div>
           <div className="flex items-center gap-6">
             <a href="mailto:info@assetmagnets.com" className="flex items-center gap-2 hover:text-white transition-colors">
