@@ -143,7 +143,6 @@ export default function CareerPage() {
       quote: "Bridging the gap between cutting-edge AI breakthroughs and dependable production systems.",
     }
   ];
-
   const scrollToPositions = () => {
     const section = document.getElementById("open-positions-section");
     if (section) {
@@ -157,7 +156,6 @@ export default function CareerPage() {
       section.scrollIntoView({ block: 'start' });
     }
   };
-
   const scrollToBenefits = () => {
     const section = document.getElementById("benefits-section");
     if (section) {
