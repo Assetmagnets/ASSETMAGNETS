@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, GraduationCap, UserCheck, Shield, LogOut, LayoutDashboard, ArrowRight, Package, Monitor, Building2, Linkedin, Instagram, Facebook, Youtube, Mail, Phone } from 'lucide-react';
-import { ThemeToggle, Button } from '../ui';
+import { Button } from '../ui';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../config';
 import PageScrollProgress from './PageScrollProgress';
@@ -453,7 +453,6 @@ export default function Header() {
 
             {/* Right Controls */}
             <div className="hidden xl:flex items-center space-x-3">
-              <ThemeToggle />
               {isAuthenticated ? (
                 <div className="relative" ref={profileDropdownRef}>
                   <button 
@@ -531,14 +530,10 @@ export default function Header() {
                   <DropdownContent inline />
                 </div>
               )}
-              <div className="border-t border-warm-border my-3"></div>
-              <div className="px-3 py-1 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-heading font-semibold text-slateText">Appearance</span>
-                  <ThemeToggle />
-                </div>
-                {isAuthenticated && (
-                  <div className="space-y-1 pt-2 border-t border-warm-border">
+              {isAuthenticated && (
+                <>
+                  <div className="border-t border-warm-border my-3"></div>
+                  <div className="px-3 py-1 space-y-1">
                     <div className="px-3 py-2.5 bg-warm-sand/30 rounded-xl">
                       <div className="font-heading font-semibold text-sm text-charcoal truncate">{user?.name}</div>
                       <div className="text-xs text-slateText truncate">{user?.email}</div>
@@ -560,8 +555,8 @@ export default function Header() {
                       Logout
                     </button>
                   </div>
-                )}
-              </div>
+                </>
+              )}
             </div>
           </div>
         )}

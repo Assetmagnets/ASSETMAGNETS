@@ -135,14 +135,6 @@ export default function CareerPage() {
     { icon: Coffee, title: "Premier Work Perks", description: "High-spec workstations, AI tool credits, tech allowances, and collaborative retreats." }
   ];
 
-  const team = [
-    {
-      name: "Mr. Pritam Pattanaik",
-      role: "Founder, CEO and Head of Applied R&D",
-      image: "/pritam-pattanaik.png",
-      quote: "Bridging the gap between cutting-edge AI breakthroughs and dependable production systems.",
-    }
-  ];
   const scrollToPositions = () => {
     const section = document.getElementById("open-positions-section");
     if (section) {
@@ -150,12 +142,6 @@ export default function CareerPage() {
     }
   };
 
-  const scrollToTeam = () => {
-    const section = document.getElementById("team-section");
-    if (section) {
-      section.scrollIntoView({ block: 'start' });
-    }
-  };
   const scrollToBenefits = () => {
     const section = document.getElementById("benefits-section");
     if (section) {
@@ -506,46 +492,6 @@ export default function CareerPage() {
                 </Card>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* Leadership Team Section */}
-      <section data-reveal className="site-section" data-surface="paper" id="team-section">
-        <div className="site-wrap">
-          <div className="text-center mb-14 max-w-2xl mx-auto">
-            <span className="text-xs font-heading font-bold uppercase tracking-wider text-brand">Leadership & Mentorship</span>
-            <h2 className="font-heading text-3xl font-bold text-charcoal mt-1 mb-3">
-              Our leadership
-            </h2>
-            <p className="text-xs md:text-sm text-slateText">
-              Learn directly alongside experienced engineering architects who have built and scaled systems from the ground up.
-            </p>
-          </div>
-
-          <div className="max-w-xl mx-auto">
-            {team.map((member, index) => (
-              <Card 
-                key={index} 
-                className="p-8 bg-white border border-warm-border rounded-2xl shadow-card text-center"
-              >
-                <div className="w-20 h-20 rounded-full mx-auto mb-4 border-2 border-brand/40 overflow-hidden shadow-sm">
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-                </div>
-
-                <h3 className="font-heading text-lg font-bold text-charcoal mb-1">
-                  {member.name}
-                </h3>
-
-                <p className="text-xs font-heading font-semibold text-brand mb-3">
-                  {member.role}
-                </p>
-
-                <p className="text-xs text-slateText italic leading-relaxed">
-                  "{member.quote}"
-                </p>
-              </Card>
-            ))}
           </div>
         </div>
       </section>
