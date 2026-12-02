@@ -2,11 +2,17 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import MessageBubble from './MessageBubble';
 import TypingIndicator from './TypingIndicator';
 import SuggestedQuestions from './SuggestedQuestions';
-import { Bot, Download, Volume2, VolumeX, Square, Settings2 } from 'lucide-react';
+import MarbleSprite from './MarbleSprite';
+import { Download, Volume2, VolumeX, Square, Settings2, X } from 'lucide-react';
 
 interface Message {
   role: 'assistant' | 'user';
   content: string;
+}
+
+interface ChatWindowProps {
+  id: string;
+  onClose?: () => void;
 }
 
 const WELCOME_MESSAGE: Message = {
@@ -39,13 +45,13 @@ function cleanTextForSpeech(text: string): string {
 
 
 
-export default function ChatWindow() {
+export default function ChatWindow({ id, onClose }: ChatWindowProps) {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [usedQuestions, setUsedQuestions] = useState<string[]>([]);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -217,14 +223,15 @@ export default function ChatWindow() {
     }
   }, [messages, isStreaming, isLoading, ttsEnabled, speakText]);
 
-  // Auto-scroll to latest message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list = messagesRef.current;
+    if (list && (messages.length > 1 || isLoading)) {
+      list.scrollTo({ top: list.scrollHeight });
+    }
   }, [messages, isLoading]);
 
-  // Auto-focus input on mount
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   // Export chat as text file
@@ -377,7 +384,7 @@ export default function ChatWindow() {
     } finally {
       setIsLoading(false);
       setIsStreaming(false);
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }
   };
 
@@ -399,14 +406,14 @@ export default function ChatWindow() {
   };
 
   return (
-    <div className="chat-window">
+    <section id={id} className="chat-window" aria-labelledby={`${id}-title`} data-lenis-prevent>
       {/* Header */}
       <div className="chat-header">
         <div className="chat-header-avatar">
-          <Bot size={24} color="white" />
+          <MarbleSprite lean={8} float={10} />
         </div>
         <div className="chat-header-info">
-          <h3>AI Assistant</h3>
+          <h3 id={`${id}-title`}>AI Assistant</h3>
           <div className="chat-header-status">
             <span className={`status-dot ${isStreaming ? 'streaming' : ''}`}></span>
             {isSpeaking ? '🔊 Speaking...' : isStreaming ? 'Responding...' : isLoading ? 'Thinking...' : 'Online'}
@@ -452,6 +459,17 @@ export default function ChatWindow() {
           >
             <Download size={16} />
           </button>
+
+          {/* Close Chat Window */}
+          {onClose && (
+            <button
+              className="chat-header-btn"
+              onClick={onClose}
+              title="Close chat"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -486,7 +504,7 @@ export default function ChatWindow() {
       )}
 
       {/* Messages */}
-      <div className="chat-messages">
+      <div className="chat-messages" ref={messagesRef}>
         {messages.map((msg, i) => (
           <MessageBubble key={i} role={msg.role} content={msg.content} />
         ))}
@@ -501,7 +519,6 @@ export default function ChatWindow() {
           <TypingIndicator />
         )}
 
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Input */}
@@ -528,6 +545,6 @@ export default function ChatWindow() {
           </button>
         </form>
       </div>
-    </div>
+    </section>
   );
 }

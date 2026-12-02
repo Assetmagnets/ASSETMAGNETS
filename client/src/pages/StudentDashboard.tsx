@@ -7,7 +7,7 @@ import {
   Layout, Calendar,
   ArrowDown, AlertCircle, X
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { API_BASE_URL } from '../config';
 
 const handleViewPdf = (base64String: string | undefined) => {
@@ -54,7 +54,15 @@ interface Certificate {
   issuedAt: string;
 }
 
-export default function StudentDashboard() {
+export default function StudentDashboardPage() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <StudentDashboard />
+    </MotionConfig>
+  );
+}
+
+function StudentDashboard() {
   const { user } = useAuth();
   const [courses, setCourses] = useState<EnrolledCourse[]>([]);
   const [availableCourses, setAvailableCourses] = useState<any[]>([]);
@@ -325,24 +333,19 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pt-24 md:pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="workspace-main min-h-screen pt-12 md:pt-16 pb-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8 md:space-y-10">
 
         {/* Welcome Section */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-b border-gray-200 dark:border-gray-800 pb-8 md:pb-10">
+        <div className="workspace-heading flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
           <div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               Welcome back, <span className="text-orange-600">{user?.name}</span>
             </h1>
-            <p className="text-gray-500 mt-2 text-base md:text-lg font-medium">Continue your professional learning journey with ASSETMAGNETS.</p>
+            <p className="text-gray-500 mt-2 text-base md:text-lg font-medium">Pick up where you left off or find your next course.</p>
           </div>
 
-          <div className="max-w-sm lg:text-right">
-            <p className="text-sm italic text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
-              "The beautiful thing about learning is that no one can take it away from you."
-            </p>
-            <p className="text-[10px] text-orange-600 font-black mt-2 uppercase tracking-[0.2em]">— B.B. King</p>
-          </div>
+
         </div>
 
         <div className="grid lg:grid-cols-12 gap-10">
@@ -641,7 +644,7 @@ export default function StudentDashboard() {
                           }
 
                           return (
-                            <div className="mb-6 p-5 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900/50 dark:to-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-inner">
+                            <div className="mb-6 p-5 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-inner">
                               <div className="flex items-center justify-between mb-5">
                                 <div className="flex items-center gap-2">
                                   <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -706,7 +709,7 @@ export default function StudentDashboard() {
                                         {s.type === 'current' && !course.completedAt && (
                                           <button
                                             onClick={() => handleCompleteStep(course.id, s.originalIndex)}
-                                            className="text-[10px] font-bold text-white sm:shrink-0 px-3 py-1.5 sm:mt-0 mt-2 bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all shadow-md shadow-orange-600/20 transform hover:scale-105 active:scale-95 text-center w-fit"
+                                            className="text-[10px] font-bold text-white sm:shrink-0 px-3 py-1.5 sm:mt-0 mt-2 bg-brand-700 rounded-lg hover:bg-brand-800 transition-all shadow-md shadow-orange-600/20 transform hover:scale-105 active:scale-95 text-center w-fit"
                                           >
                                             Mark Done
                                           </button>

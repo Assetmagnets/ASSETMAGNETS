@@ -1,7 +1,9 @@
+import articleArtwork from '../assets/brand/team-analytics.avif';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, User, Clock, Loader } from 'lucide-react';
 import SEO from '../components/common/SEO';
+import PageHero from '../components/layout/PageHero';
 import { API_BASE_URL } from '../config';
 
 interface BlogPost {
@@ -18,7 +20,7 @@ interface BlogPost {
 
 // Helper function to get full image URL
 const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return 'https://via.placeholder.com/800x400?text=No+Image';
+    if (!imagePath) return articleArtwork;
 
     // If it's already an absolute URL, return as-is
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('data:')) {
@@ -63,23 +65,23 @@ export default function BlogDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-                <Loader className="w-10 h-10 animate-spin text-orange-600" />
+            <div className="min-h-screen flex items-center justify-center bg-warm-bg">
+                <div className="animate-spin rounded-full h-12 w-12 border-2 border-brand border-t-transparent"></div>
             </div>
         );
     }
 
     if (error || !blog) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 text-center p-4">
-                <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+            <div className="min-h-screen flex flex-col items-center justify-center bg-warm-bg text-center p-4">
+                <h1 className="text-2xl font-heading font-bold text-charcoal mb-4">
                     {error || 'Blog post not found'}
-                </h2>
+                </h1>
                 <Link
                     to="/blog"
-                    className="flex items-center text-orange-600 hover:text-orange-700 font-medium transition-colors"
+                    className="inline-flex items-center text-brand hover:text-brand-600 font-semibold text-sm transition-colors"
                 >
-                    <ArrowLeft className="w-5 h-5 mr-2" />
+                    <ArrowLeft className="w-4 h-4 mr-2" />
                     Back to Blog
                 </Link>
             </div>
@@ -87,7 +89,7 @@ export default function BlogDetailPage() {
     }
 
     return (
-        <div className="bg-gray-50 dark:bg-gray-900 min-h-screen flex flex-col">
+        <div className="reading-page min-h-screen flex flex-col text-charcoal">
             <SEO
                 title={blog.title}
                 description={blog.excerpt}
@@ -117,59 +119,62 @@ export default function BlogDetailPage() {
                     }
                 ]}
             />
-            <div className="flex-grow container mx-auto px-4 py-8 max-w-4xl">
-                <Link
-                    to="/blog"
-                    className="inline-flex items-center text-gray-500 hover:text-orange-600 dark:text-gray-400 dark:hover:text-orange-500 mb-6 transition-colors"
-                >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Back to Blog
-                </Link>
-
-                <article className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700/50">
-                    <div className="bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        <img
-                            src={getImageUrl(blog.image)}
-                            alt={blog.title}
-                            className="w-full max-h-[500px] object-contain"
-                        />
-                    </div>
-
-                    <div className="p-6 md:p-10">
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">
-                            <span className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 px-3 py-1 rounded-full text-xs uppercase tracking-wide">
+            <PageHero
+                label={blog.category || 'Insights'}
+                title={blog.title}
+                description={blog.excerpt}
+                scene="editorial"
+                size="compact"
+                actions={<Link to="/blog" className="btn-outline"><ArrowLeft size={17} /> All insights</Link>}
+            />
+            <div className="flex-grow container mx-auto px-4 sm:px-6 py-12 max-w-4xl">
+                <article className="site-card bg-white overflow-hidden border">
+                    <header className="p-6 sm:p-10 md:px-12">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-slateText mb-6 font-medium">
+                            <span className="bg-brand-50 text-brand-700 font-semibold px-3 py-1 rounded-full uppercase tracking-wider text-[11px] border border-brand-200/60">
                                 {blog.category}
                             </span>
                             <div className="flex items-center">
-                                <Calendar className="w-4 h-4 mr-2 text-orange-500" />
-                                {new Date(blog.createdAt).toLocaleDateString()}
+                                <Calendar className="w-3.5 h-3.5 mr-1.5 text-brand" />
+                                {new Date(blog.createdAt).toLocaleDateString(undefined, {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                })}
                             </div>
                             <div className="flex items-center">
-                                <Clock className="w-4 h-4 mr-2 text-orange-500" />
-                                {blog.readTime}
+                                <Clock className="w-3.5 h-3.5 mr-1.5 text-slateText" />
+                                {blog.readTime || '5 min read'}
                             </div>
                             <div className="flex items-center">
-                                <User className="w-4 h-4 mr-2 text-orange-500" />
+                                <User className="w-3.5 h-3.5 mr-1.5 text-brand" />
                                 {blog.author}
                             </div>
                         </div>
 
-                        <h1 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-8 leading-tight">
-                            {blog.title}
-                        </h1>
-
-                        <div className="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+                    </header>
+                    {blog.image && (
+                        <img
+                            src={getImageUrl(blog.image)}
+                            alt={blog.title}
+                            className="site-article-cover"
+                            loading="lazy"
+                            onError={event => { event.currentTarget.hidden = true; }}
+                        />
+                    )}
+                    <div className="p-6 sm:p-10 md:p-12">
+                        <div className="max-w-[68ch] mx-auto break-words text-charcoal leading-relaxed whitespace-pre-line text-base sm:text-lg">
                             {blog.content}
                         </div>
                     </div>
                 </article>
 
-                <div className="mt-8 text-center">
+                <div className="mt-12 text-center">
                     <Link
                         to="/blog"
-                        className="inline-flex items-center justify-center px-8 py-3 bg-orange-600 text-white rounded-full font-semibold hover:bg-orange-700 transition-all transform hover:scale-[1.02] shadow-lg hover:shadow-orange-500/25"
+                        className="btn-outline px-8 py-3 rounded-full text-xs font-bold tracking-wider uppercase inline-flex items-center"
                     >
-                        Read More Articles
+                        Explore More Insights
                     </Link>
                 </div>
             </div>

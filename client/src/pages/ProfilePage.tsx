@@ -131,38 +131,30 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] pt-20 pb-12 px-4 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <div className="workspace-main min-h-[calc(100vh-80px)] pt-20 pb-12 px-4 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
       <div className="max-w-5xl mx-auto space-y-8">
         
-        {/* Banner Segment */}
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-orange-600 via-orange-500 to-yellow-500 h-64 shadow-2xl">
-          <div className="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-gray-50 dark:from-gray-900 to-transparent"></div>
-        </div>
-
-        {/* Profile Card Header */}
-        <div className="relative -mt-32 px-4 md:px-8">
-          <Card className="flex flex-col md:flex-row items-center md:items-end gap-6 p-6 md:p-8 bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl border border-white/20 dark:border-gray-700 shadow-xl rounded-3xl">
-            
+        <div>
+          <Card className="flex flex-col md:flex-row items-center gap-6 p-6 md:p-8 bg-white dark:bg-gray-800 border border-warm-border dark:border-gray-700 rounded-2xl">
             {/* Avatar Profile Picture */}
             <div className="relative group">
-              <div className="w-32 h-32 rounded-3xl bg-gradient-to-br from-orange-400 to-orange-600 p-1 shadow-inner shadow-orange-900/20 transform hover:-translate-y-2 transition-transform duration-300">
+              <div className="size-24 rounded-2xl border border-warm-border p-1">
                 <div className="w-full h-full rounded-2xl bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden">
                   {avatarPreview || user?.avatar ? (
                     <img src={avatarPreview || user?.avatar || undefined} alt={user?.name || 'User'} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-500 to-orange-700">
+                    <span className="text-4xl font-semibold text-brand-700 dark:text-brand-200">
                       {(user?.name || 'U').charAt(0).toUpperCase()}
                     </span>
                   )}
                 </div>
               </div>
               <label 
-                className="absolute bottom-2 right-2 p-2 bg-gray-900 text-white rounded-xl shadow-lg cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity hover:bg-orange-600"
+                className="absolute bottom-2 right-2 p-2 bg-gray-900 text-white rounded-xl shadow-lg cursor-pointer focus-within:ring-2 focus-within:ring-brand hover:bg-orange-600"
                 title="Change Avatar"
               >
                 <Camera className="w-4 h-4" />
-                <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                <input type="file" accept="image/*" aria-label="Change profile picture" className="sr-only" onChange={handleAvatarChange} />
               </label>
             </div>
 

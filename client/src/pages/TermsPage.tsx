@@ -1,59 +1,72 @@
 import React from 'react';
 import { Card } from '../components/ui';
+import SEO from '../components/common/SEO';
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in-up">
-        <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-8 text-center">Terms of Service</h1>
-        <Card className="p-8 md:p-12 space-y-8 bg-white dark:bg-gray-800 shadow-xl border-0 rounded-2xl">
-          <section>
-            <h2 className="text-2xl font-bold text-orange-600 dark:text-orange-500 mb-4 flex items-center">
-              <span className="bg-orange-100 dark:bg-orange-900/30 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">1</span>
+    <div className="reading-page min-h-screen text-charcoal py-12 md:py-16">
+      <SEO
+        title="Terms of Service"
+        description="Terms and conditions for utilizing ASSETMAGNETS enterprise platforms, educational services, and digital solutions."
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="reading-header mb-8">
+          <h1 className="text-3xl sm:text-4xl font-heading font-extrabold text-charcoal tracking-tight">
+            Terms of Service
+          </h1>
+          <p className="text-sm text-slateText mt-2">
+            Last updated: {new Date().getFullYear()} • ASSETMAGNETS PVT LTD
+          </p>
+        </div>
+
+        <Card className="site-card p-8 sm:p-12 space-y-8 bg-white border">
+          <section data-reveal>
+            <h2 className="text-xl font-heading font-bold text-charcoal mb-3 flex items-center">
+              <span className="bg-brand-50 text-brand border border-brand-200/50 w-7 h-7 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">1</span>
               Acceptance of Terms
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              By accessing and using ASSETMAGNETS, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
+            <p className="text-slateText text-sm sm:text-base leading-relaxed">
+              By accessing and using ASSETMAGNETS services, platforms, and educational portals, you agree to be bound by these Terms of Service and all applicable regional laws. If you disagree with any portion, please discontinue platform use immediately.
             </p>
           </section>
           
-          <section>
-            <h2 className="text-2xl font-bold text-orange-600 dark:text-orange-500 mb-4 flex items-center">
-              <span className="bg-orange-100 dark:bg-orange-900/30 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">2</span>
-              User Accounts
+          <section data-reveal>
+            <h2 className="text-xl font-heading font-bold text-charcoal mb-3 flex items-center">
+              <span className="bg-brand-50 text-brand border border-brand-200/50 w-7 h-7 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">2</span>
+              User Accounts & Security
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              You are responsible for maintaining the confidentiality of your account credentials. Any activities that occur under your account are your responsibility.
+            <p className="text-slateText text-sm sm:text-base leading-relaxed">
+              Users are strictly responsible for maintaining credential confidentiality. Any unauthorized activity originating from your account must be reported to our security office at <a href="mailto:info@assetmagnets.com" className="text-brand font-semibold hover:underline">info@assetmagnets.com</a> promptly.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-2xl font-bold text-orange-600 dark:text-orange-500 mb-4 flex items-center">
-              <span className="bg-orange-100 dark:bg-orange-900/30 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">3</span>
-              Content and Copyright
+          <section data-reveal>
+            <h2 className="text-xl font-heading font-bold text-charcoal mb-3 flex items-center">
+              <span className="bg-brand-50 text-brand border border-brand-200/50 w-7 h-7 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">3</span>
+              Intellectual Property & Proprietary Rights
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              All materials provided on this platform, including courses, videos, and documentation, are the property of ASSETMAGNETS. They may not be reproduced without explicit permission.
+            <p className="text-slateText text-sm sm:text-base leading-relaxed">
+              All curricula, documentation, video lectures, source repositories, and technical frameworks provided on ASSETMAGNETS are protected under copyright and intellectual property legislation. Unauthorized redistribution or scraping is strictly prohibited.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-2xl font-bold text-orange-600 dark:text-orange-500 mb-4 flex items-center">
-              <span className="bg-orange-100 dark:bg-orange-900/30 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">4</span>
-              Refunds and Cancellations
+          <section data-reveal>
+            <h2 className="text-xl font-heading font-bold text-charcoal mb-3 flex items-center">
+              <span className="bg-brand-50 text-brand border border-brand-200/50 w-7 h-7 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">4</span>
+              Payments, Refunds & Cancellations
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              Refund policies for courses are strictly subject to our designated refund window. Please refer to individual course terms for specific cancellation policies.
+            <p className="text-slateText text-sm sm:text-base leading-relaxed">
+              Course enrollments and digital services are processed securely via authorized payment gateways. Refund requests are subject to the specific course eligibility window specified during enrollment.
             </p>
           </section>
 
-          <section>
-            <h2 className="text-2xl font-bold text-orange-600 dark:text-orange-500 mb-4 flex items-center">
-              <span className="bg-orange-100 dark:bg-orange-900/30 w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm">5</span>
-              Modifications to Service
+          <section data-reveal>
+            <h2 className="text-xl font-heading font-bold text-charcoal mb-3 flex items-center">
+              <span className="bg-brand-50 text-brand border border-brand-200/50 w-7 h-7 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">5</span>
+              Governing Law & Jurisdiction
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              We reserve the right to modify or discontinue any part of our service at any time without prior notice.
+            <p className="text-slateText text-sm sm:text-base leading-relaxed">
+              These terms are governed by and construed in accordance with the laws of India. Any disputes arising in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts in Bhubaneswar, Odisha.
             </p>
           </section>
         </Card>

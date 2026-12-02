@@ -1,48 +1,46 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import ErrorBoundary from '../../components/common/ErrorBoundary';
 
 // Layout Components
 import MainLayout from './MainLayout';
 import AdminLayout from './AdminLayout';
+import PageNavigation from './PageNavigation';
+import PageHero from './PageHero';
 
-// Public Pages
 import HomePage from '../../pages/HomePage';
-import AboutPage from '../../pages/AboutPage';
-import ServicesPage from '../../pages/ServicesPage';
-import ProductsPage from '../../pages/ProductsPage';
-import CoursesPage from '../../pages/CoursesPage';
-// import CourseDetailPage from '../../pages/CourseDetailPage';
-import CareerPage from '../../pages/CareerPage';
-// import JobDetailPage from '../../pages/JobDetailPage';
-import ContactPage from '../../pages/ContactPage';
-import BlogPage from '../../pages/BlogPage';
-import BlogDetailPage from '../../pages/BlogDetailPage';
-import LoginPage from '../../pages/LoginPage';
-import RegisterPage from '../../pages/RegisterPage';
-import TermsPage from '../../pages/TermsPage';
-import PrivacyPage from '../../pages/PrivacyPage';
 
-// Protected Pages
-import StudentDashboard from '../../pages/StudentDashboard';
-import ProfilePage from '../../pages/ProfilePage';
+const AboutPage = lazy(() => import('../../pages/AboutPage'));
+const ServicesPage = lazy(() => import('../../pages/ServicesPage'));
+const ProductsPage = lazy(() => import('../../pages/ProductsPage'));
+const CoursesPage = lazy(() => import('../../pages/CoursesPage'));
+const CareerPage = lazy(() => import('../../pages/CareerPage'));
+const ContactPage = lazy(() => import('../../pages/ContactPage'));
+const BlogPage = lazy(() => import('../../pages/BlogPage'));
+const BlogDetailPage = lazy(() => import('../../pages/BlogDetailPage'));
+const LoginPage = lazy(() => import('../../pages/LoginPage'));
+const RegisterPage = lazy(() => import('../../pages/RegisterPage'));
+const TermsPage = lazy(() => import('../../pages/TermsPage'));
+const PrivacyPage = lazy(() => import('../../pages/PrivacyPage'));
+const StudentDashboard = lazy(() => import('../../pages/StudentDashboard'));
+const ProfilePage = lazy(() => import('../../pages/ProfilePage'));
+const ApplyJob = lazy(() => import('../../pages/ApplyJob'));
 
-// Admin Pages
-import AdminDashboard from '../../pages/admin/AdminDashboard';
-import AdminCourses from '../../pages/admin/AdminCourses';
-import AdminJobs from '../../pages/admin/AdminJobs';
-import AdminJobApplications from '../../pages/admin/AdminJobApplications';
-import AdminServices from '../../pages/admin/AdminServices';
-import AdminContact from '../../pages/admin/AdminContact';
-import AdminBlog from '../../pages/admin/AdminBlog';
-import AdminUsers from '../../pages/admin/AdminUsers';
-import AdminAnalytics from '../../pages/admin/AdminAnalytics';
-import AdminSettings from '../../pages/admin/AdminSettings';
-import AdminProducts from '../../pages/admin/AdminProducts';
-import AdminTestimonials from '../../pages/admin/AdminTestimonials';
-import AdminCertificates from '../../pages/admin/AdminCertificates';
-import AdminLearningPaths from '../../pages/admin/AdminLearningPaths';
-import ApplyJob from '../../pages/ApplyJob';
+const AdminDashboard = lazy(() => import('../../pages/admin/AdminDashboard'));
+const AdminCourses = lazy(() => import('../../pages/admin/AdminCourses'));
+const AdminJobs = lazy(() => import('../../pages/admin/AdminJobs'));
+const AdminJobApplications = lazy(() => import('../../pages/admin/AdminJobApplications'));
+const AdminServices = lazy(() => import('../../pages/admin/AdminServices'));
+const AdminContact = lazy(() => import('../../pages/admin/AdminContact'));
+const AdminBlog = lazy(() => import('../../pages/admin/AdminBlog'));
+const AdminUsers = lazy(() => import('../../pages/admin/AdminUsers'));
+const AdminAnalytics = lazy(() => import('../../pages/admin/AdminAnalytics'));
+const AdminSettings = lazy(() => import('../../pages/admin/AdminSettings'));
+const AdminProducts = lazy(() => import('../../pages/admin/AdminProducts'));
+const AdminTestimonials = lazy(() => import('../../pages/admin/AdminTestimonials'));
+const AdminCertificates = lazy(() => import('../../pages/admin/AdminCertificates'));
+const AdminLearningPaths = lazy(() => import('../../pages/admin/AdminLearningPaths'));
 
 // --- PROTECTED ROUTE (Unchanged) ---
 interface ProtectedRouteProps {
@@ -115,9 +113,10 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export default function AppRouter() {
+function AppRoutes() {
   return (
-    <Router>
+    <>
+      <PageNavigation />
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<MainLayout />}>
@@ -201,16 +200,31 @@ export default function AppRouter() {
         <Route
           path="*"
           element={
-            <div className="min-h-screen flex items-center justify-center">
-              <div className="text-center">
-                <h1 className="text-6xl font-bold text-primary-600 mb-4">404</h1>
-                <p className="text-xl text-gray-600 dark:text-gray-400 mb-8">Page not found</p>
-                <a href="/" className="px-4 py-2 bg-primary-600 text-white rounded">Go Home</a>
-              </div>
-            </div>
+            <main>
+              <PageHero
+                label="404"
+                title="This page couldn’t be found."
+                description="The link may have changed or the page may have moved."
+                scene="studio"
+                size="compact"
+                actions={<Link to="/" className="btn-primary">Back to home</Link>}
+              />
+            </main>
           }
         />
       </Routes>
+    </>
+  );
+}
+
+export default function AppRouter() {
+  return (
+    <Router>
+      <ErrorBoundary>
+        <Suspense fallback={<p className="site-page-loading" role="status">Loading page…</p>}>
+          <AppRoutes />
+        </Suspense>
+      </ErrorBoundary>
     </Router>
   );
 }
