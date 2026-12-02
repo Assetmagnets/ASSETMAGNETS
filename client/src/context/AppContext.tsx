@@ -1,17 +1,14 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import type { AppState, AppAction, User, Theme } from '../types';
 
-// Get initial theme from localStorage or system preference
+// Get initial theme - default to 'light' for white-primary brand identity
 const getInitialTheme = (): Theme => {
   if (typeof window !== 'undefined') {
     const savedTheme = localStorage.getItem('theme') as Theme;
-    if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
-      return savedTheme;
+    if (savedTheme === 'light') {
+      return 'light';
     }
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
+    localStorage.setItem('theme', 'light');
   }
   return 'light';
 };

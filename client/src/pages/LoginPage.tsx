@@ -98,156 +98,134 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50 dark:bg-gray-900">
-      {/* Left Side - Visuals & Branding */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-orange-600 to-orange-900 overflow-hidden">
-         {/* Background graphics */}
-         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550439062-609e1531270e?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80')] opacity-20 bg-cover bg-center mix-blend-overlay"></div>
-         
-         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-600/80 to-amber-900/90 z-10"></div>
-         
-         {/* Floating Elements */}
-         <div className="absolute top-20 left-10 w-32 h-32 bg-white rounded-full opacity-10 animate-float z-20 blur-xl"></div>
-         <div className="absolute bottom-40 right-20 w-48 h-48 bg-amber-300 rounded-full opacity-10 animate-float animation-delay-200 z-20 blur-xl"></div>
-         <div className="absolute top-1/2 left-1/3 w-24 h-24 bg-yellow-200 rounded-full opacity-20 animate-float animation-delay-400 z-20 blur-xl"></div>
-
-         <div className="relative z-30 flex flex-col justify-between h-full p-16 text-white w-full">
+    <div className="account-screen min-h-screen flex">
+      {/* Left Side - Visuals & Branding (White-Primary Aesthetic) */}
+      <div className="scene-panel hidden lg:flex lg:w-1/2 relative bg-warm-sand/40 text-charcoal overflow-hidden flex-col justify-between p-16 border-r border-warm-border">
+         <div className="relative z-10 flex flex-col justify-between h-full w-full">
             <div>
-              <Link to="/" className="flex items-center space-x-3 group">
-                <img src="/Assetmagnet_logo.png" className="w-12 h-12 object-contain bg-white rounded-xl p-1 shadow-lg group-hover:scale-105 transition-transform" alt="Logo" />
-                <span className="text-2xl font-bold tracking-tight">ASSETMAGNETS</span>
+              <Link to="/" className="inline-flex items-center space-x-3 group">
+                <div className="w-11 h-11 rounded-xl bg-white p-1.5 shadow-sm border border-warm-border flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <img src="/Assetmagnet_logo.png" className="w-full h-full object-contain" alt="Logo" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-heading font-extrabold text-xl tracking-tight text-charcoal leading-none">ASSETMAGNETS</span>
+                  <span className="text-[10px] tracking-widest uppercase text-brand font-semibold mt-0.5">Design • Develop • Grow</span>
+                </div>
               </Link>
             </div>
             
-            <div className="max-w-md">
-              <h1 className="text-4xl font-extrabold mb-6 leading-tight">
-                Unlock Your Potential with Premium Learning
-              </h1>
-              <p className="text-lg text-orange-100 mb-8 leading-relaxed">
-                Join thousands of students and professionals advancing their careers through our industry-leading courses and resources.
+            <div className="max-w-md my-auto py-12">
+              <h2 className="text-3xl lg:text-4xl font-heading font-extrabold text-charcoal mb-5 leading-tight tracking-tight">Your AssetMagnets account</h2>
+              <p className="text-sm text-slateText mb-8 leading-relaxed font-sans">
+                Manage your courses, view certificates, or return to the careers portal.
               </p>
               
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3 text-orange-50">
-                  <div className="p-2 bg-white/10 rounded-lg"><GraduationCap size={20} /></div>
-                  <span>Access world-class curriculum</span>
-                </div>
-                <div className="flex items-center space-x-3 text-orange-50">
-                  <div className="p-2 bg-white/10 rounded-lg"><UserCheck size={20} /></div>
-                  <span>Connect with top recruiters</span>
-                </div>
-                <div className="flex items-center space-x-3 text-orange-50">
-                  <div className="p-2 bg-white/10 rounded-lg"><Shield size={20} /></div>
-                  <span>Secure & verifiable certificates</span>
-                </div>
-              </div>
             </div>
             
-            <div className="flex items-center space-x-4 text-sm text-orange-200">
-               <span>© {new Date().getFullYear()} ASSETMAGNETS</span>
+            <div className="flex items-center space-x-4 text-xs text-slateText">
+               <span>© {new Date().getFullYear()} ASSETMAGNETS PVT LTD</span>
                <span>•</span>
-               <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>
+               <Link to="/terms" className="hover:text-brand transition-colors">Terms</Link>
                <span>•</span>
-               <Link to="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+               <Link to="/privacy" className="hover:text-brand transition-colors">Privacy</Link>
             </div>
          </div>
       </div>
 
       {/* Right Side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 lg:p-24 relative overflow-y-auto">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16 relative overflow-y-auto">
          {/* Back to Home & Mobile Logo */}
-         <div className="absolute top-8 left-8 flex flex-col space-y-4 z-10">
-            <Link to="/" className="flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 transition-colors group">
-              <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+         <div className="absolute top-6 left-6 sm:top-8 sm:left-8 flex flex-col space-y-3 z-10">
+            <Link to="/" className="inline-flex items-center text-xs font-bold text-slateText hover:text-brand transition-colors group uppercase tracking-wider">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5 group-hover:-translate-x-1 transition-transform" />
               Back to Home
             </Link>
             <div className="lg:hidden">
               <Link to="/" className="flex items-center space-x-2">
-                <img src="/Assetmagnet_logo.png" className="w-10 h-10 object-contain" alt="Logo" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">ASSETMAGNETS</span>
+                <img src="/Assetmagnet_logo.png" className="w-8 h-8 object-contain" alt="Logo" />
+                <span className="text-base font-heading font-extrabold text-charcoal">ASSETMAGNETS</span>
               </Link>
             </div>
          </div>
 
-         <div className="w-full max-w-md space-y-8 mt-12 lg:mt-0">
-            <div className="text-left animate-fade-in-up">
-              <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-2">
-                Welcome back
-              </h2>
-              <p className="text-gray-500 dark:text-gray-400">
-                Please enter your details to sign in.
+         <div className="account-panel w-full max-w-md space-y-7 mt-20 lg:mt-0 bg-white p-8 sm:p-10 rounded-2xl border border-warm-border shadow-sm">
+            <div className="text-left">
+              <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-charcoal tracking-tight mb-2">Sign in</h1>
+              <p className="text-xs sm:text-sm text-slateText">
+                Enter your registered credentials to sign in.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6 animate-fade-in-up animation-delay-200">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
-                <div className="flex items-center space-x-3 p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-r-lg animate-fade-in">
-                  <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
-                  <span className="text-red-700 dark:text-red-400 text-sm font-medium">{error}</span>
+                <div className="flex items-center space-x-3 p-3.5 bg-functional-error/10 border-l-4 border-functional-error rounded-r-lg text-functional-error text-xs font-medium">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{error}</span>
                 </div>
               )}
 
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
                     Email Address
                   </label>
                   <div className="relative group">
-                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slateText group-focus-within:text-brand transition-colors" />
                     <input
                       type="email"
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
-                      placeholder="Enter your email"
+                      className="w-full pl-10 pr-4 py-2.5 bg-warm-bg border border-warm-border rounded-xl focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-brand text-charcoal transition-all text-sm outline-none"
+                      placeholder="name@assetmagnets.com"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
                     Password
                   </label>
                   <div className="relative group">
-                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" />
+                    <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slateText group-focus-within:text-brand transition-colors" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
                       required
-                      className="w-full pl-11 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:bg-gray-800 dark:border-gray-700 dark:focus:bg-gray-900 dark:text-white transition-all duration-300 shadow-sm outline-none"
+                      className="w-full pl-10 pr-11 py-2.5 bg-warm-bg border border-warm-border rounded-xl focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-brand text-charcoal transition-all text-sm outline-none"
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors focus:outline-none"
+                      className="absolute right-3.5 top-1/2 transform -translate-y-1/2 text-slateText hover:text-charcoal transition-colors focus:outline-none"
+                      aria-label="Toggle password visibility"
                     >
-                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center">
                   <input
                     id="remember-me"
                     name="remember-me"
                     type="checkbox"
-                    className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded cursor-pointer transition-colors"
+                    className="h-4 w-4 text-brand focus:ring-brand border-warm-border rounded cursor-pointer"
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-                    Remember for 30 days
+                  <label htmlFor="remember-me" className="ml-2 block text-slateText cursor-pointer">
+                    Remember me
                   </label>
                 </div>
                 <button
                   type="button"
-                  onClick={() => alert('Forgot password feature coming soon!')}
-                  className="text-sm font-medium text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 transition-colors focus:outline-none"
+                  onClick={() => alert('Please contact info@assetmagnets.com to reset your credentials.')}
+                  className="font-semibold text-brand hover:text-brand-600 transition-colors focus:outline-none"
                 >
                   Forgot password?
                 </button>
@@ -256,46 +234,46 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-lg shadow-orange-600/30 hover:shadow-orange-600/40 transform hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center text-sm font-bold tracking-wide"
+                className="w-full py-3 bg-brand hover:bg-brand-600 text-white rounded-xl shadow-sm transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center text-xs font-bold uppercase tracking-wider"
               >
                 {isLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
                     Signing in...
                   </>
                 ) : (
-                  'Sign In to Dashboard'
+                  'Sign In'
                 )}
               </Button>
             </form>
 
             {formData.role !== 'admin' && (
-              <div className="mt-8 pt-8 border-t border-gray-100 dark:border-gray-800 animate-fade-in-up animation-delay-400">
-                 <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-                   Don't have an account?{' '}
+              <div className="pt-6 border-t border-warm-border">
+                 <p className="text-center text-xs text-slateText">
+                   Don't have an account yet?{' '}
                    <Link
                      to={`/register?role=${formData.role}`}
-                     className="font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400 transition-colors"
+                     className="font-bold text-brand hover:text-brand-600 transition-colors"
                    >
-                     Create an account
+                     Create Account
                    </Link>
                  </p>
                  
                  {/* Quick Role Options */}
-                 <div className="mt-8 grid grid-cols-2 gap-3">
+                 <div className="mt-5 grid grid-cols-2 gap-3">
                     <Link
                       to="/register?role=student"
-                      className="flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors group"
+                      className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl border border-warm-border hover:bg-warm-bg transition-colors group text-center"
                     >
-                      <GraduationCap className="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">Join as Student</span>
+                      <GraduationCap className="w-4 h-4 text-brand" />
+                      <span className="text-xs font-medium text-charcoal">Join as Student</span>
                     </Link>
                     <Link
                       to="/register?role=applicant"
-                      className="flex items-center justify-center space-x-2 py-3 px-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors group"
+                      className="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl border border-warm-border hover:bg-warm-bg transition-colors group text-center"
                     >
-                      <UserCheck className="w-5 h-5 text-gray-400 group-hover:text-green-500 transition-colors" />
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">Join as Job Seeker</span>
+                      <UserCheck className="w-4 h-4 text-brand" />
+                      <span className="text-xs font-medium text-charcoal">Job Seeker</span>
                     </Link>
                  </div>
               </div>

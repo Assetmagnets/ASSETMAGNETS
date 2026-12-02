@@ -331,14 +331,14 @@ export default function AdminCourses() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
       {/* Header Section */}
-      <div className="bg-gradient-to-br from-gray-900 via-gray-900 to-orange-950 rounded-[2.5rem] p-10 text-white shadow-2xl relative overflow-hidden">
+      <div className="bg-charcoal rounded-2xl p-6 md:p-9 text-white relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-orange-500/10 rounded-full blur-[100px] -mr-40 -mt-40"></div>
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-[100px] -ml-32 -mb-32"></div>
         
         <div className="relative flex flex-col lg:flex-row justify-between items-center gap-8">
           <div className="text-center lg:text-left">
-            <h1 className="text-4xl font-black tracking-tight">Courses Arena</h1>
-            <p className="text-gray-400 mt-3 text-lg max-w-md">Manage your educational catalog and track global student performance</p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">Courses</h1>
+            <p className="text-gray-400 mt-3 text-lg max-w-md">Manage the course catalog and review enrollment activity.</p>
             
             {/* Stats Badges */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-8">

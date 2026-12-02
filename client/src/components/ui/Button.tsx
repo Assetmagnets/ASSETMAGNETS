@@ -11,22 +11,22 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     loading = false, 
     onClick, 
     type = 'button', 
-    className,
+    className, 
     ...props 
   }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+    const baseStyles = 'inline-flex items-center justify-center font-semibold font-heading tracking-wide transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed select-none';
     
     const variants = {
-      primary: 'bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600 focus:ring-orange-500 shadow-lg hover:shadow-xl hover:scale-105',
-      secondary: 'bg-emerald-500 text-white hover:bg-emerald-600 focus:ring-emerald-500 shadow-lg hover:shadow-xl hover:scale-105',
-      outline: 'border-2 border-orange-500 text-orange-600 hover:bg-orange-600 hover:text-white focus:ring-orange-500',
-      ghost: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-gray-500',
+      primary: 'bg-brand-700 text-white hover:bg-brand-800 focus:ring-brand shadow-sm hover:shadow-brand-sm transform hover:-translate-y-0.5 active:translate-y-0',
+      secondary: 'bg-charcoal-dark text-white hover:bg-charcoal focus:ring-charcoal shadow-sm hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0',
+      outline: 'border border-warm-border dark:border-gray-700 bg-white dark:bg-charcoal-dark text-charcoal dark:text-white hover:border-brand hover:text-brand dark:hover:border-brand dark:hover:text-brand shadow-sm transition-colors',
+      ghost: 'text-slateText dark:text-gray-300 hover:bg-warm-bg dark:hover:bg-charcoal hover:text-charcoal dark:hover:text-white focus:ring-brand',
     };
     
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm rounded-md',
-      md: 'px-6 py-3 text-base rounded-lg',
-      lg: 'px-8 py-4 text-lg rounded-xl',
+      sm: 'px-3.5 py-1.5 text-xs rounded-lg',
+      md: 'px-5 py-2.5 text-sm rounded-xl',
+      lg: 'px-7 py-3.5 text-base rounded-xl',
     };
 
     return (
@@ -45,7 +45,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading && (
           <svg
-            className="animate-spin -ml-1 mr-3 h-5 w-5"
+            className="animate-spin -ml-1 mr-2.5 h-4 w-4"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

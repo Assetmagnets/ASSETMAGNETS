@@ -199,13 +199,11 @@ export default function AdminBlog() {
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
             {/* Header Section */}
-            <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -ml-32 -mb-32"></div>
+            <div className="bg-charcoal rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden">
                 
                 <div className="relative flex flex-col md:flex-row justify-between items-center gap-6">
                     <div>
-                        <h1 className="text-3xl font-extrabold tracking-tight">Blog Management</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight text-white">Blog management</h1>
                         <p className="text-gray-400 mt-2 text-lg">Create and curate engaging content for your audience</p>
                         <div className="flex items-center gap-4 mt-6">
                             <div className="px-4 py-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 text-sm">

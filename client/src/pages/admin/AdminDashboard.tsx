@@ -212,7 +212,6 @@ export default function AdminDashboard() {
       value: stats.totalUsers.toLocaleString(),
       change: `+${stats.newUsersThisMonth} this month`,
       icon: Users,
-      color: 'from-blue-500 to-blue-600',
       changeType: 'positive' as const
     },
     {
@@ -220,7 +219,6 @@ export default function AdminDashboard() {
       value: stats.totalCourses.toLocaleString(),
       change: `${stats.completedCourses} completions`,
       icon: BookOpen,
-      color: 'from-green-500 to-green-600',
       changeType: 'positive' as const
     },
     {
@@ -228,7 +226,6 @@ export default function AdminDashboard() {
       value: stats.activeJobs.toLocaleString(),
       change: `${stats.pendingApplications} applications`,
       icon: Briefcase,
-      color: 'from-orange-500 to-orange-600',
       changeType: 'neutral' as const
     },
     {
@@ -236,13 +233,11 @@ export default function AdminDashboard() {
       value: `₹${stats.totalRevenue.toLocaleString()}`,
       change: '+12% from last month',
       icon: IndianRupee,
-      color: 'from-purple-500 to-purple-600',
       changeType: 'positive' as const
     },
     {
       change: `${stats.pendingApplications} pending`,
       icon: Briefcase,
-      color: 'from-teal-500 to-teal-600',
       changeType: 'neutral' as const
     },
     {
@@ -250,7 +245,6 @@ export default function AdminDashboard() {
       value: stats.totalEnrollments.toLocaleString(),
       change: 'Social Proof + Real',
       icon: Users,
-      color: 'from-orange-600 to-orange-800',
       changeType: 'positive' as const
     }
   ];
@@ -274,7 +268,7 @@ export default function AdminDashboard() {
           </Button>
           <Button
             size="sm"
-            className="bg-gradient-to-r from-orange-600 to-orange-800 text-white"
+            className="bg-brand-700 text-white"
             onClick={() => setShowQuickAddModal(true)}
           >
             <Plus className="w-4 h-4 mr-2" />
@@ -327,7 +321,7 @@ export default function AdminDashboard() {
                       {card.change}
                     </p>
                   </div>
-                  <div className={`w-12 h-12 bg-gradient-to-br ${card.color} rounded-lg flex items-center justify-center`}>
+                  <div className="size-10 bg-charcoal rounded-lg flex items-center justify-center">
                     <IconComponent className="w-6 h-6 text-white" />
                   </div>
                 </div>
@@ -342,16 +336,16 @@ export default function AdminDashboard() {
           <Card className="p-6 bg-white dark:bg-gray-800 shadow-lg border-0 h-full">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">Quick Actions</h3>
             <div className="space-y-3">
-              <Button className="w-full justify-start bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700" onClick={() => window.location.href = '/admin/users'}>
+              <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/users'}>
                 <Users className="w-4 h-4 mr-3" /> Manage Users
               </Button>
-              <Button className="w-full justify-start bg-gradient-to-r from-green-500 to-green-600 text-white hover:from-green-600 hover:to-green-700" onClick={() => window.location.href = '/admin/courses'}>
+              <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/courses'}>
                 <BookOpen className="w-4 h-4 mr-3" /> Add New Course
               </Button>
-              <Button className="w-full justify-start bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700" onClick={() => window.location.href = '/admin/jobs'}>
+              <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/jobs'}>
                 <Briefcase className="w-4 h-4 mr-3" /> Post New Job
               </Button>
-              <Button className="w-full justify-start bg-gradient-to-r from-purple-500 to-purple-600 text-white hover:from-purple-600 hover:to-purple-700" onClick={() => window.location.href = '/admin/analytics'}>
+              <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/analytics'}>
                 <BarChart3 className="w-4 h-4 mr-3" /> View Analytics
               </Button>
             </div>
@@ -378,19 +372,19 @@ export default function AdminDashboard() {
         <div className="space-y-4">
           <p className="text-gray-600 dark:text-gray-400 mb-6">What would you like to add?</p>
           <div className="grid grid-cols-1 gap-3">
-            <Button className="w-full justify-start bg-gradient-to-r from-blue-500 to-blue-600 text-white" onClick={() => window.location.href = '/admin/services'}>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/services'}>
               <Plus className="w-4 h-4 mr-3" /> Add New Service
             </Button>
-            <Button className="w-full justify-start bg-gradient-to-r from-green-500 to-green-600 text-white" onClick={() => window.location.href = '/admin/courses'}>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/courses'}>
               <BookOpen className="w-4 h-4 mr-3" /> Add New Course
             </Button>
-            <Button className="w-full justify-start bg-gradient-to-r from-purple-500 to-purple-600 text-white" onClick={() => window.location.href = '/admin/jobs'}>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/jobs'}>
               <Briefcase className="w-4 h-4 mr-3" /> Post New Job
             </Button>
-            <Button className="w-full justify-start bg-gradient-to-r from-orange-500 to-orange-600 text-white" onClick={() => window.location.href = '/admin/users'}>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/users'}>
               <Users className="w-4 h-4 mr-3" /> Add New User
             </Button>
-            <Button className="w-full justify-start bg-gradient-to-r from-teal-500 to-teal-600 text-white" onClick={() => window.location.href = '/admin/contact'}>
+            <Button variant="outline" className="w-full justify-start" onClick={() => window.location.href = '/admin/contact'}>
               <Plus className="w-4 h-4 mr-3" /> Add Contact Info
             </Button>
           </div>
