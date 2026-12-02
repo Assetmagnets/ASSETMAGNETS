@@ -56,12 +56,12 @@ export default function CookieConsent() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-5">
           <div className="flex-1 max-w-3xl">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-1.5">
-               <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600 dark:text-orange-500 shrink-0" />
-               <h2 className="text-[13px] sm:text-base font-bold text-gray-900 dark:text-white leading-none">Your Privacy at ASSETMAGNETS</h2>
+               <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-brand shrink-0" />
+               <h2 className="text-[13px] sm:text-base font-heading font-bold text-charcoal leading-none">Cookie preferences</h2>
             </div>
             {/* Shorter, tighter text on mobile */}
-            <p className="text-[11px] sm:text-sm text-gray-600 dark:text-gray-400 leading-tight sm:leading-relaxed">
-              We use cookies to enhance your browsing experience, serve personalised content, and analyse traffic. By clicking "Accept All", you consent to our use of cookies.
+            <p className="text-[11px] sm:text-sm text-slateText leading-tight sm:leading-relaxed">
+              Essential cookies support core site features. You can choose whether to allow optional cookies.
             </p>
           </div>
           
@@ -69,7 +69,7 @@ export default function CookieConsent() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 shrink-0 w-full md:w-auto mt-1 sm:mt-0">
             <button 
               onClick={() => setIsExpanded(!isExpanded)}
-              className="flex justify-center items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-orange-600 dark:text-orange-400 bg-transparent border border-orange-600 dark:border-orange-500 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors"
+              className="flex justify-center items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 text-xs font-semibold text-charcoal bg-transparent border border-warm-border rounded-xl hover:bg-warm-bg transition-colors"
             >
               Customise {isExpanded ? <ChevronUp size={14} className="sm:w-4 sm:h-4" /> : <ChevronDown size={14} className="sm:w-4 sm:h-4" />}
             </button>
@@ -77,13 +77,13 @@ export default function CookieConsent() {
             <div className="flex gap-2 w-full sm:w-auto">
               <button 
                 onClick={handleRejectAll}
-                className="flex-1 sm:flex-none justify-center px-2 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors whitespace-nowrap"
+                className="flex-1 sm:flex-none justify-center px-3 py-2 sm:px-5 sm:py-2 text-xs font-semibold text-slateText bg-warm-sand/50 border border-warm-border rounded-xl hover:bg-warm-sand transition-colors whitespace-nowrap"
               >
                 Reject All
               </button>
               <button 
                 onClick={handleAcceptAll}
-                className="flex-1 sm:flex-none justify-center px-2 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-orange-600 to-orange-800 rounded-lg shadow-md hover:shadow-orange-500/25 transition-all whitespace-nowrap"
+                className="flex-1 sm:flex-none justify-center px-4 py-2 sm:px-6 sm:py-2 text-xs font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-xl shadow-sm transition-all whitespace-nowrap"
               >
                 Accept All
               </button>
@@ -96,7 +96,7 @@ export default function CookieConsent() {
           <div className="mt-3 sm:mt-5 border-t border-gray-100 dark:border-gray-800 flex flex-col">
             
             {/* Scrollable Area */}
-            <div className="pt-3 sm:pt-5 pb-2 max-h-[50vh] sm:max-h-[40vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="pt-3 sm:pt-5 pb-2 max-h-[50vh] sm:max-h-[40vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-lenis-prevent>
               <h3 className="text-[13px] sm:text-base font-bold text-gray-900 dark:text-white mb-1 sm:mb-2">Manage Preferences</h3>
               <p className="text-[11px] sm:text-sm text-gray-500 dark:text-gray-400 mb-3 sm:mb-5 max-w-3xl leading-tight sm:leading-relaxed">
                 Review and select your cookie preferences below. "Necessary" cookies are always active as they are essential for basic site functionality.
@@ -170,7 +170,7 @@ export default function CookieConsent() {
             <div className="pt-3 sm:pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end">
               <button 
                 onClick={handleSavePreferences}
-                className="w-full sm:w-auto px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-orange-600 to-orange-800 rounded-lg shadow hover:shadow-orange-500/25 transition-all"
+                className="w-full sm:w-auto px-6 py-2 sm:py-2.5 text-xs font-bold text-white bg-brand hover:bg-brand-600 rounded-xl shadow-sm transition-all"
               >
                 Save My Preferences
               </button>

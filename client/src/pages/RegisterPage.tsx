@@ -22,7 +22,6 @@ import {
 import { Button, Card } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import type { User as UserType } from '../types';
-import registerBg from '../assets/register-bg.jpg.png';
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -175,52 +174,55 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50 dark:bg-gray-900">
+    <div className="account-screen min-h-screen flex">
       
       {/* Left Side - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative overflow-y-auto overflow-x-hidden scrollbar-hide">
          {/* Back to Home & Mobile Logo */}
-         <div className="absolute top-8 left-8 flex flex-col space-y-4 z-10">
-            <Link to="/" className="flex items-center text-sm font-medium text-gray-500 hover:text-orange-600 transition-colors group">
-              <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+         <div className="absolute top-6 left-6 sm:top-8 sm:left-8 flex flex-col space-y-3 z-10">
+            <Link to="/" className="inline-flex items-center text-xs font-bold text-slateText hover:text-brand transition-colors group uppercase tracking-wider">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5 group-hover:-translate-x-1 transition-transform" />
               Back to Home
             </Link>
             <div className="lg:hidden">
               <Link to="/" className="flex items-center space-x-2">
-                <img src="/Assetmagnet_logo.png" className="w-10 h-10 object-contain" alt="Logo" />
-                <span className="text-xl font-bold text-gray-900 dark:text-white">ASSETMAGNETS</span>
+                <img src="/Assetmagnet_logo.png" className="w-8 h-8 object-contain" alt="Logo" />
+                <span className="text-base font-heading font-extrabold text-charcoal">ASSETMAGNETS</span>
               </Link>
             </div>
          </div>
 
-          <div className="w-full max-w-xl space-y-6 mt-10 lg:mt-0">
-            <div className="text-center animate-fade-in-up mb-5">
-              <h2 className="text-2xl lg:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-1">
-                Join <span className="text-orange-500">ASSETMAGNETS</span>
-              </h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                Create your account and start your AI journey.
+          <div className="account-panel w-full max-w-xl space-y-6 mt-20 lg:mt-0 bg-white p-6 sm:p-8 rounded-2xl border border-warm-border shadow-sm">
+            <div className="text-left mb-4">
+              <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-charcoal tracking-tight mb-1.5">
+                Create Your Account
+              </h1>
+              <p className="text-xs sm:text-sm text-slateText">
+                Join ASSETMAGNETS to accelerate your engineering career and technical mastery.
               </p>
             </div>
 
             {/* Role Selection */}
-            <div className="animate-fade-in-up animation-delay-200 mb-5">
+            <div className="mb-4">
+              <label className="block text-xs font-bold text-charcoal uppercase tracking-wider mb-2">
+                Select Your Account Type
+              </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => handleRoleSelect('student')}
-                  className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-300 border-2 ${formData.role === 'student' ? 'border-orange-500 text-orange-500 bg-white shadow-sm' : 'border-gray-100 text-gray-400 hover:border-gray-200 hover:text-gray-500 bg-white dark:bg-gray-800'}`}
+                  className={`flex items-center justify-center space-x-2.5 p-3 rounded-xl transition-all duration-300 border ${formData.role === 'student' ? 'border-brand text-brand bg-brand-50/60 shadow-sm font-bold' : 'border-warm-border text-slateText hover:border-brand-200 hover:text-charcoal bg-warm-bg/50'}`}
                 >
-                  <GraduationCap className="w-5 h-5 mb-1.5" />
-                  <span className="text-xs font-semibold">Student/Learner</span>
+                  <GraduationCap className="w-4 h-4 text-brand" />
+                  <span className="text-xs">Student / Learner</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRoleSelect('applicant')}
-                  className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-300 border-2 ${formData.role === 'applicant' ? 'border-orange-500 text-orange-500 bg-white shadow-sm' : 'border-gray-100 text-gray-400 hover:border-gray-200 hover:text-gray-500 bg-white dark:bg-gray-800'}`}
+                  className={`flex items-center justify-center space-x-2.5 p-3 rounded-xl transition-all duration-300 border ${formData.role === 'applicant' ? 'border-brand text-brand bg-brand-50/60 shadow-sm font-bold' : 'border-warm-border text-slateText hover:border-brand-200 hover:text-charcoal bg-warm-bg/50'}`}
                 >
-                  <Building className="w-5 h-5 mb-1.5" />
-                  <span className="text-xs font-semibold">Job Candidate</span>
+                  <Building className="w-4 h-4 text-brand" />
+                  <span className="text-xs">Job Candidate</span>
                 </button>
               </div>
             </div>
@@ -417,11 +419,11 @@ export default function RegisterPage() {
               <Button
                 type="submit"
                 disabled={isLoading || !formData.agreeToTerms}
-                className="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-600 hover:to-orange-500 text-white rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center text-sm font-bold mt-2"
+                className="w-full py-3 bg-brand hover:bg-brand-600 text-white rounded-xl shadow-sm transition-all flex items-center justify-center text-xs font-bold uppercase tracking-wider mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-3"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
                     Creating Account...
                   </>
                 ) : (
@@ -433,100 +435,51 @@ export default function RegisterPage() {
               </Button>
             </form>
 
-            <div className="mt-4 text-center animate-fade-in-up">
-               <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+            <div className="mt-4 text-center">
+               <p className="text-xs text-slateText">
                  Already have an account?{' '}
                  <Link
                    to={`/login?role=${formData.role}`}
-                   className="font-bold text-orange-500 hover:text-orange-600 transition-colors"
+                   className="font-bold text-brand hover:text-brand-600 transition-colors"
                  >
-                   Sign in here
+                   Sign In
                  </Link>
                </p>
             </div>
          </div>
       </div>
 
-      {/* Right Side - Visuals & Branding */}
-      <div className="hidden lg:flex lg:w-1/2 relative flex-col overflow-hidden bg-gray-950">
-         {/* Background graphics with Instant Loading */}
-         <img 
-           src={registerBg} 
-           alt="Students studying" 
-           fetchPriority="high"
-           className="absolute inset-0 w-full h-full object-cover"
-         />
-         
-         <div className="absolute inset-0 bg-gradient-to-r from-orange-500/50 via-gray-900/80 to-gray-950 z-10 mix-blend-multiply"></div>
-         <div className="absolute inset-0 bg-gradient-to-r from-orange-600/30 via-transparent to-gray-950/90 z-10"></div>
-         
-         <div className="relative z-20 flex-1 flex flex-col pt-12 pb-8 px-12 md:px-20 w-full">
+      {/* Right Side - Visuals & Branding (White-Primary Aesthetic) */}
+      <div className="scene-panel hidden lg:flex lg:w-1/2 relative flex-col overflow-hidden bg-warm-sand/40 text-charcoal border-l border-warm-border">
+         <div className="relative z-10 flex-1 flex flex-col justify-between p-16 w-full">
             {/* Branding */}
-            <div className="flex justify-end w-full mb-20">
-              <Link to="/" className="flex items-center space-x-3 group">
-                <span className="text-xl font-bold text-white tracking-wider">ASSETMAGNETS</span>
-                <div className="bg-white p-1 rounded-lg">
-                  <img src="/Assetmagnet_logo.png" className="w-6 h-6 object-contain" alt="Logo" />
+            <div className="flex justify-end w-full">
+              <Link to="/" className="inline-flex items-center space-x-3 group">
+                <div className="w-10 h-10 rounded-xl bg-white p-1.5 shadow-sm border border-warm-border flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <img src="/Assetmagnet_logo.png" className="w-full h-full object-contain" alt="Logo" />
                 </div>
+                <span className="font-heading font-extrabold text-lg tracking-tight text-charcoal">ASSETMAGNETS</span>
               </Link>
             </div>
 
             {/* Content */}
-            <div className="flex-1 flex flex-col justify-center items-end text-right w-full">
-              <h1 className="text-4xl lg:text-5xl font-extrabold mb-4 text-white leading-tight tracking-tight">
-                Empower Your <span className="text-orange-500">Future</span> Today
-              </h1>
-              <p className="text-sm text-gray-300 mb-10 leading-relaxed max-w-sm text-right">
-                Whether you're looking to master AI through our expert-led courses or seeking your next career opportunity, you're in the right place.
+            <div className="max-w-md ml-auto my-auto py-10">
+              <h2 className="font-heading text-4xl font-extrabold tracking-tight">Learn or apply with one account.</h2>
+              <p className="text-sm text-slateText mt-4 mb-8 leading-relaxed">
+                Choose a student account to enroll in courses, or an applicant account to apply for an open role.
               </p>
-              
-              <div className="space-y-4 w-full max-w-md ml-auto">
-                {/* Card 1 */}
-                <div className="bg-gray-800/60 backdrop-blur-md p-5 rounded-xl border border-gray-700/50 flex items-center justify-between hover:bg-gray-800/80 transition-all cursor-pointer">
-                  <div className="flex items-center space-x-4">
-                    <div className="p-3 bg-orange-700/80 rounded-full text-white">
-                      <GraduationCap className="w-6 h-6" />
-                    </div>
-                    <div className="text-left">
-                      <h3 className="font-bold text-white text-base">Expert Learning</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">Learn from industry experts with hands-on,<br/>practical projects.</p>
-                    </div>
-                  </div>
-                  <ChevronRight className="text-gray-500 w-5 h-5" />
-                </div>
+            </div>
 
-                {/* Card 2 */}
-                <div className="bg-gray-800/60 backdrop-blur-md p-5 rounded-xl border border-gray-700/50 flex items-center justify-between hover:bg-gray-800/80 transition-all cursor-pointer">
-                  <div className="flex items-center space-x-4">
-                    <div className="p-3 bg-orange-700/80 rounded-full text-white">
-                      <Building className="w-6 h-6" />
-                    </div>
-                    <div className="text-left">
-                      <h3 className="font-bold text-white text-base">Career Growth</h3>
-                      <p className="text-xs text-gray-400 mt-0.5">Access exclusive job opportunities and<br/>career guidance.</p>
-                    </div>
-                  </div>
-                  <ChevronRight className="text-gray-500 w-5 h-5" />
-                </div>
+            {/* Bottom Bar */}
+            <div className="pt-6 border-t border-warm-border flex items-center justify-between text-xs text-slateText">
+              <div className="flex items-center space-x-2">
+                <Shield className="w-4 h-4 text-brand" />
+                <span>Verified Certificate System</span>
               </div>
-            </div>
-         </div>
-         
-         {/* Bottom Bar */}
-         <div className="relative z-20 w-full bg-gray-950 py-5 px-8 flex items-center justify-center space-x-8 text-xs text-gray-400 font-medium border-t border-gray-800/50">
-            <div className="flex items-center space-x-2">
-              <Shield className="w-4 h-4 text-gray-500" />
-              <span>Trusted by thousands of learners</span>
-            </div>
-            <div className="w-px h-3 bg-gray-700"></div>
-            <div className="flex items-center space-x-2">
-              <Lock className="w-4 h-4 text-gray-500" />
-              <span>Secure & Private</span>
-            </div>
-            <div className="w-px h-3 bg-gray-700"></div>
-            <div className="flex items-center space-x-2">
-              <Headset className="w-4 h-4 text-gray-500" />
-              <span>24/7 Support</span>
+              <div className="flex items-center space-x-2">
+                <Lock className="w-4 h-4 text-brand" />
+                <span>Enterprise Data Privacy</span>
+              </div>
             </div>
          </div>
       </div>

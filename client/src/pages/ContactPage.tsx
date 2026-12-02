@@ -1,3 +1,5 @@
+import PageHero from '../components/layout/PageHero';
+import SiteCallout from '../components/layout/SiteCallout';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Mail,
@@ -5,24 +7,18 @@ import {
   MapPin,
   Clock,
   Send,
-  MessageSquare,
-  Globe,
-  Linkedin,
-  Twitter,
-  Github,
-  ArrowRight,
-  CheckCircle,
-  Bot,
-  ArrowDown,
+  Check,
+  CheckCircle2,
+  ExternalLink,
   Loader2,
-  ArrowUp
+  Calendar,
+  Sparkles,
+  Copy
 } from 'lucide-react';
-import { Card, Button } from '../components/ui';
 import { databaseService } from '../services/httpClient';
 import SEO from '../components/common/SEO';
 import ReCAPTCHA from 'react-google-recaptcha';
 
-// ContactInfo type definition
 interface ContactInfo {
   id: string;
   type: 'address' | 'phone' | 'email' | 'hours';
@@ -33,88 +29,43 @@ interface ContactInfo {
   order: number;
 }
 
+const INQUIRY_TYPES = [
+  { id: 'project', label: 'Project Consultation' },
+  { id: 'training', label: 'Courses / Training' },
+  { id: 'partnership', label: 'Partnership' },
+  { id: 'product', label: 'Product Inquiry' },
+  { id: 'general', label: 'General Question' },
+];
+
 export default function ContactPage() {
   const [formData, setFormData] = useState({
+    inquiryType: 'Project Consultation',
     name: '',
     email: '',
-    phone: '', // Added missing field
+    phone: '',
     company: '',
     subject: '',
-    message: '',
-    service: 'general',
-    otherService: ''
+    message: ''
   });
+
   const [contactInfo, setContactInfo] = useState<ContactInfo[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const recaptchaRef = useRef<ReCAPTCHA>(null);
 
-  // Helper function to get icon component for contact info type
-  const getIconForType = (type: string) => {
-    switch (type) {
-      case 'address': return MapPin;
-      case 'phone': return Phone;
-      case 'email': return Mail;
-      case 'hours': return Clock;
-      default: return MessageSquare;
-    }
-  };
-
-  // Load contact info and global offices from database
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Load contact info
         const dbContactInfo = await databaseService.getContactInfo();
-        // Only show active contact info
         const activeContactInfo = dbContactInfo.filter(info => info.isActive);
-        setContactInfo(activeContactInfo);
-
+        setContactInfo(activeContactInfo.length > 0 ? activeContactInfo : getDefaultContactInfo());
       } catch (error) {
         console.error('Error loading data:', error);
-        // Fallback to static contact info
-        setContactInfo([
-          {
-            id: '1',
-            type: 'address',
-            title: 'Office Address',
-            value: '7th Floor, DLF Cybercity, Bhubaneswar',
-            icon: '📍',
-            isActive: true,
-            order: 1
-          },
-          {
-            id: '2',
-            type: 'phone',
-            title: 'Phone Number',
-            value: '+91 9777295707',
-            icon: '📞',
-            isActive: true,
-            order: 2
-          },
-          {
-            id: '3',
-            type: 'email',
-            title: 'Email Address',
-            value: 'assetmagnets@gmail.com',
-            icon: '✉️',
-            isActive: true,
-            order: 3
-          },
-          {
-            id: '4',
-            type: 'hours',
-            title: 'Business Hours',
-            value: 'Mon-Fri: 9:00 AM - 6:00 PM PST',
-            icon: '🕒',
-            isActive: true,
-            order: 4
-          }
-        ]);
-
+        setContactInfo(getDefaultContactInfo());
       } finally {
         setIsLoading(false);
       }
@@ -123,74 +74,106 @@ export default function ContactPage() {
     loadData();
   }, []);
 
-  // Handle direct navigation to #contact-section
-  useEffect(() => {
-    if (window.location.hash === '#contact-section') {
-      // Small delay to ensure the page has rendered
-      setTimeout(() => {
-        const section = document.getElementById('contact-section');
-        if (section) {
-          section.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
+  const getDefaultContactInfo = (): ContactInfo[] => [
+    {
+      id: '1',
+      type: 'address',
+      title: 'Our Location',
+      value: '7th Floor, DLF Cybercity, Patia, Bhubaneswar, Odisha',
+      icon: '📍',
+      isActive: true,
+      order: 1
+    },
+    {
+      id: '2',
+      type: 'phone',
+      title: 'Phone Consultation',
+      value: '+91 9777295707',
+      icon: '📞',
+      isActive: true,
+      order: 2
+    },
+    {
+      id: '3',
+      type: 'email',
+      title: 'Email Us',
+      value: 'info@assetmagnets.com',
+      icon: '✉️',
+      isActive: true,
+      order: 3
+    },
+    {
+      id: '4',
+      type: 'hours',
+      title: 'Business Hours',
+      value: 'Mon – Fri: 9:30 AM – 6:30 PM IST',
+      icon: '🕒',
+      isActive: true,
+      order: 4
     }
-  }, []);
+  ];
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData(prev => ({
+      ...prev,
       [e.target.name]: e.target.value
-    });
+    }));
+  };
+
+  const handleInquiryTypeSelect = (typeLabel: string) => {
+    setFormData(prev => ({
+      ...prev,
+      inquiryType: typeLabel
+    }));
+  };
+
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!captchaToken) {
-      alert("Please complete the CAPTCHA verification to prove you are not a robot.");
+      alert('Please complete the verification check.');
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      // FIX: Combine extra fields into message to ensure backend receives them 
-      // without breaking strictly typed phone/email columns.
-      const actualService = formData.service === 'other' ? formData.otherService : formData.service;
-      const enrichedMessage = `
-Service Interest: ${actualService}
-Company: ${formData.company}
-Phone: ${formData.phone}
+      const enrichedMessage = `Inquiry Type: ${formData.inquiryType}
+Company / Organization: ${formData.company || 'N/A'}
+Phone Number: ${formData.phone || 'N/A'}
 --------------------------------
 ${formData.message}`;
 
-      // Save message to database
       await databaseService.createContactMessage({
         name: formData.name,
         email: formData.email,
-        subject: formData.subject,
+        subject: formData.subject || `${formData.inquiryType} Inquiry - ${formData.name}`,
         message: enrichedMessage,
         recaptchaToken: captchaToken
       });
 
       setIsSubmitted(true);
 
-      // Reset form after 3 seconds
       setTimeout(() => {
         setIsSubmitted(false);
         setFormData({
+          inquiryType: 'Project Consultation',
           name: '',
           email: '',
           phone: '',
           company: '',
           subject: '',
-          message: '',
-          service: 'general',
-          otherService: ''
+          message: ''
         });
         setCaptchaToken(null);
         recaptchaRef.current?.reset();
-      }, 3000);
+      }, 5000);
     } catch (error) {
       console.error('Error submitting contact form:', error);
       alert('There was an error submitting your message. Please try again.');
@@ -199,253 +182,256 @@ ${formData.message}`;
     }
   };
 
-  const staticContactInfo = [
-    {
-      icon: Mail,
-      title: "Email Us",
-      details: "info@assetmagnets.com",
-      description: "Get in touch for general inquiries",
-      gradient: "from-orange-500 to-red-500"
-    },
-    {
-      icon: Phone,
-      title: "Call Us",
-      details: "+1 (555) 123-4567",
-      description: "Speak with our AI experts",
-      gradient: "from-orange-500 to-amber-500"
-    },
-    {
-      icon: MapPin,
-      title: "Visit Us",
-      details: "123 AI Street, Tech City, TC 12345",
-      description: "Our headquarters location",
-      gradient: "from-amber-500 to-yellow-500"
-    },
-    {
-      icon: Clock,
-      title: "Business Hours",
-      details: "Mon-Fri: 9AM-6PM PST",
-      description: "We're here to help",
-      gradient: "from-orange-600 to-orange-400"
+  const scrollToInquiry = () => {
+    const el = document.getElementById('inquiry-form-section');
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
     }
-  ];
-
-  const scrollToContact = () => {
-    const section = document.getElementById("contact-section");
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const [isWorking, setIsWorking] = useState(false);
-
-  // 2. Function to handle the click
-  const handleAIClick = () => {
-    setIsWorking(true);
-
-    // Reset back to normal after 2 seconds (2000 milliseconds)
-    setTimeout(() => {
-      setIsWorking(false);
-    }, 2000);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-[#FDFCFB] text-charcoal selection:bg-brand selection:text-white">
       <SEO
-        title="Contact Us"
-        description="Get in touch with ASSETMAGNETS. We are here to help you with your AI transformation journey."
+        title="Contact Us & Inquiries | ASSETMAGNETS"
+        description="Connect with ASSETMAGNETS engineering leadership at DLF Cybercity, Bhubaneswar. Submit your enterprise inquiry for software, AI, or corporate consulting."
       />
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 py-24">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/10 to-amber-600/10"></div>
-          {/* Animated background elements */}
-          <div className="absolute top-20 left-10 w-20 h-20 bg-orange-200 rounded-full opacity-20 animate-float"></div>
-          <div className="absolute top-40 right-20 w-16 h-16 bg-amber-200 rounded-full opacity-30 animate-float animation-delay-200"></div>
-          <div className="absolute bottom-20 left-1/4 w-12 h-12 bg-yellow-200 rounded-full opacity-25 animate-float animation-delay-400"></div>
-          <div className="absolute bottom-40 right-1/3 w-18 h-18 bg-orange-300 rounded-full opacity-20 animate-float animation-delay-600"></div>
-        </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-medium mb-8 shadow-sm animate-fade-in">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Let's Connect
-            </div>
+      {/* ================================================================= */}
+      {/* 1. HERO SECTION: WORKSPACE ILLUSTRATION & INVITATION */}
+      {/* ================================================================= */}
+      <PageHero
+        label="Contact"
+        title="Tell us what you’re working on."
+        description="Have a project, a training question, or a partnership in mind? Tell us what you need and we’ll help you find the right next step."
+        scene="contact"
 
-            <div className="flex justify-center mb-8 animate-slide-up">
-              <img src="/Assetmagnet_logo.png" className="w-24 h-24 object-contain shadow-2xl animate-glow" alt="ASSETMAGNETS Logo" />
-            </div>
+        actions={
+          <>
+            <button type="button" onClick={scrollToInquiry} className="btn-primary">Send an inquiry <Send size={16} /></button>
+            <a href="tel:+919777295707" className="btn-outline"><Phone size={16} /> +91 9777295707</a>
+          </>
+        }
+      />
 
-            <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight animate-slide-up">
-              Get in Touch with{' '}
-              <span className="bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
-                Our AI Experts
-              </span>
-            </h1>
-
-            <p className="text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed mb-12 animate-slide-up animation-delay-200">
-              Ready to transform your business with AI? Our team of experts is here to help you
-              navigate your AI journey and unlock new possibilities for growth.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up animation-delay-400">
-              <Button
-                onClick={scrollToContact} // Add this line
-                size="lg"
-                className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-              >
-                Schedule Consultation
-                <ArrowDown className="w-5 h-5 ml-2" />
-              </Button>
-              <Button
-                onClick={handleAIClick}
-                disabled={isWorking} // Optional: prevents clicking twice while working
-                variant="outline"
-                size="lg"
-                className={`border-2 border-orange-600 text-orange-600 shadow-md transform transition-all duration-300
-        ${isWorking
-                    ? "bg-orange-50 scale-100 cursor-wait" // Styles when "Working"
-                    : "hover:bg-orange-600 hover:text-white hover:shadow-lg hover:scale-105" // Styles when Normal
-                  }`}
-              >
-                {isWorking ? (
-                  <>
-                    {/* CONTENT WHEN CLICKED */}
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                    Feature Coming Soon 🚀
-                  </>
-                ) : (
-                  <>
-                    {/* NORMAL CONTENT */}
-                    <Bot className="w-5 h-5 mr-2" />
-                    Chat with AI Assistant
-                  </>
-                )}
-              </Button>
-
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Information */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              Multiple Ways to Connect
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Choose the best way to reach us and we'll get back to you promptly
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {isLoading ? (
-              // Loading skeleton
-              Array.from({ length: 4 }).map((_, index) => (
-                <Card key={index} className="p-8 text-center h-full bg-white dark:bg-gray-700 shadow-lg border-0">
-                  <div className="space-y-4">
-                    <div className="w-16 h-16 bg-gray-200 dark:bg-gray-600 rounded-2xl mx-auto animate-pulse"></div>
-                    <div className="h-6 bg-gray-200 dark:bg-gray-600 rounded animate-pulse"></div>
-                    <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded animate-pulse"></div>
-                  </div>
-                </Card>
-              ))
-            ) : (
-              contactInfo.length > 0 ? contactInfo.map((info, index) => {
-                const IconComponent = getIconForType(info.type);
-                const gradient = 'from-orange-500 to-red-500';
-
-                return (
-                  <div key={info.id} className="group animate-fade-in-up" style={{ animationDelay: `${index * 150}ms` }}>
-                    <Card className="p-8 text-center h-full bg-white dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 border-0 relative overflow-hidden">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
-
-                      <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300`}>
-                        {IconComponent ? (
-                          <IconComponent className="w-8 h-8 text-white stroke-[2]" />
-                        ) : (
-                          <span className="text-3xl text-white">{info.icon}</span>
-                        )}
-                      </div>
-
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 transition-colors duration-300">
-                        {info.title}
-                      </h3>
-
-                      <p className="text-lg font-medium text-orange-600 dark:text-orange-400 mb-2 break-words">
-                        {info.value}
-                      </p>
-
-                      <p className="text-gray-600 dark:text-gray-300 text-sm">
-                        Contact us via {info.type}
-                      </p>
-                    </Card>
-                  </div>
-                );
-              }) : staticContactInfo.map((info, index) => {
-                const IconComponent = info.icon;
-                const gradient = info.gradient;
-
-                return (
-                  <div key={index} className="group animate-fade-in-up" style={{ animationDelay: `${index * 150}ms` }}>
-                    <Card className="p-8 text-center h-full bg-white dark:bg-gray-700 shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-500 border-0 relative overflow-hidden">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
-
-                      <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transform group-hover:scale-110 transition-all duration-300`}>
-                        <IconComponent className="w-8 h-8 text-white stroke-[2]" />
-                      </div>
-
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 transition-colors duration-300">
-                        {info.title}
-                      </h3>
-
-                      <p className="text-lg font-medium text-orange-600 dark:text-orange-400 mb-2 break-words">
-                        {info.details}
-                      </p>
-
-                      <p className="text-gray-600 dark:text-gray-300 text-sm">
-                        {info.description}
-                      </p>
-                    </Card>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Form & Map */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-orange-50 dark:from-gray-900 dark:to-gray-800" id="contact-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Contact Form */}
-            <div className="animate-fade-in-up">
-              <Card className="p-8 bg-white dark:bg-gray-700 shadow-xl border-0">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                  Send Us a Message
+      {/* ================================================================= */}
+      {/* 2. CONTACT INFORMATION CARDS (4 ALIGNED CARDS) */}
+      {/* ================================================================= */}
+      <section data-reveal className="site-section">
+        <div className="site-wrap">
+          <div className="site-intro"><h2>Ways to reach us</h2></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            
+            {/* Card 1: Our Location */}
+            <div className="site-card p-6 bg-white border hover:border-brand/40 transition-colors flex flex-col justify-between group">
+              <div>
+                <div className="w-11 h-11 rounded-2xl bg-[#FAF0E6] border border-[#F3E5D8] flex items-center justify-center text-[#D98F4B] mb-4 group-hover:scale-105 transition-transform duration-300">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-sm font-bold text-charcoal mb-1.5">
+                  Our Location
                 </h3>
+                <p className="font-sans text-xs text-slateText leading-relaxed">
+                  7th Floor, DLF Cybercity, Patia, Bhubaneswar, Odisha
+                </p>
+              </div>
+              <div className="pt-4 mt-2 border-t border-[#E8E2DA]/60">
+                <a
+                  href="https://maps.google.com/?q=DLF+Cyber+City+Bhubaneswar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-heading font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                >
+                  <span>View on Map</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            {/* Card 2: Phone Consultation */}
+            <div className="site-card p-6 bg-white border hover:border-brand/40 transition-colors flex flex-col justify-between group">
+              <div>
+                <div className="w-11 h-11 rounded-2xl bg-[#FAF0E6] border border-[#F3E5D8] flex items-center justify-center text-[#D98F4B] mb-4 group-hover:scale-105 transition-transform duration-300">
+                  <Phone className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-sm font-bold text-charcoal mb-1.5">
+                  Phone Consultation
+                </h3>
+                <a
+                  href="tel:+919777295707"
+                  className="font-heading text-xs font-semibold text-brand hover:underline block mb-1"
+                >
+                  +91 9777295707
+                </a>
+                <p className="font-sans text-[11px] text-slateText">Direct line to enterprise advisors</p>
+              </div>
+              <div className="pt-4 mt-2 border-t border-[#E8E2DA]/60 flex items-center justify-between">
+                <a
+                  href="tel:+919777295707"
+                  className="text-xs font-heading font-semibold text-brand hover:underline"
+                >
+                  Call Now
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard('+919777295707', 'phone')}
+                  className="p-1 text-slateText hover:text-brand transition-colors cursor-pointer"
+                  title="Copy Phone Number"
+                  aria-label="Copy Phone Number"
+                >
+                  {copiedField === 'phone' ? (
+                    <Check className="w-3.5 h-3.5 text-functional-success" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Card 3: Email Us */}
+            <div className="site-card p-6 bg-white border hover:border-brand/40 transition-colors flex flex-col justify-between group">
+              <div>
+                <div className="w-11 h-11 rounded-2xl bg-[#FAF0E6] border border-[#F3E5D8] flex items-center justify-center text-[#D98F4B] mb-4 group-hover:scale-105 transition-transform duration-300">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-sm font-bold text-charcoal mb-1.5">
+                  Email Us
+                </h3>
+                <a
+                  href="mailto:info@assetmagnets.com"
+                  className="font-heading text-xs font-semibold text-brand hover:underline block truncate mb-1"
+                >
+                  info@assetmagnets.com
+                </a>
+                <p className="font-sans text-[11px] text-slateText">Typically responds within 24 hours</p>
+              </div>
+              <div className="pt-4 mt-2 border-t border-[#E8E2DA]/60 flex items-center justify-between">
+                <a
+                  href="mailto:info@assetmagnets.com"
+                  className="text-xs font-heading font-semibold text-brand hover:underline"
+                >
+                  Send Email
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard('info@assetmagnets.com', 'email')}
+                  className="p-1 text-slateText hover:text-brand transition-colors cursor-pointer"
+                  title="Copy Email Address"
+                  aria-label="Copy Email Address"
+                >
+                  {copiedField === 'email' ? (
+                    <Check className="w-3.5 h-3.5 text-functional-success" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Card 4: Business Hours */}
+            <div className="site-card p-6 bg-white border hover:border-brand/40 transition-colors flex flex-col justify-between group">
+              <div>
+                <div className="w-11 h-11 rounded-2xl bg-[#FAF0E6] border border-[#F3E5D8] flex items-center justify-center text-[#D98F4B] mb-4 group-hover:scale-105 transition-transform duration-300">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-sm font-bold text-charcoal mb-1.5">
+                  Business Hours
+                </h3>
+                <p className="font-sans text-xs text-charcoal font-medium leading-relaxed">
+                  Mon – Fri: 9:30 AM – 6:30 PM IST
+                </p>
+                <p className="font-sans text-[11px] text-slateText mt-1">Saturday – Sunday: Closed</p>
+              </div>
+              <div className="pt-4 mt-2 border-t border-[#E8E2DA]/60">
+                <span className="inline-flex items-center gap-1.5 text-xs font-heading font-medium text-functional-success">
+                  <span className="w-1.5 h-1.5 rounded-full bg-functional-success animate-pulse" />
+                  <span>Support Online</span>
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 3. INQUIRY FORM & CAMPUS INFORMATION (2-COLUMN LAYOUT) */}
+      {/* ================================================================= */}
+      <section data-reveal className="site-section" data-surface="paper" id="inquiry-form-section">
+        <span id="contact-section" aria-hidden="true" />
+        <div className="site-wrap">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            
+            {/* ------------------------------------------------------------- */}
+            {/* LEFT COLUMN: INQUIRY FORM CARD */}
+            {/* ------------------------------------------------------------- */}
+            <div className="lg:col-span-7">
+              <div className="bg-white border border-[#E8E2DA] rounded-3xl p-6 sm:p-8 lg:p-9 shadow-card">
+                
+                {/* Form Header */}
+                <div className="flex items-start gap-4 mb-7">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FAF0E6] border border-[#F3E5D8] flex items-center justify-center text-[#D98F4B] shrink-0">
+                    <Send className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="site-heading">
+                      Send Us an Inquiry
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slateText mt-1">
+                      Tell us about your requirements. We typically respond within 24 hours.
+                    </p>
+                  </div>
+                </div>
 
                 {isSubmitted ? (
-                  <div className="text-center py-12 animate-fade-in">
-                    <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-8 h-8 text-white" />
+                  <div className="text-center py-14 px-4 bg-[#FAF9F7] border border-[#E8E2DA] rounded-2xl animate-fade-in">
+                    <div className="w-14 h-14 bg-functional-success/15 text-functional-success rounded-full flex items-center justify-center mx-auto mb-3 shadow-xs">
+                      <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                      Message Sent Successfully!
-                    </h4>
-                    <p className="text-gray-600 dark:text-gray-300">
-                      We'll get back to you within 24 hours.
+                    <h3 className="font-heading text-xl font-extrabold text-charcoal mb-1">
+                      Inquiry Dispatched Successfully!
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slateText max-w-sm mx-auto leading-relaxed">
+                      Thank you for reaching out. Our solutions architecture team at DLF Cybercity has received your requirements and will connect with you promptly.
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-6">
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    
+                    {/* Inquiry Type Pills */}
+                    <div>
+                      <label className="block text-xs font-heading font-bold text-charcoal mb-2.5">
+                        Inquiry Type
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {INQUIRY_TYPES.map(type => {
+                          const isSelected = formData.inquiryType === type.label;
+                          return (
+                            <button
+                              key={type.id}
+                              type="button"
+                              onClick={() => handleInquiryTypeSelect(type.label)}
+                              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-heading font-semibold transition-all duration-200 border cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#D98F4B] text-white border-[#D98F4B] shadow-xs'
+                                  : 'bg-white text-charcoal border-[#E8E2DA] hover:border-[#D98F4B]/50 hover:bg-[#FAF9F7]'
+                              }`}
+                            >
+                              {isSelected ? (
+                                <Check className="w-3.5 h-3.5 text-white" />
+                              ) : (
+                                <span className="w-2.5 h-2.5 rounded-full border border-gray-400 inline-block" />
+                              )}
+                              <span>{type.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Row 1: Full Name & Work Email */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
                           Full Name *
                         </label>
                         <input
@@ -454,13 +440,13 @@ ${formData.message}`;
                           value={formData.name}
                           onChange={handleInputChange}
                           required
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                          placeholder="Your full name"
+                          placeholder="Jane Doe"
+                          className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          Email Address *
+                        <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
+                          Work Email Address *
                         </label>
                         <input
                           type="email"
@@ -468,16 +454,16 @@ ${formData.message}`;
                           value={formData.email}
                           onChange={handleInputChange}
                           required
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                          placeholder="your@email.com"
+                          placeholder="jane@company.com"
+                          className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400"
                         />
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      {/* Added Phone Input */}
+                    {/* Row 2: Phone Number & Company */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
                           Phone Number
                         </label>
                         <input
@@ -485,64 +471,28 @@ ${formData.message}`;
                           name="phone"
                           value={formData.phone}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                          placeholder="+1 (555) 000-0000"
+                          placeholder="+91 98765 43210"
+                          className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          Company
+                        <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
+                          Company / Organization
                         </label>
                         <input
                           type="text"
                           name="company"
                           value={formData.company}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                          placeholder="Your company name"
+                          placeholder="Acme Technologies"
+                          className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400"
                         />
                       </div>
                     </div>
 
-                    {/* Moved Service to full width or allow it to sit in grid if you prefer */}
+                    {/* Row 3: Subject */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Service Interest
-                      </label>
-                      <select
-                        name="service"
-                        value={formData.service}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                      >
-                        <option value="general">General Inquiry</option>
-                        <option value="ml">Machine Learning</option>
-                        <option value="consulting">AI Consulting</option>
-                        <option value="training">Training & Courses</option>
-                        <option value="partnership">Interns</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-
-                    {formData.service === 'other' && (
-                      <div className="animate-fade-in-up">
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                          Please Specify Service *
-                        </label>
-                        <input
-                          type="text"
-                          name="otherService"
-                          value={formData.otherService}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                          placeholder="e.g. Web Development"
-                        />
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
                         Subject *
                       </label>
                       <input
@@ -551,13 +501,14 @@ ${formData.message}`;
                         value={formData.subject}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300"
-                        placeholder="Brief subject of your inquiry"
+                        placeholder="e.g., AI-driven solution, training, or collaboration"
+                        className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400"
                       />
                     </div>
 
+                    {/* Row 4: Message */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label className="block text-xs font-heading font-semibold text-charcoal mb-1.5">
                         Message *
                       </label>
                       <textarea
@@ -565,171 +516,175 @@ ${formData.message}`;
                         value={formData.message}
                         onChange={handleInputChange}
                         required
-                        rows={6}
-                        className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all duration-300 resize-none"
-                        placeholder="Tell us about your project or inquiry..."
+                        rows={4}
+                        placeholder="Write your requirements, goals, or any details that can help us assist you better..."
+                        className="w-full px-4 py-3 text-xs sm:text-sm rounded-xl border border-[#E8E2DA] bg-[#FAF9F7]/60 hover:bg-white focus:bg-white text-charcoal focus:border-[#D98F4B] focus:ring-4 focus:ring-[#D98F4B]/15 outline-none transition-all shadow-2xs placeholder:text-gray-400 resize-none min-h-[110px]"
                       />
                     </div>
 
-                    <div className="flex justify-center my-6">
-                      <ReCAPTCHA
-                        ref={recaptchaRef}
-                        sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"} 
-                        onChange={(token) => setCaptchaToken(token)}
-                      />
+                    {/* ReCAPTCHA Verification */}
+                    <div className="flex justify-center pt-2">
+                      <div className="scale-[0.85] sm:scale-95 origin-center">
+                        <ReCAPTCHA
+                          ref={recaptchaRef}
+                          sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"} 
+                          onChange={(token) => setCaptchaToken(token)}
+                        />
+                      </div>
                     </div>
 
-                    <Button
+                    {/* Submit Button: Full-width orange gradient pill with send icon */}
+                    <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="btn-primary w-full gap-2 disabled:opacity-60 disabled:cursor-not-allowed group"
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Sending...
+                          <Loader2 className="w-4 h-4 animate-spin text-white" />
+                          <span>Sending Message...</span>
                         </>
                       ) : (
                         <>
-                          Send Message
-                          <Send className="w-4 h-4 ml-2" />
+                          <span>Send Message</span>
+                          <Send className="w-4 h-4 text-white transition-transform duration-200 group-hover:translate-x-1" />
                         </>
                       )}
-                    </Button>
+                    </button>
+
                   </form>
                 )}
-              </Card>
+
+              </div>
             </div>
 
-            {/* Map & Office Info */}
-            <div className="animate-fade-in-up animation-delay-200">
-              <Card className="p-8 bg-white dark:bg-gray-700 shadow-xl border-0 h-full">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-                  Our Location
-                </h3>
+            {/* ------------------------------------------------------------- */}
+            {/* RIGHT COLUMN: CAMPUS CARD & WHAT TO EXPECT CARD */}
+            {/* ------------------------------------------------------------- */}
+            <div className="lg:col-span-5 space-y-6">
+              
+              {/* Card 1: Global Engineering Campus */}
+              <div className="bg-white border border-[#E8E2DA] rounded-3xl p-6 sm:p-7 shadow-card">
+                
+                {/* Eyebrow badge */}
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAF9F7] border border-[#E8E2DA] text-[11px] font-heading font-bold text-charcoal mb-4">
+                  <span className="w-2 h-2 rounded-full bg-functional-success animate-pulse" />
+                  <span>Bhubaneswar Campus</span>
+                </div>
 
-                {/* Map */}
-                <div className="bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/20 dark:to-amber-900/20 rounded-lg shadow-lg overflow-hidden h-96 w-full">
+                <h3 className="font-heading text-lg sm:text-xl font-extrabold text-charcoal mb-1">
+                  Global Engineering Campus
+                </h3>
+                <p className="text-xs sm:text-sm text-slateText mb-4 leading-relaxed">
+                  7th Floor, DLF Cybercity, Technology Corridor, Patia, Bhubaneswar, Odisha 751024
+                </p>
+
+                {/* Map Embed */}
+                <div className="rounded-2xl overflow-hidden border border-[#E8E2DA] h-[190px] w-full bg-[#FAF9F7] mb-4">
                   <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7147.139000915056!2d85.80523933161498!3d20.349830128129!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a1908e025984c55%3A0xee1fcd1f11e55141!2sDLF%20Cyber%20City!5e0!3m2!1sen!2sin!4v1767003303922!5m2!1sen!2sin" width="100%"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7147.139000915056!2d85.80523933161498!3d20.349830128129!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a1908e025984c55%3A0xee1fcd1f11e55141!2sDLF%20Cyber%20City!5e0!3m2!1sen!2sin!4v1767003303922!5m2!1sen!2sin" 
+                    width="100%"
                     height="100%"
                     style={{ border: 0 }}
                     allowFullScreen
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    title="Google Map"
+                    title="ASSETMAGNETS Office Map at DLF Cyber City"
                   />
                 </div>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* FAQ Section */}
-      <section className="py-24 bg-white dark:bg-gray-800 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Open in Maps Button */}
+                <a
+                  href="https://maps.google.com/?q=DLF+Cyber+City+Bhubaneswar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 rounded-xl border border-[#E8E2DA] bg-[#FAF9F7] hover:bg-white text-xs font-heading font-semibold text-charcoal hover:text-brand flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-brand" />
+                  <span>Open in Maps</span>
+                </a>
 
-          {/* Header */}
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6 tracking-tight">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto font-medium">
-              Quick answers to common questions about our AI services
-            </p>
-          </div>
-
-          {/* Grid */}
-          <div className="grid md:grid-cols-2 gap-8">
-            {[
-              {
-                question: "How quickly can you implement AI solutions?",
-                answer: "Implementation timelines vary based on complexity, but most projects are completed within 3-6 months from initial consultation to deployment."
-              },
-              {
-                question: "Do you provide ongoing support?",
-                answer: "Yes, we offer comprehensive support packages including monitoring, maintenance, updates, and 24/7 technical assistance."
-              },
-              {
-                question: "What industries do you serve?",
-                answer: "We work across all industries including healthcare, finance, retail, manufacturing, and technology, adapting our solutions to specific sector needs."
-              },
-              {
-                question: "Can you work with our existing systems?",
-                answer: "Absolutely! Our AI solutions are designed to integrate seamlessly with your current infrastructure and business processes."
-              }
-            ].map((faq, index) => (
-              <div key={index} className="group h-full animate-fade-in-up" style={{ animationDelay: `${index * 150}ms` }}>
-                <Card className="h-full p-8 bg-white dark:bg-gray-700 rounded-3xl border border-gray-100 dark:border-gray-600 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 relative overflow-hidden">
-
-                  {/* Decorative corner accent */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 dark:bg-orange-900/20 rounded-bl-full -mr-10 -mt-10 transition-transform duration-500 group-hover:scale-110"></div>
-
-                  <div className="relative z-10">
-                    <h4 className="text-xl font-bold text-gray-900 dark:text-white mb-4 pr-8">
-                      {faq.question}
-                    </h4>
-                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-lg">
-                      {faq.answer}
-                    </p>
-                  </div>
-                </Card>
               </div>
+
+              {/* Card 2: What to Expect After You Contact Us */}
+              <div className="bg-white border border-[#E8E2DA] rounded-3xl p-6 sm:p-7 shadow-card">
+                <h4 className="font-heading text-base font-extrabold text-charcoal mb-5">
+                  What to Expect After You Contact Us
+                </h4>
+
+                <div className="space-y-4">
+                  
+                  {/* Step 1 */}
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-7 h-7 rounded-full bg-[#FAF0E6] text-[#D98F4B] font-heading text-xs font-bold flex items-center justify-center shrink-0 border border-[#F3E5D8] mt-0.5">
+                      1
+                    </div>
+                    <div>
+                      <h5 className="font-heading text-xs font-bold text-charcoal">Quick Acknowledgment</h5>
+                      <p className="text-[11px] text-slateText leading-relaxed mt-0.5">
+                        We'll confirm your inquiry within a few hours.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 2 */}
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-7 h-7 rounded-full bg-[#FAF0E6] text-[#D98F4B] font-heading text-xs font-bold flex items-center justify-center shrink-0 border border-[#F3E5D8] mt-0.5">
+                      2
+                    </div>
+                    <div>
+                      <h5 className="font-heading text-xs font-bold text-charcoal">Requirement Discussion</h5>
+                      <p className="text-[11px] text-slateText leading-relaxed mt-0.5">
+                        Our team will connect to understand your goals and explore the best approach.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 3 */}
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-7 h-7 rounded-full bg-[#FAF0E6] text-[#D98F4B] font-heading text-xs font-bold flex items-center justify-center shrink-0 border border-[#F3E5D8] mt-0.5">
+                      3
+                    </div>
+                    <div>
+                      <h5 className="font-heading text-xs font-bold text-charcoal">Next Steps</h5>
+                      <p className="text-[11px] text-slateText leading-relaxed mt-0.5">
+                        You'll receive a clear plan, timeline, and way forward for your project or collaboration.
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* 4. PROCESS SECTION: A SIMPLE & EFFICIENT WAY TO CONNECT */}
+      {/* ================================================================= */}
+      <section data-reveal className="site-section">
+        <div className="site-wrap">
+          <div className="site-intro"><h2>What happens after your inquiry</h2></div>
+          <ol className="inquiry-stages">
+            {['Send your inquiry', 'Discuss the project', 'Review the proposal', 'Get started'].map((stage, index) => (
+              <li key={stage}><span aria-hidden="true">0{index + 1}</span>{stage}</li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* Social & CTA Section */}
-      <section className="py-24 bg-gradient-to-r from-orange-600 to-orange-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Connect with ASSETMAGNETS
-            </h2>
-            <p className="text-xl mb-8 max-w-3xl mx-auto opacity-90">
-              Follow us on social media for the latest AI insights, company updates, and industry news.
-            </p>
+      <SiteCallout
+        title="Have a project in mind?"
+        description="Tell us what you’re working on and where you need help."
+      >
+        <button type="button" onClick={scrollToInquiry} className="btn-primary gap-2">
+          Send an inquiry <Send size={17} />
+        </button>
+      </SiteCallout>
 
-            {/* Social Links */}
-            <div className="flex justify-center space-x-6 mb-12">
-              {[
-                { icon: Linkedin, href: "#", label: "LinkedIn" },
-                { icon: Twitter, href: "#", label: "Twitter" },
-                { icon: Github, href: "#", label: "GitHub" },
-                { icon: Globe, href: "#", label: "Blog" }
-              ].map((social, index) => {
-                const IconComponent = social.icon;
-                return (
-                  <a
-                    key={index}
-                    href={social.href}
-                    className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transform hover:scale-110 transition-all duration-300"
-                    aria-label={social.label}
-                  >
-                    <IconComponent className="w-6 h-6" />
-                  </a>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button
-                onClick={scrollToContact} // Add this line
-                size="lg"
-                className="bg-gradient-to-r from-orange-600 to-orange-800 text-white hover:from-orange-700 hover:to-orange-900 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-              >
-                Schedule a Demo
-                <ArrowUp className="w-5 h-5 ml-2" />
-              </Button>
-              <Button variant="outline" size="lg" className="border-2 border-white text-white hover:bg-blue-950 hover:text-orange-600 shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300">
-                Download Brochure
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

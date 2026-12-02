@@ -120,29 +120,29 @@ Contact Number: ${phone}`;
         }
     };
 
-    const inputClasses = "w-full border border-gray-300 dark:border-gray-600 rounded-xl px-4 py-3 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all shadow-sm";
+    const inputClasses = "w-full border border-warm-border rounded-xl px-4 py-3 bg-white text-charcoal focus:bg-white focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition-all shadow-sm text-sm";
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-12">
+        <div className="account-screen min-h-screen text-charcoal flex items-start justify-center px-4 py-12">
             <form
                 onSubmit={handleSubmit}
-                className="w-full max-w-2xl bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700"
+                className="w-full max-w-2xl bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-warm-border"
             >
-                <div className="mb-8 text-center">
-                    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                        Apply for this Job
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400">
-                        Submit your details and resume below.
+                <div className="reading-header mb-8">
+                    <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-charcoal mb-2">
+                        Submit Your Application
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slateText">
+                        Provide your details and upload your latest resume to apply.
                     </p>
                 </div>
 
                 <div className="space-y-6">
                     {/* Personal Details Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                First Name <span className="text-red-500">*</span>
+                            <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
+                                First Name <span className="text-functional-error">*</span>
                             </label>
                             <input
                                 type="text"
@@ -154,7 +154,7 @@ Contact Number: ${phone}`;
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                            <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
                                 Middle Name
                             </label>
                             <input
@@ -166,8 +166,8 @@ Contact Number: ${phone}`;
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                Last Name <span className="text-red-500">*</span>
+                            <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
+                                Last Name <span className="text-functional-error">*</span>
                             </label>
                             <input
                                 type="text"
@@ -180,10 +180,10 @@ Contact Number: ${phone}`;
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                Email Address <span className="text-red-500">*</span>
+                            <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
+                                Email Address <span className="text-functional-error">*</span>
                             </label>
                             <input
                                 type="email"
@@ -195,14 +195,14 @@ Contact Number: ${phone}`;
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                Contact Number <span className="text-red-500">*</span>
+                            <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
+                                Contact Number <span className="text-functional-error">*</span>
                             </label>
                             <input
                                 type="tel"
                                 required
                                 className={inputClasses}
-                                placeholder="+1 234 567 8900"
+                                placeholder="+91 97772 95707"
                                 value={phone}
                                 onChange={e => setPhone(e.target.value)}
                             />
@@ -211,13 +211,13 @@ Contact Number: ${phone}`;
 
                     {/* Resume Upload Dropzone */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                            Resume (PDF, DOCX) <span className="text-red-500">*</span>
+                        <label className="block text-xs font-bold text-charcoal mb-1.5 uppercase tracking-wider">
+                            Resume (PDF, DOCX) <span className="text-functional-error">*</span>
                         </label>
                         {!resumeFile ? (
                             <div 
                                 className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 cursor-pointer 
-                                    ${dragActive ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/10' : 'border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700/50'}`}
+                                    ${dragActive ? 'border-brand bg-brand-50' : 'border-warm-border hover:bg-warm-bg/70'}`}
                                 onDragEnter={handleDrag}
                                 onDragLeave={handleDrag}
                                 onDragOver={handleDrag}
@@ -232,43 +232,43 @@ Contact Number: ${phone}`;
                                     onChange={handleChange}
                                 />
                                 <div className="flex flex-col items-center justify-center space-y-3">
-                                    <div className={`p-3 rounded-full ${dragActive ? 'bg-orange-100 dark:bg-orange-900/30' : 'bg-gray-100 dark:bg-gray-700'}`}>
-                                        <UploadCloud className={`w-8 h-8 ${dragActive ? 'text-orange-600' : 'text-gray-500 dark:text-gray-400'}`} />
+                                    <div className={`p-3 rounded-full ${dragActive ? 'bg-brand-50' : 'bg-warm-sand'}`}>
+                                        <UploadCloud className={`w-8 h-8 ${dragActive ? 'text-brand' : 'text-slateText'}`} />
                                     </div>
                                     <div>
-                                        <p className="text-gray-700 dark:text-gray-300 font-medium">
-                                            <span className="text-orange-600 dark:text-orange-400 hover:underline">Click to upload</span> or drag and drop
+                                        <p className="text-charcoal font-medium text-sm">
+                                            <span className="text-brand font-semibold hover:underline">Click to upload</span> or drag and drop
                                         </p>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                        <p className="text-xs text-slateText mt-1">
                                             PDF or DOCX (Max 5MB)
                                         </p>
                                     </div>
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex items-center justify-between p-4 bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-xl">
+                            <div className="flex items-center justify-between p-4 bg-brand-50 border border-brand-200/80 rounded-xl">
                                 <div className="flex items-center space-x-3">
-                                    <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-                                        <FileText className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                                    <div className="p-2 bg-white rounded-lg border border-brand-200/50">
+                                        <FileText className="w-5 h-5 text-brand" />
                                     </div>
                                     <div className="text-left w-64 md:w-80 overflow-hidden">
-                                        <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                        <p className="text-xs sm:text-sm font-semibold text-charcoal truncate">
                                             {resumeFile.name}
                                         </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        <p className="text-[11px] text-slateText">
                                             {(resumeFile.size / 1024 / 1024).toFixed(2)} MB
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center space-x-2">
-                                    <CheckCircle2 className="w-5 h-5 text-green-500 hidden sm:block" />
+                                    <CheckCircle2 className="w-5 h-5 text-functional-success hidden sm:block" />
                                     <button 
                                         type="button" 
                                         onClick={(e) => { e.stopPropagation(); removeFile(); }}
-                                        className="p-1 text-gray-500 hover:text-red-500 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
+                                        className="p-1 text-slateText hover:text-functional-error hover:bg-white rounded-full transition-colors"
                                         title="Remove file"
                                     >
-                                        <X className="w-5 h-5" />
+                                        <X className="w-4 h-4" />
                                     </button>
                                 </div>
                             </div>
@@ -276,14 +276,14 @@ Contact Number: ${phone}`;
                     </div>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700">
+                <div className="mt-8 pt-6 border-t border-warm-border">
                     <Button
                         type="submit"
                         disabled={loading || !resumeFile}
-                        className={`w-full py-3.5 rounded-xl font-semibold text-lg transition-all duration-300 ${
+                        className={`w-full py-3 rounded-xl font-heading font-bold text-xs uppercase tracking-wider transition-all duration-300 ${
                             loading || !resumeFile 
-                            ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed' 
-                            : 'bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white shadow-lg shadow-orange-500/30'
+                            ? 'bg-warm-sand text-slateText cursor-not-allowed' 
+                            : 'bg-brand hover:bg-brand-600 text-white shadow-sm'
                         }`}
                     >
                         {loading ? 'Submitting Application...' : 'Submit Application'}
